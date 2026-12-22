@@ -18,7 +18,8 @@ export function validateVisualPack(raw){
   const color=typeof t.color==='string'&&/^#[0-9a-f]{6}$/i.test(t.color)?t.color:null;
   const logo=safeURL(t.logo),portrait=safeURL(t.portrait),portraitFallback=safeURL(t.portraitFallback);
   if(city===null||!name||!abbr||!playerName||!color||!logo||!portrait)throw Error('구단 '+t.id+'의 필수 항목 또는 이미지 URL이 잘못되었습니다.');
-  return {id:t.id,city,name,abbr,playerName,color,logo,portrait,portraitFallback};
+  const portraitType=t.portraitType==='action'?'action':'portrait';
+  return {id:t.id,city,name,abbr,playerName,color,logo,portrait,portraitFallback,portraitType};
  }).sort((a,b)=>a.id-b.id);
  return {type:'bd27-visual-pack',version:1,name,season,teams};
 }
@@ -36,11 +37,11 @@ export function visualImage(src,alt='',cl='',fallback='',priority='auto'){
  return src?`<img class="bd-visual-img ${cl}" src="${esc(src)}" alt="${esc(alt)}" data-visual-image data-fallback="${esc(fallback)}" fetchpriority="${priority}" decoding="async" referrerpolicy="no-referrer" draggable="false">`:'';
 }
 export function logoMarkup(t){return t.logo?`<span class="bd-logo-fallback" aria-hidden="true">${esc(t.abbr)}</span>${visualImage(t.logo,t.abbr,'bd-visual-logo')}`:esc(t.abbr);}
-export function portraitMarkup(t,cl=''){return visualImage(t.portrait,t.playerName,cl,t.portraitFallback);}
+export function portraitMarkup(t,cl=''){return visualImage(t.portrait,t.playerName,cl+(t.portraitType==='action'?' bd-action-photo':''),t.portraitFallback);}
 export function bindVisualImages(root){
  root.addEventListener('error',e=>{
   const img=e.target;if(!img?.hasAttribute?.('data-visual-image'))return;
-  if(img.dataset.fallback){const next=img.dataset.fallback;img.dataset.fallback='';img.src=next;return;}
+  if(img.dataset.fallback){const next=img.dataset.fallback;img.dataset.fallback='';img.classList?.remove('bd-action-photo');img.src=next;return;}
   img.hidden=true;
  },true);
 }

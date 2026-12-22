@@ -5,8 +5,8 @@ const app={innerHTML:'',hidden:true,style:{setProperty(k,v){this[k]=v;}},addEven
 globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
 globalThis.document={querySelector:s=>s==='#launcher'?launcher:s==='#app'?app:null,addEventListener:(name,fn)=>docEvents[name]=fn};
 globalThis.window={scrollTo(){},addEventListener:(name,fn)=>winEvents[name]=fn,dispatchEvent:e=>winEvents[e.type]?.(e)};
-const pack={type:'bd27-visual-pack',version:1,name:'Fixture pack',season:'test',teams:Array.from({length:30},(_,id)=>({id,city:'City',name:'Club '+id,abbr:'T'+id,color:'#123456',playerName:'Player '+id,logo:'https://example.com/logo.svg',portrait:'https://example.com/person.png'}))};
-const visual=await import('./visual-pack.mjs?v=0.1.5');
+const pack={type:'bd27-visual-pack',version:1,name:'Fixture pack',season:'test',teams:Array.from({length:30},(_,id)=>({id,city:'City',name:'Club '+id,abbr:'T'+id,color:'#123456',playerName:'Player '+id,logo:'https://example.com/logo.svg',portrait:'https://example.com/action.jpg',portraitType:'action',portraitFallback:'https://example.com/person.png'}))};
+const visual=await import('./visual-pack.mjs?v=0.1.6');
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.slice(1)}));
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.map((t,i)=>i===0?{...t,logo:'javascript:alert(1)'}:t)}));
 assert.equal(visual.activeVisualPack(),null);
@@ -17,6 +17,11 @@ click('filter:NL');click('choose:25');click('confirm-favorite');click('start');c
 assert(launcher.innerHTML.includes('JSON 패치 불러오기'));
 await launchEvents.change({target:{id:'bd-patch-file',files:[{size:100,text:async()=>JSON.stringify(pack)}]}});
 assert.equal(visual.activeVisualPack().teams.length,30);
+assert.equal(visual.activeVisualPack().teams[25].portraitType,'action');
+assert(launcher.innerHTML.includes('bd-action-photo'));
+const fakeImg={hasAttribute:k=>k==='data-visual-image',dataset:{fallback:'https://example.com/person.png'},classList:{remove:c=>assert.equal(c,'bd-action-photo')}};
+launchEvents.error({target:fakeImg});assert.equal(fakeImg.src,'https://example.com/person.png');assert.equal(fakeImg.dataset.fallback,'');
+launchEvents.error({target:fakeImg});assert.equal(fakeImg.hidden,true);
 assert(launcher.innerHTML.includes('30개 구단 시각 패치 설치 완료'));
 assert(launcher.innerHTML.includes('Player 25'));
 assert.equal(launcher.style['--club'],'#123456');
