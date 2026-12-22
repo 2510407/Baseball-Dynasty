@@ -32,10 +32,10 @@ export async function toggleFullscreen(){
   }
   sync();return true;
  }catch(error){
-  console.warn('BD27 fullscreen:',error);notify('전체화면을 전환하지 못했습니다. 브라우저 제한을 확인해 주세요.');sync();return false;
+  console.warn('BD27 fullscreen:',error);notify('브라우저에서 전체화면 요청을 거부했습니다. Chrome 또는 삼성 인터넷에서 직접 열고 다시 시도해 주세요.');sync();return false;
  }
 }
 control?.addEventListener('click',toggleFullscreen);
 document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
-document.addEventListener('fullscreenerror',()=>notify('전체화면을 전환하지 못했습니다.'));
+document.addEventListener('fullscreenerror',()=>notify('브라우저에서 전체화면 요청을 거부했습니다. Chrome 또는 삼성 인터넷에서 직접 열고 다시 시도해 주세요.'));
 sync();
