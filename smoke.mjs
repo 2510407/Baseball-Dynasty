@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 const events={},app={innerHTML:'',addEventListener:(name,fn)=>events[name]=fn};
 let saved;globalThis.document={querySelector:s=>app};globalThis.window={scrollTo(){}};
 globalThis.localStorage={getItem:()=>null,setItem:(k,v)=>{saved=JSON.parse(v)}};
-await import('./app.mjs');
+const {openFranchise}=await import('./app.mjs');openFranchise(12);
 const click=action=>events.click({target:{closest:()=>({dataset:{action}})}});
 assert(app.innerHTML.includes('구단을 선택하세요'));
 click('team:12');assert.equal(saved.userTeam,12);

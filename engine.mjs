@@ -1,5 +1,5 @@
 // BD27 — deterministic, dependency-free simulation core.
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -11,7 +11,7 @@ export function random(seed) {
 }
 const normal=r=>Math.sqrt(-2*Math.log(Math.max(1e-9,r())))*Math.cos(2*Math.PI*r());
 const rating=(r,m,s=8)=>Math.round(clamp(m+normal(r)*s,20,99));
-const clubs=[
+export const clubs=[
 ['Boston','Harbor','BOS','#e8a45a'],['New York','Sentinels','NYK','#8b9fed'],['Baltimore','Monuments','BAL','#c78049'],['Tampa Bay','Tides','TBY','#60c8c3'],['Toronto','Voyagers','TOR','#65a6e8'],
 ['Chicago','Forge','CHG','#b0b8c6'],['Cleveland','Aviators','CLE','#f88a86'],['Detroit','Motors','DET','#f5aa63'],['Kansas City','Royalsmiths','KSC','#8b9fed'],['Minneapolis','Northstars','MIN','#b2d3ef'],
 ['Houston','Orbits','HOU','#f59a58'],['Dallas','Wranglers','DAL','#93a9e7'],['Seattle','Sound','SEA','#67c7c1'],['Oakland','Oaks','OAK','#c3d871'],['Anaheim','Sol','ANA','#f59688'],

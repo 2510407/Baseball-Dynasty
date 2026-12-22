@@ -1,8 +1,18 @@
 import {VERSION,SCHEMA,createLeague,advanceDay,standings,teamName,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs';
 const $=s=>document.querySelector(s), root=$('#app'), key='bd27-save-v1';
 let league,view='dashboard',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box';
-try{const raw=localStorage.getItem(key);if(raw){const data=JSON.parse(raw);if(data.schema===SCHEMA&&data.teams?.length===30)league=data;}}catch(e){saveStatus='저장 데이터 확인 실패';}
-if(!league){league=createLeague(2027,0);modal='teams';}rosterTeam=league.userTeam;
+export function openFranchise(preferredTeam=0){
+  if(!league){
+    try{const raw=localStorage.getItem(key);if(raw){const data=JSON.parse(raw);if(data.schema===SCHEMA&&data.teams?.length===30)league=data;}}catch(e){saveStatus='저장 데이터 확인 실패';}
+    if(!league){league=createLeague(2027,preferredTeam);modal='teams';}
+    rosterTeam=league.userTeam;
+  }
+  render();
+}
+export function franchiseStatus(){
+  try{const data=JSON.parse(localStorage.getItem(key)||'null');if(data?.schema===SCHEMA&&data.teams?.length===30){const t=data.teams[data.userTeam];return {name:teamName(t),W:t.W,L:t.L,day:data.day};}}catch{}
+  return null;
+}
 const user=()=>league.teams[league.userTeam],team=id=>league.teams[id];
 const fmt=n=>Number(n).toFixed(3).replace(/^0/,'');
 const money=n=>n.toLocaleString('ko-KR');
@@ -107,7 +117,7 @@ function overlay(){
 const views={dashboard,roster,lineup,league:leagueView,stats,schedule:scheduleView,game,settings};
 function render(){
  const t=user(),done=league.day>=league.schedule.length;
- root.innerHTML=`<div class="shell"><aside class="side"><div class="brand"><div class="brandmark">BD</div><div><strong>BASEBALL<br>DYNASTY</strong><small>2027 EDITION</small></div></div><div class="clubbar">${mark(t)}<div><b>${esc(t.name)}</b><small>${esc(t.city)} · ${record(t)}</small></div></div><nav>${navs.map(([id,sym,title])=>`<button class="nav ${view===id?'active':''}" data-action="nav:${id}"><span>${sym}</span>${title}</button>`).join('')}</nav><div class="sidefoot">BD27 · v${VERSION}<br>정규 시즌 프로토타입</div></aside><main class="main"><div class="top"><div class="date">${done?'정규 시즌 종료':dateAt(league.day)}<small>${esc(saveStatus)}</small></div><div class="actions">${btn('1일','sim:1','primary',busy||done)}${btn('7일','sim:7','',busy||done)}${btn('시즌 완료','sim:all','ghost',busy||done)}</div></div><div class="content">${message?`<div class="message">${esc(message)}</div>`:''}${views[view]()}</div></main></div>${overlay()}`;
+ root.innerHTML=`<div class="shell"><aside class="side"><div class="brand"><div class="brandmark">BD</div><div><strong>BASEBALL<br>DYNASTY</strong><small>2027 EDITION</small></div></div><div class="clubbar">${mark(t)}<div><b>${esc(t.name)}</b><small>${esc(t.city)} · ${record(t)}</small></div></div><nav>${navs.map(([id,sym,title])=>`<button class="nav ${view===id?'active':''}" data-action="nav:${id}"><span>${sym}</span>${title}</button>`).join('')}</nav><div class="sidefoot">${btn('← 메인 메뉴','mainmenu','ghost',busy)}<br>BD27 · v${VERSION}<br>정규 시즌 프로토타입</div></aside><main class="main"><div class="top"><div class="date">${done?'정규 시즌 종료':dateAt(league.day)}<small>${esc(saveStatus)}</small></div><div class="actions">${btn('메뉴','mainmenu','ghost sm',busy)}${btn('1일','sim:1','primary',busy||done)}${btn('7일','sim:7','',busy||done)}${btn('시즌 완료','sim:all','ghost',busy||done)}</div></div><div class="content">${message?`<div class="message">${esc(message)}</div>`:''}${views[view]()}</div></main></div>${overlay()}`;
 }
 async function runSim(n){
  if(busy)return;busy=true;message='경기 시뮬레이션 중…';render();
@@ -123,6 +133,7 @@ root.addEventListener('click',e=>{
  const [a,b,c]=el.dataset.action.split(':');
  if(busy)return;
  if(a==='sim'){runSim(b);return;}
+ if(a==='mainmenu'){save();window.dispatchEvent(new Event('bd27:menu'));return;}
  if(a==='nav'){view=b;message='';window.scrollTo(0,0);}
  else if(a==='teams'){if(league.day===0)modal='teams';}
  else if(a==='team'){if(league.day===0){league.userTeam=Number(b);rosterTeam=league.userTeam;modal=null;save();}}
@@ -141,4 +152,3 @@ root.addEventListener('click',e=>{
  render();
 });
 root.addEventListener('change',e=>{if(e.target.id==='rosterTeam'){rosterTeam=Number(e.target.value);render();}else if(e.target.id==='statSort'){statsSort=e.target.value;render();}});
-render();
