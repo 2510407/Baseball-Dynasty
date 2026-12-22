@@ -1,0 +1,45 @@
+/* Optional visual packs retain the original layout and replace club artwork. */
+.bd-visual-img[hidden]{display:none!important}
+.bd-patched-badge{position:relative;isolation:isolate;overflow:hidden;background:rgba(235,242,249,.93)!important;border:1px solid color-mix(in srgb,var(--club,#849bad) 55%,#c9d4de)!important;color:#182b3d!important}
+.bd-patched-badge .bd-logo-fallback{position:absolute;inset:0;display:grid;place-items:center;z-index:-1}
+.bd-patched-badge .bd-visual-logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;background:#eaf0f6;box-sizing:border-box}
+.bd-patch-cover{right:0;top:0;height:100%;width:49%;background:radial-gradient(ellipse at 70% 45%,color-mix(in srgb,var(--club,#5d88bb) 32%,#101c29),transparent 70%);isolation:isolate;overflow:hidden}
+.bd-patch-watermark{position:absolute;right:2%;top:10%;width:90%;height:66%;display:grid;place-items:center;opacity:.20;transform:rotate(-9deg);color:var(--club);font-size:clamp(60px,17vw,250px);font-weight:1000}
+.bd-patch-watermark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.bd-patch-watermark:has(img:not([hidden])) .bd-logo-fallback{visibility:hidden}
+.bd-patch-player{position:absolute;bottom:0;right:0;width:100%;height:92%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 10px 20px #0009);mask-image:linear-gradient(#000 0%,#000 86%,transparent)}
+.bd-patch-credit{position:absolute;right:5%;bottom:8%;padding:8px 14px;background:#101b29e8;box-shadow:inset 3px 0 var(--club);display:grid;gap:2px;color:#f4f7fa;text-align:right;max-width:90%}
+.bd-patch-credit b{font-size:clamp(13px,2vw,29px);font-style:italic;font-weight:900;text-transform:uppercase;line-height:1.05}
+.bd-patch-credit small{font-size:clamp(9px,1vw,13px);color:#cad9e9}
+.bd-patch-menu{width:33%;height:88%;top:8%}
+.bd-patch-menu .bd-patch-player{height:82%;width:110%;max-width:none;right:-5%}
+.bd-patch-menu .bd-patch-credit{bottom:2%;right:3%}
+.bd-mode-photoframe.bd-patch-card{background:linear-gradient(145deg,color-mix(in srgb,var(--club) 32%,#1a2b40),#152232);mask-image:none!important}
+.bd-patch-card-player{position:absolute;right:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:right bottom;filter:saturate(.85);mask-image:linear-gradient(180deg,#000 40%,transparent 100%)}
+.bd-hub-card .bd-patch-card-player{mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.bd-hub-card .bd-patch-card{background:transparent}
+.bd-loading-poster.bd-loading-patched{top:0;width:100%;height:84%;aspect-ratio:auto;background:linear-gradient(90deg,#0c1927,#1c2a3e,#0c1927)}
+.bd-loading-patched .bd-patch-cover{height:100%;width:55%}
+.bd-loading-patched .bd-patch-player{height:100%;width:100%;object-fit:contain}
+.bd-loading-wordmark{position:absolute;top:30%;left:5%;font-size:clamp(32px,7.6vw,104px);z-index:1}
+.bd-vault-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bd-vault-grid .bd-mode-main h2{font-size:clamp(17px,2.9vw,46px)}
+.bd-patch-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bd-visual-dialog p{margin-bottom:12px}
+.bd-visual-dialog .bd-dialog-inner{overflow:auto;max-height:90dvh}
+@media(max-width:720px) and (orientation:portrait){
+ .bd-vault-grid{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
+ .bd-vault-grid .bd-mode-main h2{font-size:clamp(18px,5.5vw,30px)}
+ .bd-patch-title{width:100%;height:72%;top:0;opacity:.75;mask-image:linear-gradient(#000 25%,transparent 96%)}
+ .bd-patch-title .bd-patch-credit{display:none}
+ .bd-patch-menu{width:55%;height:74%;opacity:.38;right:0;top:5%}
+ .bd-patch-menu .bd-patch-credit{display:none}
+ .bd-loading-wordmark{top:40%;font-size:11vw}
+ .bd-loading-patched .bd-patch-cover{width:100%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .bd-vault-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr}
+ .bd-vault-grid .bd-mode-main h2{font-size:clamp(17px,3vw,30px)}
+ .bd-patch-credit{padding:3px 6px}
+ .bd-visual-dialog .bd-dialog-inner{padding:12px}
+}

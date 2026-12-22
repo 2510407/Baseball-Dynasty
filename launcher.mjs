@@ -1,3 +1,4 @@
+import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.1.5';
 // Profile and franchise saves deliberately remain separate.
 const root=document.querySelector('#launcher'), app=document.querySelector('#app');
 const PROFILE='bd27-profile-v1';
@@ -10,15 +11,19 @@ const modes=[
 {id:'career',name:'PLAYER CAREER',ko:'선수 커리어',desc:'신인 선수로 시작해 주전 경쟁과 커리어 기록에 도전하는 모드입니다.',art:'career'},
 {id:'lab',name:'LEAGUE LAB',ko:'리그 실험실',desc:'리그 규칙과 전력을 조정하며 다양한 야구 세계를 시험하는 모드입니다.',art:'lab'},
 {id:'rosters',name:'ROSTER VAULT',ko:'로스터 볼트',desc:'사용자 제작 로스터와 리그 데이터베이스를 공유하고 불러오는 공간입니다.',art:'lab'},
+{id:'visuals',name:'VISUAL PATCH',ko:'구단 시각 패치',desc:'구단 로고, 대표 선수 사진, 구단 명칭과 색상을 담은 개인용 패치를 관리합니다.',art:'lab',available:true},
 {id:'editor',name:'TEAM EDITOR',ko:'팀 에디터',desc:'구단, 선수 이름, 능력치와 리그 구성을 편집하는 도구입니다.',art:'field'}
 ];
 const mode=id=>modes.find(m=>m.id===id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const teamAssets={}; // Future licensed/original assets: team ID -> {logo, star}.
-function club(id=profile?.favoriteTeam??0){const [city,name,abbr,color]=engine.clubs[id];return {id,city,name,abbr,color,league:id<15?'AL':'NL',division:['East','Central','West'][Math.floor(id/5)%3]};}
-const full=t=>t.city+' '+t.name;
-const badge=(t,cl='')=>teamAssets[t.id]?.logo?`<span class="bd-badge ${cl}"><img src="${esc(teamAssets[t.id].logo)}" alt="${esc(t.abbr)}"></span>`:`<span class="bd-badge ${cl}" style="--club:${t.color}">${esc(t.abbr)}</span>`;
-const art=t=>teamAssets[t.id]?.star?`<img class="bd-star-photo" src="${esc(teamAssets[t.id].star)}" alt="">`:`<span class="bd-club-art" aria-hidden="true">${esc(t.abbr)}</span>`;
+function club(id=profile?.favoriteTeam??0){const [city,name,abbr,color]=engine.clubs[id];return displayTeam({id,city,name,abbr,color,league:id<15?'AL':'NL',division:['East','Central','West'][Math.floor(id/5)%3]});}
+const full=t=>[t.city,t.name].filter(Boolean).join(' ');
+const badge=(t,cl='')=>`<span class="bd-badge ${cl} ${t.logo?'bd-patched-badge':''}" style="--club:${t.color}">${logoMarkup(t)}</span>`;
+const art=t=>t.portrait?portraitMarkup(t,'bd-star-photo'):`<span class="bd-club-art" aria-hidden="true">${esc(t.abbr)}</span>`;
+function cover(t,kind){
+ if(!t.portrait)return `<div class="bd-cover bd-cover-${kind}" aria-hidden="true"></div>`;
+ return `<div class="bd-cover bd-patch-cover bd-patch-${kind}"><span class="bd-patch-watermark">${logoMarkup(t)}</span>${portraitMarkup(t,'bd-patch-player')}<span class="bd-patch-credit"><b>${esc(t.playerName)}</b><small>${esc(full(t))}</small></span></div>`;
+}
 const ambient=()=>'<div class="bd-ambient" aria-hidden="true"><div class="bd-field"></div><div class="bd-diamond"></div></div>';
 const wordmark=(cl='')=>`<div class="bd-wordmark ${cl}"><span>BASEBALL</span><span>DYNASTY<span class="bd-edition">27</span></span></div>`;
 const key=text=>`<kbd>${text}</kbd>`;
@@ -35,7 +40,7 @@ function chooseFavorite(back='title'){chosen=profile?.favoriteTeam??0;leagueFilt
 function title(){
  const t=club();
  return `<main class="bd-title-stage bd-title-photo">
-  <div class="bd-cover bd-cover-title" aria-hidden="true"></div>
+  ${cover(t,'title')}
   <div class="bd-title-content"><div class="bd-title-lockup" role="img" aria-label="BASEBALL DYNASTY 27 · 2027 SEASON"></div>
   ${action('PRESS ENTER / TAP TO START','start','bd-start-button','data-bd-default')}</div>
   <div class="bd-title-profile">${badge(t)}<div><small>FAVORITE CLUB</small><strong>${esc(full(t))}</strong></div>${action('변경','favorite:title','bd-plain')}</div>
@@ -54,16 +59,16 @@ function favorite(){
 function modeCard(m,t,status){
  const hero=m.id==='franchise',active=selectedMode===m.id;
  const record=hero?(status?esc(status.name)+' · '+status.W+'W '+status.L+'L':'NEW FRANCHISE'):'';
- const crop=({franchise:[43,254,435,305],exhibition:[499,260,302,145],sprint:[820,260,304,145],career:[499,478,302,155],lab:[820,478,304,155],rosters:[820,478,304,155],editor:[499,260,302,145]})[m.id];
+ const crop=({franchise:[43,254,435,305],exhibition:[499,260,302,145],sprint:[820,260,304,145],career:[499,478,302,155],lab:[820,478,304,155],rosters:[820,478,304,155],editor:[499,260,302,145],visuals:[820,478,304,155]})[m.id];
  const [x,y,w,h]=crop;
- const photo=`<span class="bd-mode-photoframe" aria-hidden="true"><span class="bd-mode-photocrop" style="--ratio:${w}/${h};--iw:${1536/w*100}%;--ix:${-x/w*100}%;--iy:${-y/h*100}%"><img src="./assets/home.webp" alt="" draggable="false"></span></span>`;
+ const photo=t.portrait&&['franchise','career'].includes(m.id)?`<span class="bd-mode-photoframe bd-patch-card">${portraitMarkup(t,'bd-patch-card-player')}</span>`:`<span class="bd-mode-photoframe" aria-hidden="true"><span class="bd-mode-photocrop" style="--ratio:${w}/${h};--iw:${1536/w*100}%;--ix:${-x/w*100}%;--iy:${-y/h*100}%"><img src="./assets/home.webp" alt="" draggable="false"></span></span>`;
  return `<button type="button" class="bd-mode bd-mode-${m.id} ${hero?'bd-mode-hero':''} ${active?'is-selected':''}" data-bd-action="mode:${m.id}" data-mode="${m.id}" aria-pressed="${active}" ${active?'data-bd-default':''} aria-label="${esc(m.name+' '+m.ko+(m.available?'':' 개발 예정'))}">
  ${photo}<span class="bd-photo-stripe" aria-hidden="true"></span>
- <div class="bd-mode-main"><h2>${m.name}</h2>${hero?`<span class="bd-mode-ribbon">${status?'CONTINUE FRANCHISE':'START FRANCHISE'}</span><span class="bd-card-record">${record}</span>`:'<span class="bd-mode-ko">개발 예정</span>'}</div></button>`;
+ <div class="bd-mode-main"><h2>${m.name}</h2>${hero?`<span class="bd-mode-ribbon">${status?'CONTINUE FRANCHISE':'START FRANCHISE'}</span><span class="bd-card-record">${record}</span>`:`<span class="bd-mode-ko">${m.available?(activeVisualPack()?'설치됨 · 관리':'설치 및 관리'):'개발 예정'}</span>`}</div></button>`;
 }
 function detail(){
  const m=mode(selectedMode),status=franchise.franchiseStatus();if(!m)return '';
- return `<div class="bd-mode-detail-main"><span class="bd-detail-title">${esc(m.ko)}</span><p>${esc(m.desc)}</p></div><button class="bd-detail-action" data-bd-action="mode:${m.id}" type="button">${m.available?(status?'이어하기':'시작하기'):'자세히 보기'} <span>→</span></button>`;
+ return `<div class="bd-mode-detail-main"><span class="bd-detail-title">${esc(m.ko)}</span><p>${esc(m.desc)}</p></div><button class="bd-detail-action" data-bd-action="mode:${m.id}" type="button">${m.id==='visuals'?'관리하기':m.available?(status?'이어하기':'시작하기'):'자세히 보기'} <span>→</span></button>`;
 }
 function menu(){
  const t=club(),status=franchise.franchiseStatus();
@@ -79,14 +84,18 @@ function menu(){
  <button type="button" class="bd-option-card" data-bd-action="storage"><div class="bd-option-icon">▤</div><div><h2>LOCAL SAVE</h2><p>${status?'프랜차이즈 저장됨':'아직 저장된 프랜차이즈 없음'}</p></div><span>→</span></button>
  <button type="button" class="bd-option-card" data-bd-action="title"><div class="bd-option-icon">⌂</div><div><h2>TITLE SCREEN</h2><p>타이틀 화면으로 돌아가기</p></div><span>→</span></button></div>`;
  }
- return `<header class="bd-top bd-menu-top"><button class="bd-brand-button" data-bd-action="title" aria-label="타이틀 화면" type="button">${wordmark('bd-header-logo')}</button><nav class="bd-tabs" aria-label="메인 메뉴">${tabButtons}</nav><button class="bd-profile-button" type="button" data-bd-action="favorite:menu" aria-label="선호 구단 변경">${badge(t)}<span><small>FAVORITE CLUB</small><b>${esc(t.name)}</b></span><i>⌄</i></button></header><div class="bd-cover bd-cover-menu" aria-hidden="true"></div><main class="bd-menu-main" data-tab="${tab}">${content}</main>${footer('<span>'+key('↑ ↓ ← →')+' 이동</span><span>'+key('ENTER')+' 선택</span><span>'+key('Q')+' '+key('E')+' 탭</span><span>'+key('ESC')+' 뒤로</span>', '<span>'+esc(t.abbr)+' / '+esc(t.league)+'</span><span>V'+engine.VERSION+'</span>')}`;
+ return `<header class="bd-top bd-menu-top"><button class="bd-brand-button" data-bd-action="title" aria-label="타이틀 화면" type="button">${wordmark('bd-header-logo')}</button><nav class="bd-tabs" aria-label="메인 메뉴">${tabButtons}</nav><button class="bd-profile-button" type="button" data-bd-action="favorite:menu" aria-label="선호 구단 변경">${badge(t)}<span><small>FAVORITE CLUB</small><b>${esc(t.name)}</b></span><i>⌄</i></button></header>${cover(t,'menu')}<main class="bd-menu-main" data-tab="${tab}">${content}</main>${footer('<span>'+key('↑ ↓ ← →')+' 이동</span><span>'+key('ENTER')+' 선택</span><span>'+key('Q')+' '+key('E')+' 탭</span><span>'+key('ESC')+' 뒤로</span>', '<span>'+esc(t.abbr)+' / '+esc(t.league)+'</span>'+(activeVisualPack()?'<span>VISUAL PATCH</span>':'')+'<span>V'+engine.VERSION+'</span>')}`;
 }
 function overlay(){
  if(!dialog)return '';
+ if(dialog.kind==='visuals'){
+  const {pack,enabled,storageError}=visualState();
+  return `<div class="bd-dialog-shade"><section class="bd-dialog bd-visual-dialog" role="dialog" aria-modal="true" aria-labelledby="bd-dialog-title"><div class="bd-dialog-inner"><div class="bd-context">VAULT / LOCAL IMPORT</div><h2 id="bd-dialog-title">VISUAL PATCH</h2><p>${pack?esc(pack.name)+' · '+esc(pack.season)+'<br>'+ (enabled?'적용 중':'비활성화'):'설치된 패치 없음'}</p><p>구단 로고·대표 선수 사진·명칭·색상만 변경합니다. 선수단과 세이브는 그대로 유지됩니다. 권리를 확보한 개인용 JSON 패치를 불러오세요.</p><input id="bd-patch-file" type="file" accept=".json,application/json" hidden><div class="bd-patch-actions">${action('JSON 패치 불러오기','patch-import','bd-primary','data-bd-default')}${pack?action(enabled?'비활성화':'활성화','patch-toggle')+action('패치 제거','patch-remove'):''}${action('닫기','close-dialog','bd-plain')}</div>${storageError?'<p role="status">로컬 저장소에 기록하지 못했습니다.</p>':''}${dialog.notice?`<p role="status">${esc(dialog.notice)}</p>`:''}</div></section></div>`;
+ }
  return `<div class="bd-dialog-shade"><section class="bd-dialog" role="dialog" aria-modal="true" aria-labelledby="bd-dialog-title"><div class="bd-dialog-inner"><div class="bd-context">${dialog.kicker}</div><h2 id="bd-dialog-title">${esc(dialog.title)}</h2><p>${esc(dialog.text)}</p>${action('확인','close-dialog','bd-primary','data-bd-default')}</div></section></div>`;
 }
 function render(focus=true){
- root.dataset.screen=screen;root.style.setProperty('--club',club(screen==='favorite'?chosen:profile?.favoriteTeam??0).color);
+ root.dataset.screen=screen;root.dataset.visual=activeVisualPack()?'on':'off';root.style.setProperty('--club',club(screen==='favorite'?chosen:profile?.favoriteTeam??0).color);
  const currentFocus=root.querySelector(':focus')?.dataset?.bdAction;
  root.innerHTML=ambient()+(screen==='title'?title():screen==='favorite'?favorite():menu())+(storageFailed?'<div role="status" class="bd-storage-warning">브라우저 저장소 접근 불가 · 설정이 유지되지 않을 수 있습니다.</div>':'')+overlay();
  if(focus){const all=[...root.querySelectorAll('[data-bd-action]')],prev=!dialog&&currentFocus&&all.find(el=>el.dataset.bdAction===currentFocus);const target=dialog?root.querySelector('.bd-dialog [data-bd-default]'):(prev||root.querySelector('[data-bd-default]')||all[0]);target?.focus({preventScroll:true});}
@@ -96,12 +105,12 @@ function updateMode(id){
  selectedMode=id;for(const el of root.querySelectorAll('[data-mode]')){const active=el.dataset.mode===id;el.classList.toggle('is-selected',active);el.setAttribute('aria-pressed',String(active));}
  const d=root.querySelector('#bd-detail');if(d)d.innerHTML=detail();
 }
-function goTab(id){if(!tabs.some(t=>t[0]===id))return;tab=id;selectedMode=id==='vault'?'rosters':'franchise';render();}
+function goTab(id){if(!tabs.some(t=>t[0]===id))return;tab=id;selectedMode=id==='vault'?'visuals':'franchise';render();}
 function showDialog(kicker,title,text){dialog={kicker,title,text};render();}
 function activate(id){
  const [a,b]=id.split(':');
  if(screen==='loading'||screen==='franchise')return;
- if(dialog&&a!=='close-dialog')return;
+ if(dialog&&a!=='close-dialog'&&!(dialog.kind==='visuals'&&a.startsWith('patch-')))return;
  if(a==='start'){tab='play';selectedMode='franchise';setScreen('menu');}
  else if(a==='title'){setScreen('title');}
  else if(a==='favorite'){chooseFavorite(b);}
@@ -110,7 +119,10 @@ function activate(id){
  else if(a==='choose'){chosen=Number(b);render();}
  else if(a==='confirm-favorite'){profile={version:1,favoriteTeam:chosen};writeProfile();setScreen(returnScreen);}
  else if(a==='tab'){goTab(b);}
- else if(a==='mode'){const m=mode(b);if(!m)return;updateMode(b);if(m.available)setScreen('franchise');else showDialog('IN DEVELOPMENT',m.name,m.desc+' 현재 버전에서는 플레이할 수 없습니다.');}
+ else if(a==='mode'){const m=mode(b);if(!m)return;updateMode(b);if(m.id==='visuals'){dialog={kind:'visuals'};render();}else if(m.available)setScreen('franchise');else showDialog('IN DEVELOPMENT',m.name,m.desc+' 현재 버전에서는 플레이할 수 없습니다.');}
+ else if(a==='patch-import'){root.querySelector('#bd-patch-file')?.click();}
+ else if(a==='patch-toggle'){toggleVisualPack();dialog.notice='패치 상태를 변경했습니다.';render();}
+ else if(a==='patch-remove'){removeVisualPack();dialog.notice='패치를 제거했습니다. 세이브는 그대로입니다.';render();}
  else if(a==='storage'){showDialog('LOCAL PROFILE','브라우저 저장',storageFailed?'현재 브라우저 저장소에 접근할 수 없습니다.':'선호 구단과 프랜차이즈 진행 상황은 이 브라우저에 각각 저장됩니다. 계정 연동은 아직 지원하지 않습니다.');}
  else if(a==='close-dialog'){dialog=null;render();}
 }
@@ -123,6 +135,14 @@ function moveFocus(dx,dy){
 }
 function cycleTab(direction){if(screen==='menu'&&!dialog){const i=tabs.findIndex(x=>x[0]===tab);goTab(tabs[(i+direction+tabs.length)%tabs.length][0]);root.querySelector('[data-bd-default]')?.focus();}}
 function confirm(){if(screen==='title'&&document.activeElement?.dataset?.bdAction!=='favorite:title')activate('start');else if(!document.activeElement?.dataset?.bdAction)root.querySelector('[data-bd-default]')?.click();else if(dialog&&!root.querySelector('.bd-dialog')?.contains(document.activeElement))root.querySelector('.bd-dialog [data-bd-default]')?.click();else document.activeElement.click();}
+bindVisualImages(root);
+root.addEventListener('change',async e=>{
+ if(e.target?.id!=='bd-patch-file')return;
+ const file=e.target.files?.[0];if(!file)return;
+ try{if(file.size>1500000)throw Error('패치 파일이 너무 큽니다.');const raw=await file.text();installVisualPack(raw);if(dialog?.kind==='visuals')dialog.notice='30개 구단 시각 패치 설치 완료';}
+ catch(err){if(dialog?.kind==='visuals')dialog.notice='설치 실패: '+err.message;}
+ if(screen==='menu')render();
+});
 root.addEventListener('click',e=>{const el=e.target.closest('[data-bd-action]');if(el)activate(el.dataset.bdAction);});
 root.addEventListener('focusin',e=>{const el=e.target.closest('[data-mode]');if(el)updateMode(el.dataset.mode);});
 root.addEventListener('pointerover',e=>{const el=e.target.closest('[data-mode]');if(el&&e.pointerType!=='touch')updateMode(el.dataset.mode);});
@@ -149,9 +169,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.4');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
- progress(45,'로컬 프로필 확인 중');profile=readProfile();if(profile)chosen=profile.favoriteTeam;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.4');
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.5');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(45,'로컬 프로필 확인 중');profile=readProfile();if(profile){chosen=profile.favoriteTeam;const t=club(chosen),poster=document.querySelector('.bd-loading-poster');if(t.portrait&&poster){poster.classList.add('bd-loading-patched');poster.innerHTML=cover(t,'loading')+wordmark('bd-loading-wordmark');}}await delay(130);
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.5');
  progress(100,'준비 완료');await delay(650);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
