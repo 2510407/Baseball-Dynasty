@@ -1,4 +1,4 @@
-import {VERSION,SCHEMA,createLeague,advanceDay,standings,teamName,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs';
+import {VERSION,SCHEMA,createLeague,advanceDay,standings,teamName,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.1.1-r2';
 const $=s=>document.querySelector(s), root=$('#app'), key='bd27-save-v1';
 let league,view='dashboard',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box';
 export function openFranchise(preferredTeam=0){

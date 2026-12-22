@@ -148,9 +148,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.1-r2');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();if(profile)chosen=profile.favoriteTeam;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.1-r2');
  progress(100,'준비 완료');await delay(400);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
