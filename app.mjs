@@ -1,13 +1,14 @@
-import {VERSION,SCHEMA,createLeague,advanceDay,standings,teamName,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.1.3';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,teamName,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.1.4';
 const $=s=>document.querySelector(s), root=$('#app'), key='bd27-save-v1';
-let league,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home';
+let league,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null;
 export function openFranchise(preferredTeam=0){
+  root.style?.setProperty('--club',clubs[preferredTeam]?.[3]||'#7eaef2');
   if(!league){
     try{const raw=localStorage.getItem(key);if(raw){const data=JSON.parse(raw);if(data.schema===SCHEMA&&data.teams?.length===30)league=data;}}catch(e){saveStatus='저장 데이터 확인 실패';}
     if(!league){league=createLeague(2027,preferredTeam);modal='teams';}
     rosterTeam=league.userTeam;
   }
-  view='hub';hubTab='home';render();
+  view='hub';hubTab='home';hubSelected=null;render();
 }
 export function franchiseStatus(){
   try{const data=JSON.parse(localStorage.getItem(key)||'null');if(data?.schema===SCHEMA&&data.teams?.length===30){const t=data.teams[data.userTeam];return {name:teamName(t),W:t.W,L:t.L,day:data.day};}}catch{}
@@ -126,9 +127,10 @@ const hubPages={
 };
 function hubCard([title,desc,action,art],i){
  const planned=action.startsWith('planned:');
+ const selected=(hubSelected??hubPages[hubTab][0][2])===action;
  const crop=({club:[43,254,435,305],field:[499,260,302,145],pitch:[499,478,302,155],calendar:[820,260,304,145],stats:[820,478,304,155]})[art];
  const photo=crop?(()=>{const [x,y,w,h]=crop;return `<span class="bd-mode-photoframe" aria-hidden="true"><span class="bd-mode-photocrop" style="--ratio:${w}/${h};--iw:${1536/w*100}%;--ix:${-x/w*100}%;--iy:${-y/h*100}%"><img src="./assets/home.webp" alt="" draggable="false"></span></span>`;})():'';
- return `<button type="button" class="bd-hub-card bd-hub-card-${art} ${i===0?'bd-hub-feature':''}" data-action="${action}" ${busy?'disabled':''}>${photo}<span class="bd-hub-card-content"><h2>${title}</h2><span>${esc(desc)}</span>${planned?'<small>개발 예정</small>':''}</span><span class="bd-hub-arrow" aria-hidden="true">›</span></button>`;
+ return `<button type="button" class="bd-hub-card bd-hub-card-${art} ${i===0?'bd-hub-feature':''} ${selected?'is-selected':''}" data-hub-card="${action}" aria-pressed="${selected}" data-action="${action}" ${busy?'disabled':''}>${photo}<span class="bd-hub-card-content"><h2>${title}</h2><span>${esc(desc)}</span>${planned?'<small>개발 예정</small>':''}</span><span class="bd-hub-arrow" aria-hidden="true">›</span></button>`;
 }
 function hub(){
  const t=user(),next=nextFixture(),done=league.day>=league.schedule.length;
@@ -159,10 +161,11 @@ root.addEventListener('click',e=>{
  const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
  const [a,b,c]=el.dataset.action.split(':');
  if(busy)return;
+ if(view==='hub'&&!modal&&hubPages[hubTab]?.some(card=>card[2]===el.dataset.action))hubSelected=el.dataset.action;
  if(a==='sim'){runSim(b);return;}
  if(a==='mainmenu'){save();window.dispatchEvent(new Event('bd27:menu'));return;}
  if(a==='hub'){view='hub';message='';window.scrollTo(0,0);}
- else if(a==='section'){if(hubPages[b]){hubTab=b;view='hub';message='';}}
+ else if(a==='section'){if(hubPages[b]){hubTab=b;hubSelected=null;view='hub';message='';}}
  else if(a==='planned'){modal={planned:b};}
  else if(a==='nav'&&views[b]){view=b;message='';window.scrollTo(0,0);}
  else if(a==='teams'){if(league.day===0)modal='teams';}
@@ -196,3 +199,15 @@ root.addEventListener('keydown',e=>{
  const options=buttons.filter(b=>b!==current).map(b=>{const r=b.getBoundingClientRect(),x=r.x+r.width/2-x0,y=r.y+r.height/2-y0;return {b,forward:x*dx+y*dy,side:Math.abs(x*dy-y*dx)}}).filter(o=>o.forward>2).sort((a,b)=>a.forward+2*a.side-b.forward-2*b.side);
  if(options.length){e.preventDefault();options[0].b.focus({preventScroll:true});}
 });
+
+// The selected tile is independent of the career club: it always follows the favorite-team theme.
+function selectHubCard(id){
+ if(view!=='hub'||modal||busy||!hubPages[hubTab].some(card=>card[2]===id))return;
+ hubSelected=id;
+ for(const card of root.querySelectorAll('[data-hub-card]')){
+  const active=card.dataset.hubCard===id;
+  card.classList.toggle('is-selected',active);card.setAttribute('aria-pressed',String(active));
+ }
+}
+root.addEventListener('focusin',e=>{const card=e.target.closest('[data-hub-card]');if(card)selectHubCard(card.dataset.hubCard);});
+root.addEventListener('pointerover',e=>{const card=e.target.closest('[data-hub-card]');if(card&&e.pointerType!=='touch')selectHubCard(card.dataset.hubCard);});

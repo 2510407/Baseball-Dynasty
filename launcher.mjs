@@ -57,7 +57,7 @@ function modeCard(m,t,status){
  const crop=({franchise:[43,254,435,305],exhibition:[499,260,302,145],sprint:[820,260,304,145],career:[499,478,302,155],lab:[820,478,304,155],rosters:[820,478,304,155],editor:[499,260,302,145]})[m.id];
  const [x,y,w,h]=crop;
  const photo=`<span class="bd-mode-photoframe" aria-hidden="true"><span class="bd-mode-photocrop" style="--ratio:${w}/${h};--iw:${1536/w*100}%;--ix:${-x/w*100}%;--iy:${-y/h*100}%"><img src="./assets/home.webp" alt="" draggable="false"></span></span>`;
- return `<button type="button" class="bd-mode bd-mode-${m.id} ${hero?'bd-mode-hero':''} ${active?'is-selected':''}" data-bd-action="mode:${m.id}" data-mode="${m.id}" ${active?'data-bd-default':''} aria-label="${esc(m.name+' '+m.ko+(m.available?'':' 개발 예정'))}">
+ return `<button type="button" class="bd-mode bd-mode-${m.id} ${hero?'bd-mode-hero':''} ${active?'is-selected':''}" data-bd-action="mode:${m.id}" data-mode="${m.id}" aria-pressed="${active}" ${active?'data-bd-default':''} aria-label="${esc(m.name+' '+m.ko+(m.available?'':' 개발 예정'))}">
  ${photo}<span class="bd-photo-stripe" aria-hidden="true"></span>
  <div class="bd-mode-main"><h2>${m.name}</h2>${hero?`<span class="bd-mode-ribbon">${status?'CONTINUE FRANCHISE':'START FRANCHISE'}</span><span class="bd-card-record">${record}</span>`:'<span class="bd-mode-ko">개발 예정</span>'}</div></button>`;
 }
@@ -93,7 +93,7 @@ function render(focus=true){
 }
 function updateMode(id){
  if(!mode(id)||selectedMode===id||dialog)return;
- selectedMode=id;for(const el of root.querySelectorAll('[data-mode]'))el.classList.toggle('is-selected',el.dataset.mode===id);
+ selectedMode=id;for(const el of root.querySelectorAll('[data-mode]')){const active=el.dataset.mode===id;el.classList.toggle('is-selected',active);el.setAttribute('aria-pressed',String(active));}
  const d=root.querySelector('#bd-detail');if(d)d.innerHTML=detail();
 }
 function goTab(id){if(!tabs.some(t=>t[0]===id))return;tab=id;selectedMode=id==='vault'?'rosters':'franchise';render();}
@@ -110,7 +110,7 @@ function activate(id){
  else if(a==='choose'){chosen=Number(b);render();}
  else if(a==='confirm-favorite'){profile={version:1,favoriteTeam:chosen};writeProfile();setScreen(returnScreen);}
  else if(a==='tab'){goTab(b);}
- else if(a==='mode'){const m=mode(b);if(!m)return;if(m.available)setScreen('franchise');else showDialog('IN DEVELOPMENT',m.name,m.desc+' 현재 버전에서는 플레이할 수 없습니다.');}
+ else if(a==='mode'){const m=mode(b);if(!m)return;updateMode(b);if(m.available)setScreen('franchise');else showDialog('IN DEVELOPMENT',m.name,m.desc+' 현재 버전에서는 플레이할 수 없습니다.');}
  else if(a==='storage'){showDialog('LOCAL PROFILE','브라우저 저장',storageFailed?'현재 브라우저 저장소에 접근할 수 없습니다.':'선호 구단과 프랜차이즈 진행 상황은 이 브라우저에 각각 저장됩니다. 계정 연동은 아직 지원하지 않습니다.');}
  else if(a==='close-dialog'){dialog=null;render();}
 }
@@ -149,9 +149,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.3');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.4');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();if(profile)chosen=profile.favoriteTeam;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.3');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.4');
  progress(100,'준비 완료');await delay(650);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
