@@ -226,3 +226,27 @@
 .bd-hub-card:before{z-index:1}
 .bd-hub-tabs button:focus-visible,.bd-hub-brand:focus-visible,.bd-hub-footer button:focus-visible{outline:2px solid var(--bd-cream);outline-offset:2px}
 @media(orientation:portrait){.bd-hub-card .bd-mode-photocrop{width:90%;left:10%}}
+/* Wide/tall viewport polish: fill the photography area and blend the logo. */
+.bd-title-stage.bd-title-photo{background:#0d1825}
+.bd-title-lockup{mix-blend-mode:lighten;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 97%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect;filter:none}
+.bd-menu-main .bd-mode-photoframe{container-type:size;mask-image:linear-gradient(180deg,#000 0%,#000 47%,transparent 99%)}
+.bd-menu-main .bd-mode-photocrop{width:max(100%,calc(91cqh * var(--ratio)));left:50%;transform:translateX(-50%);top:0}
+.bd-launch .bd-detail-action{color:var(--bd-cream)!important;background:#284862;border:1px solid #7498b5}
+.bd-menu-main .bd-mode-main h2{font-size:clamp(15px,2.05vw,36px)}
+.bd-menu-main .bd-mode-hero .bd-mode-main h2{font-size:clamp(23px,4vw,65px)}
+@media (orientation:landscape) and (min-height:601px){
+ .bd-title-photo .bd-title-content{width:min(47vw,850px)}
+ .bd-cover-title{height:auto;max-height:100%;width:51.5%;aspect-ratio:756/790;background-size:203.1746% auto;background-position:right top;top:0;mask-image:linear-gradient(90deg,transparent,#000 10%,#000),linear-gradient(180deg,#000 0%,#000 90%,transparent 100%);mask-composite:intersect}
+ .bd-cover-menu{height:auto;width:29%;aspect-ratio:400/660;max-height:92%;background-size:384% auto;background-position:right 68.627%;mask-image:linear-gradient(90deg,transparent,#000 12%,#000)}
+}
+@media (orientation:portrait){
+ .bd-menu-main .bd-mode-main h2{font-size:clamp(15px,4.8vw,28px)}
+ .bd-menu-main .bd-mode-hero .bd-mode-main h2{font-size:clamp(23px,7.2vw,46px)}
+ .bd-menu-main .bd-mode-hero .bd-mode-photocrop{width:72%;left:28%;transform:none}
+ .bd-menu-main .bd-mode-hero .bd-mode-photoframe{mask-image:none}
+ .bd-cover-title{height:66%;right:0;mask-image:linear-gradient(180deg,#000 0%,#000 36%,transparent 79%)}
+}
+@media (orientation:landscape) and (max-height:600px){
+ .bd-menu-main .bd-mode-main h2{font-size:clamp(13px,4.4dvh,30px)}
+ .bd-menu-main .bd-mode-hero .bd-mode-main h2{font-size:clamp(20px,7.6dvh,45px)}
+}
