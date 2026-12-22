@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BD27 Viewport QA</title>
+<style>body{margin:0;background:#242b34;color:#edf0f6;font:14px system-ui,sans-serif}header{padding:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}label{display:flex;gap:6px;align-items:center}select{padding:6px}iframe{display:block;border:1px solid #aab5c7;max-width:none;max-height:none;margin:4px 12px 20px;width:390px;height:700px;background:#101722}#result{font-variant-numeric:tabular-nums;color:#cce47c}</style>
+</head><body><header><strong>BD27 · Viewport QA</strong><label>Viewport <select id="size"><option>390x700</option><option>360x580</option><option>390x844</option><option>844x390</option><option>667x375</option><option>1366x768</option></select></label><span id="result"></span></header>
+<iframe title="BD27 viewport test" id="preview" src="../index.html" allowfullscreen></iframe>
+<script>const frame=document.querySelector('#preview'),size=document.querySelector('#size'),result=document.querySelector('#result');size.addEventListener('change',()=>{const [w,h]=size.value.split('x');frame.style.width=w+'px';frame.style.height=h+'px';});setInterval(()=>{const d=frame.contentDocument,l=d?.querySelector('#launcher');if(!l||l.hidden){result.textContent='Franchise view';return;}const rect=l.getBoundingClientRect(),viewport=d.documentElement.clientHeight;result.textContent=l.dataset.screen+' · viewport '+viewport+' / launcher '+Math.round(rect.height)+' · scroll height '+d.documentElement.scrollHeight+(d.documentElement.scrollHeight<=viewport+1?' ✓':' ⚠');},250);</script>
+</body></html>

@@ -27,7 +27,7 @@ function footer(left,right=''){return `<footer class="bd-footer"><div class="bd-
 function writeProfile(){try{localStorage.setItem(PROFILE,JSON.stringify(profile));storageFailed=false;}catch{storageFailed=true;}}
 function readProfile(){try{const p=JSON.parse(localStorage.getItem(PROFILE)||'null');if(p?.version===1&&Number.isInteger(p.favoriteTeam)&&p.favoriteTeam>=0&&p.favoriteTeam<engine.clubs.length)return p;}catch{storageFailed=true;}return null;}
 function setScreen(next,{focus=true}={}){
- screen=next;dialog=null;app.hidden=next!=='franchise';root.hidden=next==='franchise';
+ screen=next;dialog=null;app.hidden=next!=='franchise';root.hidden=next==='franchise';document.documentElement?.classList.toggle('bd-locked',next!=='franchise');
  if(next==='franchise'){franchise.openFranchise(profile.favoriteTeam);window.scrollTo(0,0);return;}
  root.dataset.screen=next;root.style.setProperty('--club',club(next==='favorite'?chosen:profile?.favoriteTeam??0).color);render(focus);
 }
@@ -48,7 +48,7 @@ function favorite(){
  <div class="bd-filter">${['AL','NL'].map(l=>action(l==='AL'?'AMERICAN LEAGUE':'NATIONAL LEAGUE','filter:'+l,leagueFilter===l?'bd-filter-active':'','aria-pressed="'+(leagueFilter===l)+'"')).join('')}</div>
  <div class="bd-division-list">${['East','Central','West'].map(d=>`<section><h2>${d.toUpperCase()}</h2><div class="bd-teamgrid">${ids.filter(i=>club(i).division===d).map(i=>{const c=club(i);return `<button type="button" class="bd-team-option ${i===chosen?'is-chosen':''}" style="--team:${c.color}" data-bd-action="choose:${i}" aria-pressed="${i===chosen}" ${i===chosen?'data-bd-default':''}>${badge(c)}<span>${esc(c.city)}<strong>${esc(c.name)}</strong></span><span class="bd-check">✓</span></button>`;}).join('')}</div></section>`).join('')}</div></section>
  <aside class="bd-favorite-preview" style="--club:${t.color}"><div class="bd-preview-art" aria-hidden="true"><span class="bd-angle"></span>${art(t)}</div><div class="bd-preview-info"><div class="bd-preview-kicker">YOUR CLUB · ${t.league} ${t.division.toUpperCase()}</div>${badge(t,'bd-badge-large')}<h2>${esc(t.city)}<br><strong>${esc(t.name)}</strong></h2><p>선택한 구단이 타이틀과 메인 메뉴 테마에 적용됩니다.</p>${action('선택 확정 <span>→</span>','confirm-favorite','bd-primary')}</div></aside></main>
- <div class="bd-mobile-confirm"><div>${badge(t)}<span><b>${esc(t.name)}</b><small>선택한 구단</small></span></div>${action('확정 →','confirm-favorite','bd-primary')}</div>
+ <div class="bd-mobile-confirm"><div>${badge(t)}<span><b>${esc(full(t))}</b><small>${t.league} · ${t.division}</small></span></div>${action('확정 →','confirm-favorite','bd-primary')}</div>
  ${footer('<span>'+key('↑ ↓ ← →')+' 이동</span><span>'+key('ENTER')+' 선택</span>','<span>브라우저에 선호 구단 저장</span>')}`;
 }
 function modeCard(m,t,status){
@@ -128,7 +128,7 @@ root.addEventListener('pointerover',e=>{const el=e.target.closest('[data-mode]')
 document.addEventListener('keydown',e=>{
  if(screen==='loading'||screen==='franchise'||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='Escape'){e.preventDefault();back();return;}
- if(['Enter',' '].includes(e.key)){e.preventDefault();if(!e.repeat)confirm();return;}
+ if(['Enter',' '].includes(e.key)){if(document.activeElement?.id==='bd-fullscreen')return;e.preventDefault();if(!e.repeat)confirm();return;}
  const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
  if(directions[e.key]){e.preventDefault();moveFocus(...directions[e.key]);}
  else if(e.key.toLowerCase()==='q'){e.preventDefault();cycleTab(-1);}
@@ -148,9 +148,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.1-r2');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.2');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();if(profile)chosen=profile.favoriteTeam;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.1-r2');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.2');
  progress(100,'준비 완료');await delay(400);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
