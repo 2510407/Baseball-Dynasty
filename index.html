@@ -5,23 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10151e">
 <title>Baseball Dynasty 27</title>
-<link rel="stylesheet" href="./style.css?v=0.1.2">
-<link rel="stylesheet" href="./launcher.css?v=0.1.2-r2">
+<link rel="stylesheet" href="./style.css?v=0.1.3">
+<link rel="stylesheet" href="./launcher.css?v=0.1.3">
+<link rel="stylesheet" href="./bd27.css?v=0.1.3">
 </head>
 <body>
 <div id="launcher" class="bd-launch" data-screen="loading">
   <div class="bd-ambient" aria-hidden="true"><div class="bd-field"></div><div class="bd-diamond"></div></div>
-  <main class="bd-loading">
-    <div class="bd-wordmark"><span>BASEBALL</span><span>DYNASTY<span class="bd-edition">27</span></span></div>
-    <div class="bd-loadbar"><div id="bd-progress"></div></div>
-    <div class="bd-loadline"><span id="bd-load-text">게임 초기화 중…</span><strong id="bd-percent">0%</strong></div>
+  <main class="bd-loading" aria-label="Baseball Dynasty 27 loading">
+    <div class="bd-loading-poster" role="img" aria-label="Baseball Dynasty 27">
+      <img src="./assets/loading.webp" alt="" fetchpriority="high">
+    </div>
+    <div class="bd-load-panel"><h1>LOADING GAME DATA...</h1>
+      <div class="bd-load-row"><div class="bd-loadbar" role="progressbar" aria-label="게임 데이터 로딩" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bd-progress"></div></div><strong id="bd-percent">0%</strong><span class="bd-loader-ball" aria-hidden="true">⚾</span></div>
+      <div class="bd-loadline"><span>ROSTER · LEAGUE · SAVE DATA</span><span id="bd-load-text">게임 초기화 중…</span></div>
+    </div>
   </main>
 </div>
 <div id="app" hidden></div>
 <button id="bd-fullscreen" type="button" aria-label="전체화면" aria-pressed="false"><span class="bd-fullscreen-glyph" aria-hidden="true">⛶</span><span id="bd-fullscreen-label">전체화면</span></button>
 <div id="bd-display-status" role="status" hidden></div>
 <noscript>이 게임은 JavaScript가 필요합니다.</noscript>
-<script type="module" src="./launcher.mjs?v=0.1.2"></script>
-<script type="module" src="./fullscreen.mjs?v=0.1.2-r2"></script>
+<script type="module" src="./launcher.mjs?v=0.1.3"></script>
+<script type="module" src="./fullscreen.mjs?v=0.1.3"></script>
 </body>
 </html>

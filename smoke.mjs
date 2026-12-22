@@ -6,6 +6,12 @@ const {openFranchise}=await import('./app.mjs');openFranchise(12);
 const click=action=>events.click({target:{closest:()=>({dataset:{action}})}});
 assert(app.innerHTML.includes('구단을 선택하세요'));
 click('team:12');assert.equal(saved.userTeam,12);
+assert(app.innerHTML.includes('bd-franchise-hub'));
+click('section:manage');assert(app.innerHTML.includes('PITCHING ROTATION'));assert(app.innerHTML.includes('ROSTER'));
+click('nav:rotation');assert(app.innerHTML.includes('bd-rotation-first'));
+click('hub');assert(app.innerHTML.includes('MANAGE'));
+click('planned:BUDGET');assert(app.innerHTML.includes('이 기능은 개발 예정'));click('close');
+click('section:home');
 click('sim:1');await new Promise(r=>setTimeout(r,10));
 assert.equal(saved.day,1);assert(app.innerHTML.includes('경기 진행 완료'));
 for(const view of ['dashboard','roster','lineup','league','stats','schedule','game','settings']){click('nav:'+view);assert(app.innerHTML.includes('class="content"'));}

@@ -1,5 +1,5 @@
 // BD27 — deterministic, dependency-free simulation core.
-export const VERSION = '0.1.2';
+export const VERSION = '0.1.3';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -216,3 +216,4 @@ export function advanceDay(league){
 export function advance(league,n=1){for(let i=0;i<n&&advanceDay(league);i++);return league;}
 export function standings(league){return [...league.teams].sort((a,b)=>b.W/(b.W+b.L||1)-a.W/(a.W+a.L||1)||(b.RS-b.RA)-(a.RS-a.RA)||a.id-b.id);}
 export function dateAt(day){const d=new Date(Date.UTC(2027,2,30+day));return d.toISOString().slice(0,10);}
+

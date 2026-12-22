@@ -1,13 +1,13 @@
-import {VERSION,SCHEMA,createLeague,advanceDay,standings,teamName,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.1.2';
+import {VERSION,SCHEMA,createLeague,advanceDay,standings,teamName,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.1.3';
 const $=s=>document.querySelector(s), root=$('#app'), key='bd27-save-v1';
-let league,view='dashboard',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box';
+let league,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home';
 export function openFranchise(preferredTeam=0){
   if(!league){
     try{const raw=localStorage.getItem(key);if(raw){const data=JSON.parse(raw);if(data.schema===SCHEMA&&data.teams?.length===30)league=data;}}catch(e){saveStatus='저장 데이터 확인 실패';}
     if(!league){league=createLeague(2027,preferredTeam);modal='teams';}
     rosterTeam=league.userTeam;
   }
-  render();
+  view='hub';hubTab='home';render();
 }
 export function franchiseStatus(){
   try{const data=JSON.parse(localStorage.getItem(key)||'null');if(data?.schema===SCHEMA&&data.teams?.length===30){const t=data.teams[data.userTeam];return {name:teamName(t),W:t.W,L:t.L,day:data.day};}}catch{}
@@ -65,9 +65,9 @@ function roster(){
  panel('활성 로스터',table(['선수','POS','AGE','HAND','OVR','POT','G',rosterFilter==='pit'?'ERA':'AVG','피로'],ps.map(p=>({cells:[playerClick(p),p.pos,p.age,p.hand,ovr(p.ovr),p.potential,p.stats.G,p.stats.G?(isPitcher(p)?era(p).toFixed(2):fmt(battingAverage(p))):'—',isPitcher(p)?`${Math.round(p.fatigue)}% <span class="fatigue"><span style="width:${p.fatigue}%"></span></span>`:'—']}))),`<span class="sub">선수 이름 클릭 → 프로필</span>`);
 }
 function lineup(){
- const t=user();
- return heading('MANAGER','라인업 · 로테이션','타순은 다음 경기부터 반영됩니다.')+
- `<div class="grid">
+ const t=user();const rotationFirst=view==='rotation';
+ return heading('MANAGER',rotationFirst?'투수 로테이션':'라인업 · 로테이션','타순과 선발 지정은 다음 경기부터 반영됩니다.')+
+ `<div class="grid ${rotationFirst?'bd-rotation-first':''}">
  ${panel('선발 타순',`<div class="bodypad">${t.lineup.map((id,i)=>{const p=player(t,id);return `<div class="lineup-row"><span class="n">${i+1}</span><div class="pl"><b>${esc(p.name)}</b><div class="sub">${p.pos} · ${p.hand} · CON ${p.skills.contact} / POW ${p.skills.power}</div></div>${ovr(p.ovr)}${btn('↑','order:'+i+':-1','sm ghost',i===0)}${btn('↓','order:'+i+':1','sm ghost',i===8)}</div>`;}).join('')}</div>`)}
  ${panel('5인 선발 로테이션',`<div class="bodypad">${t.rotation.map((id,i)=>{const p=player(t,id);return `<div class="lineup-row"><span class="n">${i+1}</span><div class="pl"><b>${esc(p.name)}</b><div class="sub">${p.hand}HP · ${p.skills.velocity} mph · 피로 ${Math.round(p.fatigue)}%</div></div>${ovr(p.ovr)}${i===t.rotationIndex?'<span class="win" style="font-size:11px">NEXT</span>':btn('다음 선발','starter:'+i,'sm ghost')}</div>`;}).join('')}<div class="sub" style="margin-top:15px">불펜은 능력치, 피로도, 투구 수에 따라 자동으로 운영됩니다.</div></div>`)}
  ${panel('벤치',table(['선수','포지션','OVR','교체'],t.roster.filter(p=>!isPitcher(p)&&!t.lineup.includes(p.id)).map(p=>({cells:[playerClick(p),p.pos,ovr(p.ovr),`<button class="btn sm ghost" data-action="sub:${p.id}">기용</button>`]}))))}
@@ -110,14 +110,41 @@ function playerModal(p){
 }
 function overlay(){
  if(modal==='teams')return `<div class="modal"><section class="dialog"><div class="panel-head"><div><h2>구단을 선택하세요</h2><div class="sub">가상 미국 프로 리그 · 2027 개막</div></div>${btn('닫기','close','ghost sm')}</div><div class="team-grid">${league.teams.map(t=>`<button class="team-choice" data-action="team:${t.id}">${mark(t)}<span><b>${esc(teamName(t))}</b><small>${t.league[0]}L · ${t.division}</small></span></button>`).join('')}</div></section></div>`;
+ if(typeof modal==='object'&&modal?.planned)return `<div class="modal"><section class="dialog"><div class="panel-head"><h2>${esc(modal.planned)}</h2>${btn('닫기','close','ghost sm')}</div><div class="bodypad"><p>이 기능은 개발 예정입니다. 현재 버전은 가상 로스터와 정규 시즌 시뮬레이션을 지원합니다.</p></div></section></div>`;
  if(typeof modal==='object'&&modal?.player){return playerModal(modal.player);}
  if(typeof modal==='object'&&modal?.sub){const t=user(),p=modal.sub;const valid=q=>p.pos===q.pos||p.pos==='UTIL'&&q.pos!=='C'||p.pos==='IF'&&['1B','2B','3B','SS','DH'].includes(q.pos)||p.pos==='OF'&&['LF','CF','RF','DH'].includes(q.pos);return `<div class="modal"><section class="dialog"><div class="panel-head"><h2>${esc(p.name)} 기용</h2>${btn('닫기','close','ghost sm')}</div><div class="bodypad">${t.lineup.map((id,i)=>{const q=player(t,id);return `<div class="lineup-row"><span class="n">${i+1}</span><span class="pl">${esc(q.name)} · ${q.pos}</span>${btn('교체','replace:'+i+':'+p.id,'sm ghost',!valid(q))}</div>`;}).join('')}</div></section></div>`;}
  return '';
 }
-const views={dashboard,roster,lineup,league:leagueView,stats,schedule:scheduleView,game,settings};
+const views={dashboard,roster,lineup,rotation:lineup,league:leagueView,stats,schedule:scheduleView,game,settings};
+const hubTabs=[['home','HOME'],['manage','MANAGE'],['acquisitions','ACQUISITIONS'],['league','LEAGUE'],['options','OPTIONS']];
+const hubPages={
+ home:[['CLUBHOUSE','클럽 하우스','nav:dashboard','club'],['CALENDAR','시즌 일정','nav:schedule','calendar'],['GAME CENTER','경기 결과 및 투구 추적','nav:game','field'],['STANDINGS','리그 순위','nav:league','stats']],
+ manage:[['ROSTER','선수단 · 26인 로스터','nav:roster','club'],['LINEUPS','선발 타순 · 벤치','nav:lineup','field'],['PITCHING ROTATION','5인 선발 · 불펜','nav:rotation','pitch'],['GM GOALS','구단 운영 목표','planned:GM GOALS','simple'],['BUDGET','예산 · 연봉 관리','planned:BUDGET','simple'],['MORALE','선수단 사기','planned:MORALE','simple'],['TRAINING','선수 육성','planned:TRAINING','simple'],['UNLOCKABLES','업적 및 보상','planned:UNLOCKABLES','simple']],
+ acquisitions:[['FREE AGENTS','자유계약 선수','planned:FREE AGENTS','club'],['TRADES','선수 트레이드','planned:TRADES','field'],['DRAFT','신인 지명','planned:DRAFT','pitch'],['CONTRACTS','선수 계약 · 연봉','planned:CONTRACTS','simple']],
+ league:[['STANDINGS','30구단 리그 순위','nav:league','stats'],['PLAYER STATS','타자 · 투수 리더보드','nav:stats','club'],['CALENDAR','정규 시즌 경기 일정','nav:schedule','calendar'],['GAME CENTER','경기 결과','nav:game','field']],
+ options:[['SAVE GAME','현재 커리어 저장','save','simple'],['GAME SETTINGS','새 커리어 · 저장 관리','nav:settings','stats'],['EXPORT SAVE','JSON 백업','export','simple'],['MAIN MENU','메인 메뉴로 돌아가기','mainmenu','field']]
+};
+function hubCard([title,desc,action,art],i){
+ const planned=action.startsWith('planned:');
+ const crop=({club:[43,254,435,305],field:[499,260,302,145],pitch:[499,478,302,155],calendar:[820,260,304,145],stats:[820,478,304,155]})[art];
+ const photo=crop?(()=>{const [x,y,w,h]=crop;return `<span class="bd-mode-photoframe" aria-hidden="true"><span class="bd-mode-photocrop" style="--ratio:${w}/${h};--iw:${1536/w*100}%;--ix:${-x/w*100}%;--iy:${-y/h*100}%"><img src="./assets/home.webp" alt="" draggable="false"></span></span>`;})():'';
+ return `<button type="button" class="bd-hub-card bd-hub-card-${art} ${i===0?'bd-hub-feature':''}" data-action="${action}" ${busy?'disabled':''}>${photo}<span class="bd-hub-card-content"><h2>${title}</h2><span>${esc(desc)}</span>${planned?'<small>개발 예정</small>':''}</span><span class="bd-hub-arrow" aria-hidden="true">›</span></button>`;
+}
+function hub(){
+ const t=user(),next=nextFixture(),done=league.day>=league.schedule.length;
+ return `<section class="bd-franchise-hub" data-page="${hubTab}">
+ <header class="bd-hub-header"><button class="bd-hub-brand" data-action="mainmenu" aria-label="메인 메뉴">BASEBALL<br>DYNASTY <em>27</em></button><nav class="bd-hub-tabs" aria-label="프랜차이즈 메뉴">${hubTabs.map(([id,title])=>`<button type="button" data-action="section:${id}" aria-pressed="${hubTab===id}" class="${hubTab===id?'active':''}">${title}</button>`).join('')}</nav><div class="bd-hub-club">${mark(t)}<span><b>${esc(t.name)}</b><small>${t.W}W · ${t.L}L</small></span></div></header>
+ <main class="bd-hub-body"><div class="bd-hub-heading"><div><p>2027 FRANCHISE MODE</p><h1>${hubTabs.find(x=>x[0]===hubTab)[1]}</h1></div><div class="bd-hub-date">${done?'REGULAR SEASON COMPLETE':dateAt(league.day)}<span>${esc(saveStatus)}</span></div></div>
+ ${hubTab==='home'?`<div class="bd-hub-next"><div><small>NEXT GAME</small><strong>${next?esc(next.away.abbr)+' @ '+esc(next.home.abbr):'SEASON COMPLETE'}</strong><span>${next?dateAt(next.day)+' · 정규 시즌':'최종 순위를 확인하세요.'}</span></div><div class="bd-hub-sim">${btn('1일 진행','sim:1','primary',busy||done)}${btn('7일','sim:7','',busy||done)}${btn('시즌 완료','sim:all','ghost',busy||done)}</div></div>`:''}
+ <div class="bd-hub-grid">${hubPages[hubTab].map(hubCard).join('')}</div>
+ ${message?`<p class="bd-hub-message" role="status">${esc(message)}</p>`:''}</main>
+ <footer class="bd-hub-footer"><button data-action="mainmenu" ${busy?'disabled':''}>‹ 메인 메뉴</button><span>${esc(teamName(t))} · ${t.league} ${t.division}</span><span>BD27 / v${VERSION}</span></footer></section>`;
+}
 function render(){
  const t=user(),done=league.day>=league.schedule.length;
- root.innerHTML=`<div class="shell"><aside class="side"><div class="brand"><div class="brandmark">BD</div><div><strong>BASEBALL<br>DYNASTY</strong><small>2027 EDITION</small></div></div><div class="clubbar">${mark(t)}<div><b>${esc(t.name)}</b><small>${esc(t.city)} · ${record(t)}</small></div></div><nav>${navs.map(([id,sym,title])=>`<button class="nav ${view===id?'active':''}" data-action="nav:${id}"><span>${sym}</span>${title}</button>`).join('')}</nav><div class="sidefoot">${btn('← 메인 메뉴','mainmenu','ghost',busy)}<br>BD27 · v${VERSION}<br>정규 시즌 프로토타입</div></aside><main class="main"><div class="top"><div class="date">${done?'정규 시즌 종료':dateAt(league.day)}<small>${esc(saveStatus)}</small></div><div class="actions">${btn('메뉴','mainmenu','ghost sm',busy)}${btn('1일','sim:1','primary',busy||done)}${btn('7일','sim:7','',busy||done)}${btn('시즌 완료','sim:all','ghost',busy||done)}</div></div><div class="content">${message?`<div class="message">${esc(message)}</div>`:''}${views[view]()}</div></main></div>${overlay()}`;
+ document.documentElement?.classList.toggle('bd-locked',view==='hub'&&!root.hidden);
+ if(view==='hub'){root.innerHTML=hub()+overlay();return;}
+ root.innerHTML=`<div class="shell"><aside class="side"><div class="brand"><div class="brandmark">BD</div><div><strong>BASEBALL<br>DYNASTY</strong><small>2027 EDITION</small></div></div><div class="clubbar">${mark(t)}<div><b>${esc(t.name)}</b><small>${esc(t.city)} · ${record(t)}</small></div></div><nav>${navs.map(([id,sym,title])=>`<button class="nav ${view===id?'active':''}" data-action="nav:${id}"><span>${sym}</span>${title}</button>`).join('')}</nav><div class="sidefoot">${btn('← 프랜차이즈 허브','hub','ghost',busy)}<br>${btn('메인 메뉴','mainmenu','ghost',busy)}<br>BD27 · v${VERSION}<br>정규 시즌 프로토타입</div></aside><main class="main"><div class="top"><div class="date">${done?'정규 시즌 종료':dateAt(league.day)}<small>${esc(saveStatus)}</small></div><div class="actions">${btn('허브','hub','ghost sm',busy)}${btn('1일','sim:1','primary',busy||done)}${btn('7일','sim:7','',busy||done)}${btn('시즌 완료','sim:all','ghost',busy||done)}</div></div><div class="content">${message?`<div class="message">${esc(message)}</div>`:''}${views[view]()}</div></main></div>${overlay()}`;
 }
 async function runSim(n){
  if(busy)return;busy=true;message='경기 시뮬레이션 중…';render();
@@ -134,7 +161,10 @@ root.addEventListener('click',e=>{
  if(busy)return;
  if(a==='sim'){runSim(b);return;}
  if(a==='mainmenu'){save();window.dispatchEvent(new Event('bd27:menu'));return;}
- if(a==='nav'){view=b;message='';window.scrollTo(0,0);}
+ if(a==='hub'){view='hub';message='';window.scrollTo(0,0);}
+ else if(a==='section'){if(hubPages[b]){hubTab=b;view='hub';message='';}}
+ else if(a==='planned'){modal={planned:b};}
+ else if(a==='nav'&&views[b]){view=b;message='';window.scrollTo(0,0);}
  else if(a==='teams'){if(league.day===0)modal='teams';}
  else if(a==='team'){if(league.day===0){league.userTeam=Number(b);rosterTeam=league.userTeam;modal=null;save();}}
  else if(a==='close'){modal=null;save();}
@@ -147,8 +177,22 @@ root.addEventListener('click',e=>{
  else if(a==='sub'){const p=player(user(),Number(b));if(p)modal={sub:p};}
  else if(a==='replace'){user().lineup[Number(b)]=Number(c);modal=null;save();}
  else if(a==='save'){save();message=saveStatus;}
- else if(a==='reset'){if(confirm('기존 시즌을 삭제하고 새 커리어를 시작할까요?')){league=createLeague(Date.now(),0);view='dashboard';rosterTeam=0;modal='teams';save();}}
+ else if(a==='reset'){if(confirm('기존 시즌을 삭제하고 새 커리어를 시작할까요?')){league=createLeague(Date.now(),0);view='hub';hubTab='home';rosterTeam=0;modal='teams';save();}}
  else if(a==='export'){const url=URL.createObjectURL(new Blob([JSON.stringify(league)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='BD27-'+league.season+'-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message='백업 다운로드를 요청했습니다.';}
  render();
 });
 root.addEventListener('change',e=>{if(e.target.id==='rosterTeam'){rosterTeam=Number(e.target.value);render();}else if(e.target.id==='statSort'){statsSort=e.target.value;render();}});
+
+
+root.addEventListener('keydown',e=>{
+ if(root.hidden||busy)return;
+ if(e.key==='Escape'){e.preventDefault();if(modal){modal=null;save();render();}else if(view!=='hub'){view='hub';message='';render();}else{save();window.dispatchEvent(new Event('bd27:menu'));}return;}
+ if(view!=='hub'||modal)return;
+ const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ if(!dirs[e.key])return;
+ const buttons=[...root.querySelectorAll('.bd-hub-header button,.bd-hub-body button,.bd-hub-footer button')].filter(b=>!b.disabled);
+ const current=document.activeElement;if(!buttons.includes(current)){buttons[0]?.focus();return;}
+ const [dx,dy]=dirs[e.key],r=current.getBoundingClientRect(),x0=r.x+r.width/2,y0=r.y+r.height/2;
+ const options=buttons.filter(b=>b!==current).map(b=>{const r=b.getBoundingClientRect(),x=r.x+r.width/2-x0,y=r.y+r.height/2-y0;return {b,forward:x*dx+y*dy,side:Math.abs(x*dy-y*dx)}}).filter(o=>o.forward>2).sort((a,b)=>a.forward+2*a.side-b.forward-2*b.side);
+ if(options.length){e.preventDefault();options[0].b.focus({preventScroll:true});}
+});

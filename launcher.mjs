@@ -34,12 +34,12 @@ function setScreen(next,{focus=true}={}){
 function chooseFavorite(back='title'){chosen=profile?.favoriteTeam??0;leagueFilter=chosen<15?'AL':'NL';returnScreen=back;setScreen('favorite');}
 function title(){
  const t=club();
- return `<div class="bd-title-top"><span class="bd-product-mini">BD / 27</span><span class="bd-title-version">V${engine.VERSION} · 2027 SEASON</span></div>
- <main class="bd-title-stage">
-  <div class="bd-title-team-art" aria-hidden="true"><span class="bd-angle"></span><span class="bd-ring"></span>${art(t)}<span class="bd-team-index">${esc(t.city.toUpperCase())}</span></div>
-  <div class="bd-title-content">${wordmark('bd-title-logo')}<div class="bd-title-divider"></div>${action('PRESS START <span class="bd-start-arrow">→</span>','start','bd-start-button','data-bd-default')}<p class="bd-start-hint">ENTER / SPACE 또는 버튼을 눌러 시작</p></div>
+ return `<main class="bd-title-stage bd-title-photo">
+  <div class="bd-cover bd-cover-title" aria-hidden="true"></div>
+  <div class="bd-title-content"><div class="bd-title-lockup" role="img" aria-label="BASEBALL DYNASTY 27 · 2027 SEASON"></div>
+  ${action('PRESS ENTER / TAP TO START','start','bd-start-button','data-bd-default')}</div>
   <div class="bd-title-profile">${badge(t)}<div><small>FAVORITE CLUB</small><strong>${esc(full(t))}</strong></div>${action('변경','favorite:title','bd-plain')}</div>
- </main>${footer('<span>'+key('ENTER')+' 시작</span>','<span>LOCAL PROFILE</span>')}`;
+ </main>${footer('<span>v'+engine.VERSION+'</span>','')}`;
 }
 function favorite(){
  const t=club(chosen),ids=Array.from({length:30},(_,i)=>i).filter(i=>club(i).league===leagueFilter);
@@ -53,12 +53,13 @@ function favorite(){
 }
 function modeCard(m,t,status){
  const hero=m.id==='franchise',active=selectedMode===m.id;
- const record=hero?(status?`<span class="bd-card-record">${esc(status.name)} · ${status.W}W ${status.L}L</span>`:'<span class="bd-card-record">NEW CAREER</span>'):'';
- const decorations=hero?`<div class="bd-hero-art" aria-hidden="true"><span class="bd-angle"></span><span class="bd-ring"></span>${art(t)}</div>`:m.art==='field'?'<span class="bd-card-field" aria-hidden="true"></span>':m.art==='season'?'<span class="bd-card-art-number" aria-hidden="true">162</span>':m.art==='career'?'<span class="bd-card-art-number bd-career-number" aria-hidden="true">27</span>':'<span class="bd-card-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
+ const record=hero?(status?esc(status.name)+' · '+status.W+'W '+status.L+'L':'NEW FRANCHISE'):'';
+ const crop=({franchise:[43,254,435,305],exhibition:[499,260,302,145],sprint:[820,260,304,145],career:[499,478,302,155],lab:[820,478,304,155],rosters:[820,478,304,155],editor:[499,260,302,145]})[m.id];
+ const [x,y,w,h]=crop;
+ const photo=`<span class="bd-mode-photoframe" aria-hidden="true"><span class="bd-mode-photocrop" style="--ratio:${w}/${h};--iw:${1536/w*100}%;--ix:${-x/w*100}%;--iy:${-y/h*100}%"><img src="./assets/home.webp" alt="" draggable="false"></span></span>`;
  return `<button type="button" class="bd-mode bd-mode-${m.id} ${hero?'bd-mode-hero':''} ${active?'is-selected':''}" data-bd-action="mode:${m.id}" data-mode="${m.id}" ${active?'data-bd-default':''} aria-label="${esc(m.name+' '+m.ko+(m.available?'':' 개발 예정'))}">
- ${decorations}<div class="bd-mode-top"><span class="bd-mode-cat">${hero?'MANAGEMENT':m.art==='field'?'GAMEPLAY':m.art==='season'?'CHALLENGE':m.art==='career'?'CAREER':'SIMULATION'}</span><span class="bd-mode-indicator">${m.available?'●':'○'}</span></div>
- <div class="bd-mode-main"><h2>${m.name}</h2><span class="bd-mode-ko">${m.ko}</span>${record}</div>
- <div class="bd-mode-bottom"><span>${m.available?(status?'CONTINUE':'START FRANCHISE'):'개발 예정'}</span><span class="bd-tile-arrow">↗</span></div></button>`;
+ ${photo}<span class="bd-photo-stripe" aria-hidden="true"></span>
+ <div class="bd-mode-main"><h2>${m.name}</h2>${hero?`<span class="bd-mode-ribbon">${status?'CONTINUE FRANCHISE':'START FRANCHISE'}</span><span class="bd-card-record">${record}</span>`:'<span class="bd-mode-ko">개발 예정</span>'}</div></button>`;
 }
 function detail(){
  const m=mode(selectedMode),status=franchise.franchiseStatus();if(!m)return '';
@@ -69,7 +70,7 @@ function menu(){
  const tabButtons=tabs.map(([id,name])=>`<button type="button" class="bd-tab ${id===tab?'active':''}" data-bd-action="tab:${id}" aria-pressed="${id===tab}">${name}</button>`).join('');
  let content;
  if(tab==='play'){
- content=`<div class="bd-menu-heading"><div><span class="bd-context">GAME MODES</span><h1>PLAY BALL.</h1></div><div class="bd-season-context">SEASON <strong>2027</strong></div></div><div class="bd-mode-grid">${modes.slice(0,5).map(m=>modeCard(m,t,status)).join('')}</div><div class="bd-mode-detail" id="bd-detail">${detail()}</div>`;
+ content=`<div class="bd-menu-heading"><div><h1>PLAY BALL.</h1><span class="bd-season-context">SEASON 2027</span></div></div><div class="bd-mode-grid">${modes.slice(0,5).map(m=>modeCard(m,t,status)).join('')}</div><div class="bd-mode-detail" id="bd-detail">${detail()}</div>`;
  }else if(tab==='vault'){
  content=`<div class="bd-menu-heading"><div><span class="bd-context">COMMUNITY DATA</span><h1>THE VAULT.</h1></div></div><div class="bd-vault-grid">${modes.slice(5).map(m=>modeCard(m,t,status)).join('')}</div><div class="bd-mode-detail" id="bd-detail">${detail()}</div>`;
  }else{
@@ -78,7 +79,7 @@ function menu(){
  <button type="button" class="bd-option-card" data-bd-action="storage"><div class="bd-option-icon">▤</div><div><h2>LOCAL SAVE</h2><p>${status?'프랜차이즈 저장됨':'아직 저장된 프랜차이즈 없음'}</p></div><span>→</span></button>
  <button type="button" class="bd-option-card" data-bd-action="title"><div class="bd-option-icon">⌂</div><div><h2>TITLE SCREEN</h2><p>타이틀 화면으로 돌아가기</p></div><span>→</span></button></div>`;
  }
- return `<header class="bd-top bd-menu-top"><button class="bd-brand-button" data-bd-action="title" aria-label="타이틀 화면" type="button">${wordmark('bd-header-logo')}</button><nav class="bd-tabs" aria-label="메인 메뉴">${tabButtons}</nav><button class="bd-profile-button" type="button" data-bd-action="favorite:menu" aria-label="선호 구단 변경">${badge(t)}<span><small>FAVORITE CLUB</small><b>${esc(t.name)}</b></span><i>⌄</i></button></header><main class="bd-menu-main">${content}</main>${footer('<span>'+key('↑ ↓ ← →')+' 이동</span><span>'+key('ENTER')+' 선택</span><span>'+key('Q')+' '+key('E')+' 탭</span><span>'+key('ESC')+' 뒤로</span>', '<span>'+esc(t.abbr)+' / '+esc(t.league)+'</span><span>V'+engine.VERSION+'</span>')}`;
+ return `<header class="bd-top bd-menu-top"><button class="bd-brand-button" data-bd-action="title" aria-label="타이틀 화면" type="button">${wordmark('bd-header-logo')}</button><nav class="bd-tabs" aria-label="메인 메뉴">${tabButtons}</nav><button class="bd-profile-button" type="button" data-bd-action="favorite:menu" aria-label="선호 구단 변경">${badge(t)}<span><small>FAVORITE CLUB</small><b>${esc(t.name)}</b></span><i>⌄</i></button></header><div class="bd-cover bd-cover-menu" aria-hidden="true"></div><main class="bd-menu-main" data-tab="${tab}">${content}</main>${footer('<span>'+key('↑ ↓ ← →')+' 이동</span><span>'+key('ENTER')+' 선택</span><span>'+key('Q')+' '+key('E')+' 탭</span><span>'+key('ESC')+' 뒤로</span>', '<span>'+esc(t.abbr)+' / '+esc(t.league)+'</span><span>V'+engine.VERSION+'</span>')}`;
 }
 function overlay(){
  if(!dialog)return '';
@@ -144,16 +145,17 @@ function gamepadLoop(){
   pressed.clear();keys.forEach(i=>pressed.add(i));
  }else pressed.clear();requestAnimationFrame(gamepadLoop);
 }
-function progress(value,text){const b=document.querySelector('#bd-progress'),l=document.querySelector('#bd-load-text'),p=document.querySelector('#bd-percent');if(b)b.style.width=value+'%';if(l)l.textContent=text;if(p)p.textContent=value+'%';}
+function progress(value,text){const b=document.querySelector('#bd-progress'),l=document.querySelector('#bd-load-text'),p=document.querySelector('#bd-percent');if(b){b.style.width=value+'%';b.parentElement?.setAttribute('aria-valuenow',value);}if(l)l.textContent=text;if(p)p.textContent=value+'%';}
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.2');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.3');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();if(profile)chosen=profile.favoriteTeam;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.2');
- progress(100,'준비 완료');await delay(400);
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.3');
+ progress(100,'준비 완료');await delay(650);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
  }catch(e){console.error(e);root.innerHTML=`<div class="bd-loading">${wordmark()}<p>게임을 불러오지 못했습니다.</p><button class="bd-button" onclick="location.reload()">다시 시도</button></div>`;}
 }
 export const ready=boot();
+
