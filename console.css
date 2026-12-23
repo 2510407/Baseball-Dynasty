@@ -82,7 +82,7 @@
 #launcher .bd-menu-main .bd-mode:before,#app .bd-hub-card:after{background:linear-gradient(180deg,#eff5f900 0%,#e8f2f547 36%,#dce8f2d9 67%,#e7eff6fa 90%);opacity:1}
 #launcher .bd-menu-main .bd-mode-photoframe,#app .bd-hub-card .bd-mode-photoframe{opacity:.92;filter:saturate(.75) contrast(1.05);mask-image:linear-gradient(180deg,#000 0%,#000 56%,#0007 85%,transparent)}
 #launcher .bd-menu-main .bd-mode-hero .bd-mode-photoframe{mask-image:none}
-#launcher .bd-menu-main .bd-mode:not(.bd-mode-hero) .bd-mode-photocrop{width:100%;left:0}
+#launcher .bd-menu-main .bd-mode:not(.bd-mode-hero) .bd-mode-photocrop{width:max(100%,calc(90cqh * var(--ratio)));left:50%;transform:translateX(-50%)}
 #launcher .bd-menu-main .bd-mode-main h2,#app .bd-hub-card h2{font-family:var(--bd-display);font-weight:700;font-style:italic;font-size:clamp(17px,2.75vw,43px);letter-spacing:-.012em;line-height:.98;color:#14283b;text-shadow:none}
 #launcher .bd-menu-main .bd-mode-hero .bd-mode-main h2{font-size:clamp(29px,4.5vw,68px);letter-spacing:-.025em}
 #launcher .bd-menu-main .bd-mode-main{position:relative}
