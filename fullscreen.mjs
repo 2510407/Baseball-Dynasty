@@ -1,5 +1,5 @@
 // Persistent display controls, with optional mobile landscape lock.
-import {mobileDevice,initOrientation,updateOrientation,isOrientationBlocked} from './orientation.mjs?v=0.4.4';
+import {mobileDevice,initOrientation,updateOrientation,isOrientationBlocked} from './orientation.mjs?v=0.4.5';
 const control=document.querySelector('#bd-fullscreen');
 const label=document.querySelector('#bd-fullscreen-label');
 const status=document.querySelector('#bd-display-status');

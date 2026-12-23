@@ -1,12 +1,12 @@
-import {RATING_HISTORY} from './rating-history.mjs?v=1';
-import {buildPitchProfile} from './pitch-model.mjs?v=2';
-import {MATCHUP_DATA} from './matchup-data.mjs?v=1';
+import {RATING_HISTORY} from './rating-history.mjs?v=2';
+import {buildPitchProfile} from './pitch-model.mjs?v=3';
+import {MATCHUP_DATA} from './matchup-data.mjs?v=2';
 import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs?v=2';
 // Official MLB public player identities and season statistics; BD27 ratings are original estimates.
-export const MLB_SEASON=2026,MLB_DATE='2026-09-27';
+export const MLB_SEASON=2026,MLB_DATE='2026-12-23';
 export const MLB_TEAMS=[111,147,110,139,141,145,114,116,118,142,117,140,136,133,108,143,121,144,146,120,112,138,158,134,113,119,135,137,115,109];
 const API='https://statsapi.mlb.com/api/v1/';
-const CACHE='bd27-roster-2026-v1';
+const CACHE='bd27-roster-2026-12-23-v2';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const number=(x)=>x!==null&&x!==''&&Number.isFinite(Number(x))?Number(x):null;
 const get=(o,k,d=0)=>number(o?.[k])??d;
@@ -194,7 +194,7 @@ export async function fetchMLBRoster({fetcher=globalThis.fetch,onProgress=()=>{}
  // Catch immediately so a parallel failure cannot become an unhandled rejection.
  statsPromise.catch(()=>{});
  let rows=await batch(MLB_TEAMS,id=>json('teams/'+id+'/roster',{rosterType:'40Man',season:MLB_SEASON,date:MLB_DATE,hydrate:'person'},fetcher).then(rosterRows),5,(n,len)=>onProgress('30구단 로스터 · '+n+'/'+len,Math.round(n/len*45)));
- if(rows.some(a=>a.length===0))throw Error('시즌 종료 40인 로스터를 받지 못했습니다.');
+ if(rows.some(a=>a.length===0))throw Error('최신 40인 로스터를 받지 못했습니다.');
  const [hitting,pitching,fielding]=await statsPromise;
  const stats={hitting,pitching,fielding},assigned=new Set();
  // If a club has a short roster, its full-season list can supply real players not on any other 40-man roster.
@@ -212,18 +212,23 @@ export async function fetchMLBRoster({fetcher=globalThis.fetch,onProgress=()=>{}
 function idb(){return new Promise((resolve,reject)=>{if(!globalThis.indexedDB){resolve(null);return;}const req=indexedDB.open('bd27-roster-cache',1);req.onupgradeneeded=()=>req.result.createObjectStore('rosters');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function cacheGet(){let db;try{db=await idb();if(!db)return null;return await new Promise((res,rej)=>{const r=db.transaction('rosters').objectStore('rosters').get(CACHE);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error);});}catch{return null;}finally{db?.close();}}
 async function cachePut(data){let db;try{db=await idb();if(!db)return;await new Promise((res,rej)=>{const t=db.transaction('rosters','readwrite');t.objectStore('rosters').put(data,CACHE);t.oncomplete=res;t.onerror=rej;});}catch{}finally{db?.close();}}
+function validateCurrentSnapshot(data){
+ validateRoster(data);
+ if(data.asOf!==MLB_DATE)throw Error('최신 오프시즌 선수단이 아닙니다.');
+ return data;
+}
 let memory=null;
 export async function loadMLBRoster(onProgress=()=>{}){
  if(memory)return memory;
  try{
-  const r=await fetch('./data/mlb-roster-2026.json.gz?v=1',{cache:'force-cache'});
+  const r=await fetch('./data/mlb-roster-2026.json.gz?v=2',{cache:'force-cache'});
   if(r.ok){const buffer=await r.arrayBuffer();const bytes=new Uint8Array(buffer);
    const payload=bytes[0]===0x1f&&bytes[1]===0x8b?await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(new TextDecoder().decode(buffer));
-   memory=validateRoster(payload);onProgress('기본 MLB 로스터 준비 완료',100);return memory;}
+   memory=validateCurrentSnapshot(payload);await cachePut(memory);onProgress('기본 MLB 로스터 준비 완료',100);return memory;}
  }catch{}
- try{const r=await fetch('./data/mlb-roster-2026.json?v=1',{cache:'force-cache'});if(r.ok){memory=validateRoster(await r.json());onProgress('기본 MLB 로스터 준비 완료',100);return memory;}}catch{}
- try{const cached=await cacheGet();if(cached){memory=validateRoster(cached);onProgress('저장된 MLB 로스터 준비 완료',100);return memory;}}catch{}
- memory=await fetchMLBRoster({onProgress});await cachePut(memory);return memory;
+ try{const r=await fetch('./data/mlb-roster-2026.json?v=2',{cache:'force-cache'});if(r.ok){memory=validateCurrentSnapshot(await r.json());await cachePut(memory);onProgress('기본 MLB 로스터 준비 완료',100);return memory;}}catch{}
+ try{const cached=await cacheGet();if(cached){memory=validateCurrentSnapshot(cached);onProgress('저장된 MLB 로스터 준비 완료',100);return memory;}}catch{}
+ throw Error('최신 MLB 선수단 파일을 불러오지 못했습니다. 연결을 확인한 후 다시 시도해 주세요.');
 }
 export function mlbHeadshot(mlbId){return Number.isInteger(mlbId)&&mlbId>0?'https://img.mlbstatic.com/mlb-photos/image/upload/w_426,q_auto:best/v1/people/'+mlbId+'/headshot/silo/current.png':'';}
 export function headshot(mlbId){const espn=PLAYER_PHOTO_IDS[mlbId];return espn?'https://a.espncdn.com/i/headshots/mlb/players/full/'+espn+'.png':mlbHeadshot(mlbId);}

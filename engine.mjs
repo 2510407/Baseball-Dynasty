@@ -1,7 +1,7 @@
 // BD27 — deterministic, dependency-free simulation core.
-import {pitchTypes,pickPitch} from './pitch-model.mjs?v=2';
-import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.4';
-export const VERSION = '0.4.4';
+import {pitchTypes,pickPitch} from './pitch-model.mjs?v=3';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.5';
+export const VERSION = '0.4.5';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;

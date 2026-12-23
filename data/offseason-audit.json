@@ -1,0 +1,871 @@
+{
+  "asOf": "2026-12-23",
+  "verifiedAcquisitions": {
+    "Tarik Skubal": 121,
+    "Jazz Chisholm Jr.": 141,
+    "Jarren Duran": 135,
+    "Luis Arraez": 147,
+    "Freddy Peralta": 110,
+    "Seiya Suzuki": 135,
+    "Gleyber Torres": 143,
+    "Bryce Miller": 118,
+    "Maikel Garcia": 136,
+    "Shota Imanaga": 140,
+    "Kevin Gausman": 116,
+    "Ha-Seong Kim": 116,
+    "Sonny Gray": 142,
+    "Royce Lewis": 119,
+    "Alec Bohm": 118,
+    "Luis Castillo": 115
+  },
+  "querySeason": "2026",
+  "shortages": [],
+  "moveCount": 66,
+  "moves": [
+    [
+      "Jake Bauers",
+      158,
+      111
+    ],
+    [
+      "Nick Fortes",
+      139,
+      111
+    ],
+    [
+      "Luis Arraez",
+      143,
+      147
+    ],
+    [
+      "Jonathan Loáisiga",
+      109,
+      147
+    ],
+    [
+      "Brent Suter",
+      144,
+      147
+    ],
+    [
+      "Michael Rucker",
+      136,
+      147
+    ],
+    [
+      "Freddy Peralta",
+      139,
+      110
+    ],
+    [
+      "Jeffrey Springs",
+      133,
+      139
+    ],
+    [
+      "Matthew Boyd",
+      112,
+      139
+    ],
+    [
+      "Jazz Chisholm Jr.",
+      147,
+      141
+    ],
+    [
+      "Adrian Morejon",
+      135,
+      141
+    ],
+    [
+      "Tyrone Taylor",
+      112,
+      145
+    ],
+    [
+      "Graham Pauley",
+      146,
+      145
+    ],
+    [
+      "Nick Martinez",
+      139,
+      145
+    ],
+    [
+      "Dustin May",
+      158,
+      145
+    ],
+    [
+      "Kevin Gausman",
+      112,
+      116
+    ],
+    [
+      "Emilio Pagán",
+      113,
+      116
+    ],
+    [
+      "Alec Bohm",
+      143,
+      118
+    ],
+    [
+      "Myles Straw",
+      141,
+      118
+    ],
+    [
+      "Bryce Miller",
+      136,
+      118
+    ],
+    [
+      "José A. Ferrer",
+      136,
+      118
+    ],
+    [
+      "Edmundo Sosa",
+      143,
+      142
+    ],
+    [
+      "Sonny Gray",
+      111,
+      142
+    ],
+    [
+      "Steven Okert",
+      117,
+      142
+    ],
+    [
+      "Kevin Ginkel",
+      109,
+      142
+    ],
+    [
+      "Garrett Stallings",
+      158,
+      117
+    ],
+    [
+      "Cedric Mullins",
+      139,
+      140
+    ],
+    [
+      "Luke Raley",
+      136,
+      140
+    ],
+    [
+      "Shota Imanaga",
+      112,
+      140
+    ],
+    [
+      "Hayden Harris",
+      115,
+      140
+    ],
+    [
+      "Maikel Garcia",
+      118,
+      136
+    ],
+    [
+      "José Caballero",
+      147,
+      136
+    ],
+    [
+      "Jack Anderson",
+      142,
+      136
+    ],
+    [
+      "James McArthur",
+      118,
+      136
+    ],
+    [
+      "Daulton Varsho",
+      117,
+      143
+    ],
+    [
+      "Gleyber Torres",
+      116,
+      143
+    ],
+    [
+      "Paul Goldschmidt",
+      147,
+      121
+    ],
+    [
+      "Tarik Skubal",
+      119,
+      121
+    ],
+    [
+      "Alex Vesia",
+      119,
+      121
+    ],
+    [
+      "Pierson Ohl",
+      115,
+      121
+    ],
+    [
+      "José Tena",
+      120,
+      144
+    ],
+    [
+      "Evan Phillips",
+      119,
+      144
+    ],
+    [
+      "Gary Sánchez",
+      158,
+      146
+    ],
+    [
+      "Randal Grichuk",
+      145,
+      146
+    ],
+    [
+      "Ildemaro Vargas",
+      109,
+      146
+    ],
+    [
+      "Nick Pivetta",
+      135,
+      120
+    ],
+    [
+      "Trevor Rogers",
+      110,
+      112
+    ],
+    [
+      "Ryan Yarbrough",
+      147,
+      112
+    ],
+    [
+      "Braxton Roxby",
+      137,
+      112
+    ],
+    [
+      "Michael Soroka",
+      109,
+      158
+    ],
+    [
+      "Tim Tawa",
+      109,
+      134
+    ],
+    [
+      "Connor Wong",
+      111,
+      134
+    ],
+    [
+      "Nolan Hoffman",
+      118,
+      134
+    ],
+    [
+      "Cole Sulser",
+      139,
+      113
+    ],
+    [
+      "Royce Lewis",
+      142,
+      119
+    ],
+    [
+      "Clay Holmes",
+      112,
+      119
+    ],
+    [
+      "Jarren Duran",
+      111,
+      135
+    ],
+    [
+      "Seiya Suzuki",
+      112,
+      135
+    ],
+    [
+      "JoJo Romero",
+      158,
+      135
+    ],
+    [
+      "Kenley Jansen",
+      116,
+      137
+    ],
+    [
+      "Brendan Cellucci",
+      141,
+      137
+    ],
+    [
+      "Davis Martin",
+      145,
+      115
+    ],
+    [
+      "David Peterson",
+      112,
+      115
+    ],
+    [
+      "Luis Castillo",
+      145,
+      115
+    ],
+    [
+      "Patrick Sandoval",
+      111,
+      115
+    ],
+    [
+      "Henry Davis",
+      134,
+      109
+    ]
+  ],
+  "incomingCount": 128,
+  "incoming": [
+    [
+      "Eli White",
+      111
+    ],
+    [
+      "Aaron Civale",
+      111
+    ],
+    [
+      "Brayan Bello",
+      111
+    ],
+    [
+      "Jovani Morán",
+      111
+    ],
+    [
+      "Anthony Volpe",
+      147
+    ],
+    [
+      "George Lombard Jr.",
+      147
+    ],
+    [
+      "Jasson Domínguez",
+      147
+    ],
+    [
+      "Carlos Narváez",
+      110
+    ],
+    [
+      "Jeremiah Jackson",
+      110
+    ],
+    [
+      "Trey Gibson",
+      110
+    ],
+    [
+      "Luis De León",
+      110
+    ],
+    [
+      "Kenny Piper",
+      139
+    ],
+    [
+      "Christian Koss",
+      139
+    ],
+    [
+      "Garrett Cleavinger",
+      139
+    ],
+    [
+      "Joe Boyle",
+      139
+    ],
+    [
+      "Anthony Santander",
+      141
+    ],
+    [
+      "Braydon Fisher",
+      141
+    ],
+    [
+      "Chad Dallas",
+      141
+    ],
+    [
+      "Kaima Taira",
+      141
+    ],
+    [
+      "Edgar Quero",
+      145
+    ],
+    [
+      "Noah Schultz",
+      145
+    ],
+    [
+      "Tyler Davis",
+      145
+    ],
+    [
+      "Chris Murphy",
+      145
+    ],
+    [
+      "Tyler Schweitzer",
+      145
+    ],
+    [
+      "Kody Huff",
+      114
+    ],
+    [
+      "Angel Genao",
+      114
+    ],
+    [
+      "Petey Halpin",
+      114
+    ],
+    [
+      "Kris Bubic",
+      114
+    ],
+    [
+      "Craig Yoho",
+      114
+    ],
+    [
+      "Ben Malgeri",
+      116
+    ],
+    [
+      "Ha-Seong Kim",
+      116
+    ],
+    [
+      "Kerry Carpenter",
+      116
+    ],
+    [
+      "Wenceel Pérez",
+      116
+    ],
+    [
+      "Jacob Waguespack",
+      116
+    ],
+    [
+      "Carson Roccaforte",
+      118
+    ],
+    [
+      "Nate Pearson",
+      118
+    ],
+    [
+      "Caleb Thielbar",
+      118
+    ],
+    [
+      "Daniel Lynch IV",
+      118
+    ],
+    [
+      "Craig Kimbrel",
+      118
+    ],
+    [
+      "Steven Cruz",
+      118
+    ],
+    [
+      "Hendry Mendez",
+      142
+    ],
+    [
+      "Walker Jenkins",
+      142
+    ],
+    [
+      "Travis Adams",
+      142
+    ],
+    [
+      "Dean Kremer",
+      142
+    ],
+    [
+      "Jorge Barrosa",
+      117
+    ],
+    [
+      "Lucas Spence",
+      117
+    ],
+    [
+      "Brice Matthews",
+      117
+    ],
+    [
+      "AJ Blubaugh",
+      117
+    ],
+    [
+      "Kai-Wei Teng",
+      117
+    ],
+    [
+      "Logan O'Hoppe",
+      140
+    ],
+    [
+      "Cole Winn",
+      140
+    ],
+    [
+      "Robert Garcia",
+      140
+    ],
+    [
+      "Adam Macko",
+      140
+    ],
+    [
+      "Lazaro Montes",
+      136
+    ],
+    [
+      "Grant McCray",
+      136
+    ],
+    [
+      "Colt Emerson",
+      136
+    ],
+    [
+      "Seranthony Domínguez",
+      136
+    ],
+    [
+      "Brent Rooker",
+      133
+    ],
+    [
+      "Cole Conn",
+      133
+    ],
+    [
+      "Nate Eaton",
+      133
+    ],
+    [
+      "Isiah Kiner-Falefa",
+      133
+    ],
+    [
+      "Luis Severino",
+      133
+    ],
+    [
+      "Elvis Alvarado",
+      133
+    ],
+    [
+      "Raymond Burgos",
+      133
+    ],
+    [
+      "Robert Stock",
+      133
+    ],
+    [
+      "Seth Johnson",
+      133
+    ],
+    [
+      "Denzer Guzman",
+      108
+    ],
+    [
+      "Mitch Farris",
+      108
+    ],
+    [
+      "Sam Bachman",
+      108
+    ],
+    [
+      "Shay Whitcomb",
+      143
+    ],
+    [
+      "Colby Thomas",
+      143
+    ],
+    [
+      "Rafael Marchán",
+      143
+    ],
+    [
+      "Chase Shugart",
+      143
+    ],
+    [
+      "Orion Kerkering",
+      143
+    ],
+    [
+      "Nick Morabito",
+      121
+    ],
+    [
+      "Jurickson Profar",
+      144
+    ],
+    [
+      "Reynaldo López",
+      144
+    ],
+    [
+      "Spencer Strider",
+      144
+    ],
+    [
+      "Cade Gibson",
+      146
+    ],
+    [
+      "Ryan Gusto",
+      146
+    ],
+    [
+      "Andrew Pinckney",
+      120
+    ],
+    [
+      "Riley Cornelio",
+      120
+    ],
+    [
+      "A.J. Puk",
+      120
+    ],
+    [
+      "Kevin Alcántara",
+      112
+    ],
+    [
+      "Joey Bart",
+      112
+    ],
+    [
+      "Teruaki Sato",
+      112
+    ],
+    [
+      "James Triantos",
+      112
+    ],
+    [
+      "BJ Murray Jr.",
+      112
+    ],
+    [
+      "Edward Cabrera",
+      112
+    ],
+    [
+      "Javier Assad",
+      112
+    ],
+    [
+      "Eric Orze",
+      112
+    ],
+    [
+      "Hiromi Itoh",
+      112
+    ],
+    [
+      "Griffin Canning",
+      138
+    ],
+    [
+      "Hunter Dobbins",
+      138
+    ],
+    [
+      "Pete Fairbanks",
+      138
+    ],
+    [
+      "Jeferson Quero",
+      158
+    ],
+    [
+      "Brandon Lockridge",
+      158
+    ],
+    [
+      "Chad Patrick",
+      158
+    ],
+    [
+      "Antonio Senzatela",
+      158
+    ],
+    [
+      "Grant Anderson",
+      158
+    ],
+    [
+      "Lake Bachar",
+      134
+    ],
+    [
+      "Carmen Mlodzinski",
+      134
+    ],
+    [
+      "Ke'Bryan Hayes",
+      113
+    ],
+    [
+      "Noelvi Marte",
+      113
+    ],
+    [
+      "Brandon Williamson",
+      113
+    ],
+    [
+      "Enyel De Los Santos",
+      113
+    ],
+    [
+      "Dalton Rushing",
+      119
+    ],
+    [
+      "Kyle Hurt",
+      119
+    ],
+    [
+      "Brock Stewart",
+      119
+    ],
+    [
+      "Shane Bieber",
+      135
+    ],
+    [
+      "Wandy Peralta",
+      135
+    ],
+    [
+      "Bryan Abreu",
+      135
+    ],
+    [
+      "David Morgan",
+      135
+    ],
+    [
+      "Ryan Weiss",
+      135
+    ],
+    [
+      "Turner Hill",
+      137
+    ],
+    [
+      "Camilo Doval",
+      137
+    ],
+    [
+      "Jaden Hill",
+      115
+    ],
+    [
+      "Nick Frasso",
+      115
+    ],
+    [
+      "Mason Adams",
+      115
+    ],
+    [
+      "Juan Mejia",
+      115
+    ],
+    [
+      "LuJames Groover",
+      109
+    ],
+    [
+      "Demetrio Crisantes",
+      109
+    ],
+    [
+      "Ryne Nelson",
+      109
+    ],
+    [
+      "Mitch Bratt",
+      109
+    ],
+    [
+      "Gerardo Carrillo",
+      109
+    ],
+    [
+      "Drey Jameson",
+      109
+    ],
+    [
+      "Ashton Izzi",
+      109
+    ],
+    [
+      "Kona Takahashi",
+      109
+    ]
+  ]
+}
