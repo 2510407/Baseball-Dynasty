@@ -6,7 +6,7 @@ globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.
 globalThis.document={querySelector:s=>s==='#launcher'?launcher:s==='#app'?app:null,addEventListener:(name,fn)=>docEvents[name]=fn};
 globalThis.window={scrollTo(){},addEventListener:(name,fn)=>winEvents[name]=fn,dispatchEvent:e=>winEvents[e.type]?.(e)};
 const pack={type:'bd27-visual-pack',version:1,name:'Fixture pack',season:'test',teams:Array.from({length:30},(_,id)=>({id,city:'City',name:'Club '+id,abbr:'T'+id,color:'#123456',playerName:'Player '+id,logo:'https://example.com/logo.svg',portrait:'https://example.com/action.jpg',portraitType:'action',portraitFallback:'https://example.com/person.png'}))};
-const visual=await import('./visual-pack.mjs?v=0.1.7');
+const visual=await import('./visual-pack.mjs?v=0.1.8');
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.slice(1)}));
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.map((t,i)=>i===0?{...t,logo:'javascript:alert(1)'}:t)}));
 assert.equal(visual.activeVisualPack().teams.length,30);
@@ -44,12 +44,14 @@ assert.equal(visual.activeVisualPack().teams[25].playerName,'Shohei Ohtani');
 assert(launcher.innerHTML.includes('Shohei Ohtani'));
 // Previously imported MLB headshots automatically migrate to the action-photo default.
 const {MLB_VISUALS}=await import('./mlb-visuals.mjs');
-const old={...MLB_VISUALS,name:'MLB 30 Franchise Visuals',teams:MLB_VISUALS.teams.map(t=>({...t,portrait:t.portraitFallback,portraitType:'portrait'}))};
+const old={...MLB_VISUALS,name:'Previously installed MLB theme',teams:MLB_VISUALS.teams.map(t=>({...t,portrait:t.portraitFallback,portraitType:'portrait'}))};
+storage.delete('bd27-custom-visuals-v2');
 storage.set('bd27-visual-pack-v1',JSON.stringify({pack:old,enabled:true}));
 const migrated=await import('./visual-pack.mjs?migration');
 assert.equal(migrated.visualState().usingDefault,true);
 assert.equal(migrated.activeVisualPack().teams[25].portraitType,'action');
-storage.set('bd27-visual-pack-v1',JSON.stringify({pack,enabled:true}));
+assert.equal(storage.get('bd27-visual-pack-v1'),JSON.stringify({pack:old,enabled:true}));
+storage.set('bd27-custom-visuals-v2',JSON.stringify({pack,enabled:true}));
 const custom=await import('./visual-pack.mjs?custom-return');
 assert.equal(custom.activeVisualPack().teams[25].playerName,'Player 25');
 assert.equal(custom.visualState().usingDefault,false);

@@ -1,6 +1,8 @@
 // The default MLB visual theme and optional custom themes are display-only.
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.1.7';
-const KEY='bd27-visual-pack-v1';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.1.8';
+// Earlier versions stored the manually installed MLB package as a custom theme.
+// Start the new optional-override namespace empty; leave the old data untouched.
+const KEY='bd27-custom-visuals-v2';
 const MAX=1500000;
 const string=(v,n)=>typeof v==='string'&&v.length<=n&&!/[\u0000-\u001f]/.test(v)?v:null;
 const safeURL=v=>{
@@ -27,15 +29,8 @@ export function validateVisualPack(raw){
 const defaultPack=validateVisualPack(MLB_VISUALS);
 for(const t of defaultPack.teams)Object.freeze(t);
 Object.freeze(defaultPack.teams);Object.freeze(defaultPack);
-function isLegacyBuiltin(pack){
- const names=['MLB 30 Franchise Visuals','MLB 30 Franchise Visuals · Action Edition'];
- return names.includes(pack.name)&&pack.teams.every((t,i)=>{
-  const d=defaultPack.teams[i];return t.abbr===d.abbr&&t.playerName===d.playerName&&
-   (t.portrait===d.portrait||t.portrait===d.portraitFallback);
- });
-}
 let state={pack:null,enabled:false},storageError=false;
-try{const raw=JSON.parse(globalThis.localStorage?.getItem(KEY)||'null');if(raw?.pack){const pack=validateVisualPack(raw.pack);if(!isLegacyBuiltin(pack))state={pack,enabled:raw.enabled===true};}}catch{storageError=true;}
+try{const raw=JSON.parse(globalThis.localStorage?.getItem(KEY)||'null');if(raw?.pack){const pack=validateVisualPack(raw.pack);state={pack,enabled:raw.enabled===true};}}catch{storageError=true;}
 function persist(){try{globalThis.localStorage.setItem(KEY,JSON.stringify(state));storageError=false;}catch{storageError=true;}}
 export function visualState(){return {...state,usingDefault:!(state.enabled&&state.pack),storageError};}
 export function activeVisualPack(){return state.enabled&&state.pack?state.pack:defaultPack;}

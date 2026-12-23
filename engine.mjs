@@ -1,5 +1,5 @@
 // BD27 — deterministic, dependency-free simulation core.
-export const VERSION = '0.1.7';
+export const VERSION = '0.1.8';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
