@@ -1,0 +1,89 @@
+// Assignments are separate from natural positions and player ratings.
+// Existing careers keep their batting order, rotation, players and game records.
+export const fieldPositions=['C','1B','2B','3B','SS','LF','CF','RF','DH'];
+export const bullpenRoles=['LRP','MRP','MRP','MRP','MRP','SU','SU','CP'];
+const pitcher=p=>p&&['SP','RP'].includes(p.pos);
+const find=(t,id)=>t.roster.find(p=>p.id===id);
+export function fitsPosition(p,pos){
+ if(!p||pitcher(p))return false;
+ return pos==='DH'||p.pos===pos||p.primaryPos===pos||(p.positions||[]).includes(pos)||p.pos==='UTIL'&&pos!=='C'||p.pos==='IF'&&['1B','2B','3B','SS'].includes(pos)||p.pos==='OF'&&['LF','CF','RF'].includes(pos);
+}
+function initialFields(t){
+ const used=new Set(), ps=t.lineup.map(id=>find(t,id));
+ // Reserve naturally assigned roles first, then secondary positions, then vacancies
+ // (old saves could have utility players in a starting slot with no assignment).
+ const slots=ps.map(p=>{const pos=p?.pos;if(fieldPositions.includes(pos)&&!used.has(pos)){used.add(pos);return pos;}return null;});
+ for(let i=0;i<slots.length;i++)if(!slots[i]){
+  const available=fieldPositions.filter(x=>!used.has(x));
+  const pos=available.find(x=>x!=='DH'&&fitsPosition(ps[i],x))||available.find(x=>fitsPosition(ps[i],x))||available[0];
+  slots[i]=pos;used.add(pos);
+ }
+ return slots;
+}
+function initialBullpen(t){
+ const arms=t.roster.filter(p=>pitcher(p)&&!t.rotation.includes(p.id));
+ // Best available relievers in leverage roles; the most durable remaining arm
+ // gets long relief. Role assignments are then persistent, not auto-sorted.
+ const saves=p=>Number(p.history?.pitching?.saves)||0;
+ const starts=p=>Number(p.history?.pitching?.gamesStarted)||0;
+ const byValue=arms.slice().sort((a,b)=>(b.ovr+Math.min(25,saves(b))*1.4)-(a.ovr+Math.min(25,saves(a))*1.4)||a.id-b.id);
+ const closer=byValue.shift();
+ byValue.sort((a,b)=>(b.skills.stamina??0)+Math.min(25,starts(b))*1.5-((a.skills.stamina??0)+Math.min(25,starts(a))*1.5)||b.ovr-a.ovr||a.id-b.id);
+ const long=byValue.shift();
+ byValue.sort((a,b)=>(b.ovr+Math.min(10,saves(b)))-(a.ovr+Math.min(10,saves(a)))||a.id-b.id);
+ const setup=byValue.splice(0,2);
+ byValue.sort((a,b)=>b.ovr-a.ovr||a.id-b.id);
+ return [long,...byValue,...setup,closer].filter(Boolean).map((p,i)=>({role:bullpenRoles[i]||'MRP',id:p.id}));
+}
+export function ensureClubManagement(t){
+ let changed=false;
+ if(!Array.isArray(t.lineupPositions)||t.lineupPositions.length!==t.lineup.length||new Set(t.lineupPositions).size!==t.lineup.length||!t.lineupPositions.every(x=>fieldPositions.includes(x))){
+  t.lineupPositions=initialFields(t);changed=true;
+ }
+ const relief=t.roster.filter(p=>pitcher(p)&&!t.rotation.includes(p.id)).map(p=>p.id);
+ if(!Array.isArray(t.bullpen)||t.bullpen.length!==relief.length||new Set(t.bullpen.map(x=>x.id)).size!==relief.length||!t.bullpen.every((x,i)=>x.role===(bullpenRoles[i]||'MRP')&&relief.includes(x.id))){
+  t.bullpen=initialBullpen(t);changed=true;
+ }
+ return changed;
+}
+export function upgradeClubManagement(league){let changed=false;for(const t of league.teams)if(ensureClubManagement(t))changed=true;return changed;}
+export function assignment(t,p){
+ if(!p)return '—';
+ if(pitcher(p))return t.rotation.includes(p.id)?'SP':t.bullpen?.find(x=>x.id===p.id)?.role||'RP';
+ const i=t.lineup.indexOf(p.id);return i>=0?t.lineupPositions?.[i]||p.pos:p.primaryPos||p.pos;
+}
+export function swapBatters(t,a,b){
+ const p=find(t,a),q=find(t,b),i=t.lineup.indexOf(a),j=t.lineup.indexOf(b);
+ if(a===b||!p||!q||pitcher(p)||pitcher(q)||(i<0&&j<0))return false;
+ ensureClubManagement(t);
+ if(i>=0&&j>=0){
+  // Move players and positions together when editing batting order.
+  [t.lineup[i],t.lineup[j]]=[t.lineup[j],t.lineup[i]];
+  [t.lineupPositions[i],t.lineupPositions[j]]=[t.lineupPositions[j],t.lineupPositions[i]];
+ }else if(i>=0)t.lineup[i]=b;else t.lineup[j]=a;
+ return true;
+}
+export function swapDefensivePositions(t,a,b){
+ const i=t.lineup.indexOf(a),j=t.lineup.indexOf(b);
+ if(i<0||j<0||i===j)return false;
+ ensureClubManagement(t);
+ [t.lineupPositions[i],t.lineupPositions[j]]=[t.lineupPositions[j],t.lineupPositions[i]];return true;
+}
+export function swapPitchers(t,a,b){
+ if(a===b||!pitcher(find(t,a))||!pitcher(find(t,b)))return false;
+ ensureClubManagement(t);
+ const i=t.rotation.indexOf(a),j=t.rotation.indexOf(b),u=t.bullpen.findIndex(x=>x.id===a),v=t.bullpen.findIndex(x=>x.id===b);
+ if(i>=0&&j>=0){const next=t.rotation[t.rotationIndex%t.rotation.length];[t.rotation[i],t.rotation[j]]=[t.rotation[j],t.rotation[i]];t.rotationIndex=t.rotation.indexOf(next);}
+ else if(u>=0&&v>=0){[t.bullpen[u].id,t.bullpen[v].id]=[t.bullpen[v].id,t.bullpen[u].id];}
+ else if(i>=0&&v>=0){t.rotation[i]=b;t.bullpen[v].id=a;}
+ else if(j>=0&&u>=0){t.rotation[j]=a;t.bullpen[u].id=b;}
+ else return false;
+ return true;
+}
+export function preferredReliefRole(inning,lead){return inning>=9&&lead>=1&&lead<=3?'CP':inning>=7&&Math.abs(lead)<=3?'SU':inning<=5?'LRP':'MRP';}
+export function chooseReliever(t,used,inning,lead){
+ const preferred=preferredReliefRole(inning,lead);
+ const pool=t.bullpen.map(slot=>({role:slot.role,p:find(t,slot.id)})).filter(x=>x.p&&!used.has(x.p.id));
+ const score=x=>x.p.ovr-(x.p.fatigue||0)*.65+(x.role===preferred?18:0)-(x.role==='CP'&&preferred!=='CP'?17:0)-(x.role==='SU'&&inning<7?10:0)+(x.role==='LRP'&&inning<=5?(x.p.skills.stamina||0)*.12:0);
+ return pool.sort((a,b)=>score(b)-score(a)||a.p.id-b.p.id)[0]?.p;
+}

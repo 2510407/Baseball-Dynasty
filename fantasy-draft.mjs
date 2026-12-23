@@ -1,4 +1,5 @@
-import {createLeague,positions,random} from './engine.mjs?v=0.4.7';
+import {ensureClubManagement} from './club-management.mjs?v=0.4.8';
+import {createLeague,positions,random} from './engine.mjs?v=0.4.8';
 // Every position has a fixed 26-player roster quota. Snake order ensures each
 // team receives one pick per round; every player leaves the shared pool once.
 export const draftPositions=[...new Set(positions)];
@@ -36,7 +37,7 @@ function runCpu(s){
    const list=positions.map(pos=>{const i=available.findIndex(p=>p.pos===pos);if(i<0)throw Error('드래프트 포지션 오류');const {origin,...p}=available.splice(i,1)[0];return p;});
    t.roster=list;
    t.lineup=list.slice(0,9).sort((a,b)=>(b.skills.contact+b.skills.power*.7+b.skills.discipline*.5)-(a.skills.contact+a.skills.power*.7+a.skills.discipline*.5)).map(p=>p.id);
-   t.rotation=list.filter(p=>p.pos==='SP').sort(sortPlayers).map(p=>p.id);t.rotationIndex=0;
+   t.rotation=list.filter(p=>p.pos==='SP').sort(sortPlayers).map(p=>p.id);t.rotationIndex=0;delete t.lineupPositions;delete t.bullpen;ensureClubManagement(t);
   }
  }
 }

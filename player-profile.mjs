@@ -1,5 +1,5 @@
-import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.7';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.7';
+import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.8';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.8';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
@@ -24,7 +24,7 @@ function attributes(p){
  return `<div class="bd-player-attribute-grid ${detailed?'bd-detailed-attributes':''}">${rows}</div>${arsenal?`<section class="bd-player-repertoire"><span>PITCH ARSENAL ${p.pitchSource?.type==='estimated'?'· 추정':p.originalPos==='TWP'&&!isPitcher(p)?'· 투구 프로필 (겸업 미지원)':''}</span><div class="bd-pitch-grid">${arsenal}</div></section>`:''}<p class="bd-player-note">${p.mlbId?'BD27 자체 산정 · '+(p.splitSource==='mlb'?'실제 스플릿 반영':'스플릿 추정')+(arsenal?' · 구종 제구/움직임 추정':''): '가상 선수 능력치 · BD27 시뮬레이션'}</p>`;
 
 }
-export function playerProfile({p,team,logo,tab='attributes'}){
+export function playerProfile({p,team,logo,tab='attributes',role=p.pos}){
  const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo" data-visual-image data-fallback="${esc(photo!==mlbHeadshot(p.mlbId)?mlbHeadshot(p.mlbId):'')}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="async" referrerpolicy="no-referrer">`:'';
  const displayPos=p.originalPos==='TWP'?'TWP':p.primaryPos==='P'?p.pos:p.primaryPos||p.pos;
  const secondary=(p.positions||[]).filter(x=>x!==p.primaryPos&&x!=='P').join(', ');
@@ -39,7 +39,7 @@ export function playerProfile({p,team,logo,tab='attributes'}){
  <div class="bd-player-hero">
  <aside class="bd-player-art"><div class="bd-player-art-brand">${logo}<span>${esc(team.abbr)}</span></div><div class="bd-player-portrait"><div class="bd-player-initials" aria-hidden="true">${esc(p.name.split(/\s+/).map(v=>v[0]).slice(0,2).join(''))}</div>${photoHtml}</div><div class="bd-player-art-footer"><span>${displayPos}</span><b>${show(p.number?('#'+p.number):'')}</b></div></aside>
  <div class="bd-player-overview"><div class="bd-player-name-row"><span class="bd-player-role">${esc(displayPos)}</span><div><span class="bd-player-team-name">${esc([team.city,team.name].filter(Boolean).join(' '))}</span><h1 id="bd-player-name">${esc(p.name)}</h1></div></div>
- <div class="bd-player-ratings"><div><span>OVERALL</span><b>${p.ovr}</b></div><div><span>POTENTIAL</span><b>${grade(p.potential)} <small>${p.potential}</small></b></div><div><span>GAME ROLE</span><b>${esc(p.pos)}</b></div></div>
+ <div class="bd-player-ratings"><div><span>OVERALL</span><b>${p.ovr}</b></div><div><span>POTENTIAL</span><b>${grade(p.potential)} <small>${p.potential}</small></b></div><div><span>GAME ROLE</span><b>${esc(role)}</b></div></div>
  <div class="bd-player-bio">${bioCell('AGE',p.ageKnown===false?'—':p.age)}${bioCell('BATS',p.bats||(!pit?p.hand:''))}${bioCell('THROWS',p.throws||(pit?p.hand:''))}${bioCell('HEIGHT',p.height)}${bioCell('WEIGHT',p.weight?p.weight+' lbs':'')}${bioCell('SECONDARY',secondary)}${bioCell('BORN',p.birthPlace||p.birthDate)}${bioCell('MLB DEBUT',p.debut)}</div></div>
  </div>
  <nav class="bd-player-tabs" aria-label="선수 프로필 메뉴">${profileTabs.map(([id,en,ko])=>`<button data-action="profile-tab:${id}" type="button" aria-pressed="${id===tab}" class="${tab===id?'active':''}"><strong>${en}</strong><small>${ko}</small></button>`).join('')}</nav>

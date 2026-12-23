@@ -22,7 +22,7 @@ standalone('game');assert(app.innerHTML.includes('스코어보드'));assert(save
 for(const view of ['dashboard','roster','lineup','rotation','league','stats','schedule','game','settings']){click('nav:'+view);standalone(view);click('back');assert(app.innerHTML.includes('bd-franchise-hub'));}
 click('nav:game');click('game:pitch');assert(app.innerHTML.includes('투구 추적'));click('back');
 click('nav:roster');click('player:1200');assert(app.innerHTML.includes('선수 프로필'));click('close');click('back');
-click('section:manage');click('nav:lineup');const first=saved.teams[12].lineup[0];click('order:0:1');assert.equal(saved.teams[12].lineup[1],first);click('back');
+click('section:manage');click('nav:lineup');const first=saved.teams[12].lineup[0];click('lineup-select:'+first);click('lineup-select:'+saved.teams[12].lineup[1]);assert.equal(saved.teams[12].lineup[1],first);click('back');
 click('section:home');click('nav:dashboard');click('nav:league');click('back');standalone('dashboard');click('back');assert(app.innerHTML.includes('data-page="home"'));
 // Next-game progression must skip a scheduled off day without skipping the user's next game.
 const off=createLeague(2027,12);const nextDay=off.schedule.findIndex(d=>!d.some(g=>g.away===12||g.home===12));assert(nextDay>=0);off.day=nextDay;
