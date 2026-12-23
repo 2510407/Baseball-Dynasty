@@ -3,7 +3,7 @@ import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsP
 import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.5.0';
 import {pitchTypes,pickPitch} from './pitch-model.mjs?v=3';
 import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.9';
-export const VERSION = '0.6.0';
+export const VERSION = '0.6.0.1';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;

@@ -1,7 +1,7 @@
 // BD27 franchise economy. 2022–26 rules carried forward until the next CBA is known.
 // All financial amounts are integer USD; no hard league salary cap.
-import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.6.0';
-import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.6.0';
+import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.6.0.1';
+import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.6.0.1';
 import {MLB_VISUALS} from './mlb-visuals.mjs';
 import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.5.0';
 export const MIN=780000, CBT=244000000; // 2026 CBA baseline
@@ -42,14 +42,14 @@ function setPicks(l,year){const sorted=standings(l).slice().reverse(),post=l.mar
 }
 function seasonSchedule(r){const games=generateSchedule(r),extra=Math.max(0,187-games.length),out=[];for(let i=0;i<games.length;i++){if(Math.floor((i+1)*extra/games.length)>Math.floor(i*extra/games.length))out.push([]);out.push(games[i]);}return out;}
 export function upgradeTransactions(l){
- if(l.market?.version===1)return false;
+ if(l.market?.version===1){let changed=false;const fix=p=>{if(p.realReserve&&p.name==='Frankie Montas'&&p.pos!=='SP'){const r=random(p.id^l.seed);p.pos=p.primaryPos='SP';p.skills={stuff:p.ovr,command:Math.max(25,p.ovr-3),movement:p.ovr,stamina:68,velocity:94};p.repertoire=[0,1,3];changed=true;}};for(const t of l.teams){const before=changed;for(const p of allPlayers(t))fix(p);if(changed!==before)reconcile(t);}for(const p of l.market.freeAgents)fix(p);for(const w of l.market.waivers)fix(w.p);return changed;}
  l.market={version:1,phase:'regular',nextId:10000000,freeAgents:[],waivers:[],log:[],history:[],picks:[],draft:null,offseasonDay:0};
  for(const t of l.teams){
   t.reserve=[];t.farm=[];t.deadMoney=0;t.retained=[];t.taxYears=0;t.tradeCash=25000000;t.intBase=5000000;t.intPool=t.intBase;t.intReceived=0;t.cashBalance=0;
   for(const p of t.roster){p.contract=fromSnapshot(contractSnapshot[p.mlbId],p,l.season);p.serviceThisSeason=Math.min(172,Math.floor(l.day*Math.max(187,l.schedule.length)/l.schedule.length));p.teamSince=l.season;}
   if(l.rosterData?.type==='mlb')for(const [name,position,row] of reserveSnapshot[t.id]){
    if(t.roster.length+t.reserve.length>=40)break;
-   const pos=posOf(position),service=row[6]||0,ovr=cap(Math.round(57+Math.min(8,service/172)+Math.log10(Math.max(1,row[0]||MIN)/MIN)*6),54,74);
+   const pos=name==='Frankie Montas'?'SP':posOf(position),service=row[6]||0,ovr=cap(Math.round(57+Math.min(8,service/172)+Math.log10(Math.max(1,row[0]||MIN)/MIN)*6),54,74);
    const p=newPlayer(l,pos,ovr,Math.min(88,ovr+8),cap(23+Math.floor(service/172),23,38),name,fromSnapshot(row,{ovr,pos},l.season));p.realReserve=true;t.reserve.push(p);
   }
   t.budget=Math.max(95000000,Math.ceil((payroll(t)*1.12+25000000)/5000000)*5000000);t.tradeCash=Math.max(0,t.budget-payroll(t));t.intBase=cbTeams.includes(t.id)?5750000:5000000;t.intPool=t.intBase;
