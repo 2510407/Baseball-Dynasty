@@ -9,6 +9,12 @@ globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.ke
 const click=id=>launchEvents.click({target:{closest:()=>({dataset:{bdAction:id}})}});
 const franchiseClick=id=>appEvents.click({target:{closest:()=>({dataset:{action:id}})}});
 const press=key=>docEvents.keydown({key,preventDefault(){}});
+const swipe=(events,dx,dy=0)=>{
+ const e={pointerType:'touch',isPrimary:true,button:0,pointerId:1,clientX:300,clientY:100,target:{closest:()=>null}};
+ events.pointerdown(e);events.pointermove({...e,clientX:300+dx,clientY:100+dy});events.pointerup({...e,clientX:300+dx,clientY:100+dy});
+ // A browser can synthesize a click after a swipe: it must not activate a card.
+ events.click({detail:1,target:{closest:()=>{throw new Error('Ghost click was not blocked')}}});
+};
 const {ready}=await import('./launcher.mjs');await ready;
 assert.equal(launcher.dataset.screen,'favorite');
 assert(launcher.innerHTML.includes('FAVORITE CLUB'));
@@ -17,7 +23,7 @@ assert(launcher.innerHTML.includes('Roman Anthony'));
 assert(launcher.innerHTML.includes('bd-action-photo'));
 assert(!storage.has('bd27-visual-pack-v1'));
 click('filter:NL');click('choose:28');click('confirm-favorite');
-assert.equal(launcher.dataset.screen,'title');assert(launcher.innerHTML.includes('Colorado Rockies'));
+assert.equal(launcher.dataset.screen,'title');assert(launcher.innerHTML.includes('Hunter Goodman'));assert(!launcher.innerHTML.includes('bd-title-profile'));assert(!launcher.innerHTML.includes('bd-patch-credit'));assert(launcher.innerHTML.includes('bd-title-wordmark'));
 assert.equal(JSON.parse(storage.get('bd27-profile-v1')).favoriteTeam,28);assert.equal(theme.launcher['--club'],'#33006F');
 assert(!storage.has('bd27-save-v1'));
 // Mobile portrait blocks activation/keyboard; rotating restores the exact title.
@@ -28,12 +34,14 @@ portrait=false;
 press('Enter');assert.equal(launcher.dataset.screen,'menu');
 assert(launcher.innerHTML.includes('FRANCHISE'));assert(launcher.innerHTML.includes('data-mode="franchise" aria-pressed="true"'));
 click('mode:career');assert(launcher.innerHTML.includes('role="dialog"'));press('Escape');assert(!launcher.innerHTML.includes('role="dialog"'));
-press('e');assert(launcher.innerHTML.includes('ROSTER VAULT'));
+swipe(launchEvents,-180);assert(launcher.innerHTML.includes('ROSTER VAULT'));
+swipe(launchEvents,-180);assert(launcher.innerHTML.includes('LOCAL SAVE'));
+swipe(launchEvents,180);assert(launcher.innerHTML.includes('ROSTER VAULT'));
 press('e');assert(launcher.innerHTML.includes('LOCAL SAVE'));
 click('favorite:menu');click('filter:AL');click('choose:12');click('confirm-favorite');
 assert.equal(launcher.dataset.screen,'menu');assert.equal(JSON.parse(storage.get('bd27-profile-v1')).favoriteTeam,12);assert.equal(theme.launcher['--club'],'#005C5C');
-const saves=await import('./franchise-saves.mjs?v=0.2.2');
-const engine=await import('./engine.mjs?v=0.2.2');
+const saves=await import('./franchise-saves.mjs?v=0.3.0');
+const engine=await import('./engine.mjs?v=0.3.0');
 const legacy=engine.createLeague(42,0);storage.set('bd27-save-v1',JSON.stringify(legacy));
 click('tab:play');click('mode:franchise');assert.equal(launcher.dataset.screen,'career-setup');assert(launcher.innerHTML.includes('계속하기'));assert(launcher.innerHTML.includes('새로 시작하기'));
 click('career-continue');assert(launcher.innerHTML.includes('Boston Red Sox'));assert(launcher.innerHTML.includes('career-load:legacy'));
@@ -52,9 +60,9 @@ assert(launcher.innerHTML.includes('FANTASY DRAFT'));const playerId=launcher.inn
 assert(launcher.hidden&&!app.hidden);const all=saves.listSaves();assert.equal(all.length,3);
 const drafted=all.find(s=>s.options.fantasyDraft);assert.equal(drafted.teamId,25);assert.equal(drafted.options.unlimitedBudget,true);assert(saves.loadSave(drafted.id).teams[25].roster.some(p=>p.id===Number(playerId)));
 franchiseClick('mainmenu');click('mode:franchise');click('career-continue');click('career-load:'+normal.id);assert(app.innerHTML.includes('New York Yankees'));assert.equal(saves.loadSave(normal.id).day,1);
-franchiseClick('section:manage');franchiseClick('planned:BUDGET');assert(app.innerHTML.includes('무제한 예산 · ON'));franchiseClick('back');
+swipe(appEvents,-180);assert(app.innerHTML.includes('data-page="manage"'));swipe(appEvents,180);assert(app.innerHTML.includes('data-page="home"'));franchiseClick('section:manage');franchiseClick('planned:BUDGET');assert(app.innerHTML.includes('무제한 예산 · ON'));franchiseClick('back');
 franchiseClick('mainmenu');assert.equal(JSON.parse(storage.get('bd27-profile-v1')).favoriteTeam,12);
-const returning=await import('./launcher.mjs?returning');await returning.ready;assert.equal(launcher.dataset.screen,'title');assert(launcher.innerHTML.includes('Seattle Mariners'));
+const returning=await import('./launcher.mjs?returning');await returning.ready;assert.equal(launcher.dataset.screen,'title');assert(launcher.innerHTML.includes('Julio Rodríguez'));assert(!launcher.innerHTML.includes('bd-title-profile'));assert(!launcher.innerHTML.includes('bd-patch-credit'));
 press('Enter');press('Escape');assert.equal(launcher.dataset.screen,'title');
 console.log('Launcher smoke tests passed: first visit, team choice, title, keyboard tabs, planned mode, franchise save, returning visit.');
 

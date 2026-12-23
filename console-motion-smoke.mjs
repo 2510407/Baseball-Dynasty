@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {animatePanel,bindTabSwipe,swipeDirection,nextTabIndex} from './console-motion.mjs';
+assert.equal(nextTabIndex(2,3,1),0);
+assert.equal(nextTabIndex(0,3,-1),2);
+assert.equal(swipeDirection(-100,5,800),1);
+assert.equal(swipeDirection(100,5,800),-1);
+assert.equal(swipeDirection(30,2,800),0);
+assert.equal(swipeDirection(-130,160,800),0);
+const events={},panel={style:{},animate:(k,o)=>{panel.animation={k,o}}};
+let active=true,steps=[];
+const clicks=bindTabSwipe({clientWidth:800,addEventListener:(key,fn)=>events[key]=fn},{enabled:()=>active,panel:()=>panel,onSwipe:d=>steps.push(d)});
+const e={pointerType:'touch',isPrimary:true,button:0,pointerId:1,clientX:300,clientY:110,target:{closest:()=>null}};
+function swipe(x,y,overrides={}){events.pointerdown({...e,...overrides});events.pointermove({...e,...overrides,clientX:300+x,clientY:110+y});events.pointerup({...e,...overrides,clientX:300+x,clientY:110+y});}
+swipe(-150,5);assert.deepEqual(steps,[1]);assert.equal(panel.style.transform,'');assert(clicks.consumeClick({detail:1}));assert(!clicks.consumeClick({detail:1}));
+swipe(150,0);assert.deepEqual(steps,[1,-1]);assert(!clicks.consumeClick({detail:0}));assert(clicks.consumeClick({detail:1}));
+swipe(150,220);swipe(8,5);swipe(150,0,{pointerType:'mouse'});swipe(150,0,{target:{closest:()=>true}});active=false;swipe(-150,5);assert.deepEqual(steps,[1,-1]);
+active=true;events.pointerdown(e);events.pointermove({...e,clientX:200});events.pointercancel();assert.equal(panel.style.transform,'');
+animatePanel(panel,1);assert.equal(panel.animation.o.duration,260);assert.equal(panel.animation.k[0].transform,'translate3d(35px,0px,0)');
+globalThis.matchMedia=()=>({matches:true});panel.animation=null;animatePanel(panel,1);assert.equal(panel.animation,null);
+console.log('Console motion: swipe in both directions, accidental click block, vertical/tap/mouse/dialog rejection, cancel, reduced motion passed.');

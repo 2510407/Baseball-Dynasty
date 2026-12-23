@@ -1,14 +1,16 @@
-import {isOrientationBlocked} from './orientation.mjs?v=0.2.2';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.2.2';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.2.2';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.2.2';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.3.0';
+import {isOrientationBlocked} from './orientation.mjs?v=0.3.0';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.3.0';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.3.0';
+import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.3.0';
 const $=s=>document.querySelector(s), root=$('#app');
+let lastRenderKey='',pendingMotion=0;
 let league,slotId=null,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null,plannedView='',viewHistory=[];
 export function openFranchise(id,preferredTeam=0){
   league=loadSave(id);slotId=id;
   root.style?.setProperty('--club',displayTeam({id:preferredTeam,color:clubs[preferredTeam]?.[3]||'#7eaef2'}).color);
   rosterTeam=league.userTeam;rosterFilter='all';statsFilter='bat';statsSort='OPS';gameTab='box';modal=null;message='';saveStatus='자동 저장';busy=false;
-  view='hub';hubTab='home';hubSelected=null;plannedView='';viewHistory=[];render();
+  view='hub';hubTab='home';hubSelected=null;plannedView='';viewHistory=[];lastRenderKey='';render();
 }
 export function franchiseStatus(){
   const saves=listSaves(),s=saves[0];if(!s)return null;const [city,name]=clubs[s.teamId];return {...s,name:teamName({id:s.teamId,city,name}),count:saves.length};
@@ -149,6 +151,8 @@ function backView(){
 }
 
 const hubTabs=[['home','HOME'],['manage','MANAGE'],['acquisitions','ACQUISITIONS'],['league','LEAGUE'],['options','OPTIONS']];
+function changeHubTab(id,direction=0){const current=hubTabs.findIndex(t=>t[0]===hubTab),next=hubTabs.findIndex(t=>t[0]===id);if(next<0||next===current)return false;pendingMotion=direction||Math.sign(next-current);hubTab=id;hubSelected=null;view='hub';message='';return true;}
+function cycleHubTab(step){if(view!=='hub'||busy||modal||isOrientationBlocked())return;const current=hubTabs.findIndex(t=>t[0]===hubTab);if(changeHubTab(hubTabs[nextTabIndex(current,hubTabs.length,step)][0],step))render();}
 const hubPages={
  home:[['PLAY NEXT GAME','다음 경기','nav:pregame','club'],['CALENDAR','시즌 일정','nav:schedule','calendar'],['CLUBHOUSE','클럽 하우스','nav:dashboard','club'],['GAME CENTER','최근 경기 결과','nav:game','field']],
  manage:[['ROSTER','선수단 · 26인 로스터','nav:roster','club'],['LINEUPS','선발 타순 · 벤치','nav:lineup','field'],['PITCHING ROTATION','5인 선발 · 불펜','nav:rotation','pitch'],['GM GOALS','구단 운영 목표','planned:GM GOALS','simple'],['BUDGET','예산 · 연봉 관리','planned:BUDGET','simple'],['MORALE','선수단 사기','planned:MORALE','simple'],['TRAINING','선수 육성','planned:TRAINING','simple'],['UNLOCKABLES','업적 및 보상','planned:UNLOCKABLES','simple']],
@@ -181,21 +185,23 @@ function hub(){
  <main class="bd-hub-body"><div class="bd-hub-heading"><div><p>2027 FRANCHISE MODE</p><h1>${hubTabs.find(x=>x[0]===hubTab)[1]}</h1></div><div class="bd-hub-date">${done?'REGULAR SEASON COMPLETE':dateAt(league.day)}<span>${esc(saveStatus)}</span></div></div>
  ${hubTab==='home'?hubHome(next):`<div class="bd-hub-grid">${hubPages[hubTab].map(hubCard).join('')}</div>`}
  ${message?`<p class="bd-hub-message" role="status">${esc(message)}</p>`:''}</main>
- <footer class="bd-hub-footer"><button data-action="mainmenu" ${busy?'disabled':''}>‹ 메인 메뉴</button><span>${esc(teamName(t))} · ${t.league} ${t.division}</span><span>${visualState().usingDefault?'MLB CLUBS · 가상 로스터':'CUSTOM VISUALS · 가상 로스터'}</span></footer></section>`;
+ <footer class="bd-hub-footer"><button data-action="mainmenu" ${busy?'disabled':''}>‹ 메인 메뉴</button><span class="bd-hub-context">${esc(teamName(t))} · ${t.league} ${t.division}</span><span class="bd-swipe-hint">‹ 스와이프 ›</span><span>${visualState().usingDefault?'MLB CLUBS · 가상 로스터':'CUSTOM VISUALS · 가상 로스터'}</span></footer></section>`;
 }
 function render(){
  const t=user(),done=league.day>=league.schedule.length;
  const oldContent=root.querySelector?.('.bd-detail-content');
+ const renderKey=view+':'+(view==='hub'?hubTab:view==='planned'?plannedView:'');
+ const transition=renderKey!==lastRenderKey;
  const scroll=oldContent&&oldContent.dataset.view===view?oldContent.scrollTop:0;
  document.documentElement?.classList.toggle('bd-locked',!root.hidden);
- if(view==='hub'){root.innerHTML=hub()+overlay();return;}
+ if(view==='hub'){root.innerHTML=hub()+overlay();if(transition)animatePanel(root.querySelector?.('.bd-hub-body'),pendingMotion);lastRenderKey=renderKey;pendingMotion=0;return;}
  const page=view==='planned'?plannedView:viewNames[view];
  root.innerHTML=`<section class="bd-detail" data-view="${esc(view)}">
  <header class="bd-detail-top"><button class="bd-detail-back" data-action="back" ${busy?'disabled':''}>‹ 뒤로</button><div class="bd-detail-section">${esc(page)}</div><div class="bd-detail-club">${mark(t)}<div><b>${abbr(t)}</b><small>${t.W}W · ${t.L}L</small></div></div></header>
  <main class="bd-detail-content" data-view="${esc(view)}"><div class="content">${message?`<div class="message" role="status">${esc(message)}</div>`:''}${views[view]()}</div></main>
  <footer class="bd-detail-footer"><span>${done?'정규 시즌 종료':dateAt(league.day)}</span><span>${esc(saveStatus)}</span><span>ESC · 뒤로</span></footer>
  </section>${overlay()}`;
- const newContent=root.querySelector?.('.bd-detail-content');if(newContent)newContent.scrollTop=scroll;
+ const newContent=root.querySelector?.('.bd-detail-content');if(newContent)newContent.scrollTop=scroll;if(transition)animatePanel(newContent,pendingMotion);lastRenderKey=renderKey;pendingMotion=0;
 }
 async function runSim(n,showResult=false){
  if(busy)return;const startDay=league.day;busy=true;message='경기 시뮬레이션 중…';render();
@@ -209,8 +215,9 @@ async function runSim(n,showResult=false){
  busy=false;render();
 }
 bindVisualImages(root);
+const swipe=bindTabSwipe(root,{enabled:()=>view==='hub'&&!root.hidden&&!busy&&!modal&&!isOrientationBlocked(),panel:()=>root.querySelector?.('.bd-hub-body'),onSwipe:cycleHubTab});
 root.addEventListener('click',e=>{
- if(isOrientationBlocked())return;
+ if(swipe.consumeClick(e)||isOrientationBlocked())return;
  const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
  const [a,b,c]=el.dataset.action.split(':');
  if(busy)return;
@@ -220,7 +227,7 @@ root.addEventListener('click',e=>{
  if(a==='mainmenu'){if(save())window.dispatchEvent(new Event('bd27:menu'));else render();return;}
  if(a==='hub'){view='hub';viewHistory=[];message='';window.scrollTo(0,0);}
  else if(a==='back'){backView();}
- else if(a==='section'){if(hubPages[b]){hubTab=b;hubSelected=null;view='hub';message='';}}
+ else if(a==='section'){changeHubTab(b);}
  else if(a==='planned'&&plannedLabels[b]){goView('planned',b);}
  else if(a==='nav'&&views[b]){goView(b);}
  else if(a==='close'){modal=null;save();}
@@ -244,6 +251,7 @@ root.addEventListener('keydown',e=>{
  if(isOrientationBlocked()||root.hidden||busy)return;
  if(e.key==='Escape'){e.preventDefault();if(modal){modal=null;save();render();}else if(view!=='hub'){backView();render();}else{if(save())window.dispatchEvent(new Event('bd27:menu'));else render();}return;}
  if(view!=='hub'||modal)return;
+ if(e.key.toLowerCase()==='q'||e.key.toLowerCase()==='e'){e.preventDefault();cycleHubTab(e.key.toLowerCase()==='q'?-1:1);return;}
  const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
  if(!dirs[e.key])return;
  const buttons=[...root.querySelectorAll('.bd-hub-header button,.bd-hub-body button,.bd-hub-footer button')].filter(b=>!b.disabled);
