@@ -136,3 +136,38 @@
  .bd-career-choice{height:100%;padding:13px}.bd-career-choice h2{font-size:26px}.bd-career-option{padding:10px}.bd-career-option h2{font-size:18px}
  .bd-career-footer{min-height:25px;padding-top:3px;padding-bottom:3px}.bd-draft-header{padding:1px 0}.bd-draft-roster{padding:5px}.bd-draft-needs{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.bd-draft-needs>span{font-size:8px;padding:2px}.bd-draft-team .bd-badge{width:25px;height:25px}.bd-draft-filters button{padding:3px 5px}.bd-draft-actions button{min-height:25px;padding:3px}
 }
+/* Separate load and destructive actions; no nested clickable buttons. */
+.bd-career-save-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;flex:none;min-width:0}
+.bd-career-save-row .bd-career-save{min-width:0;width:100%}
+.bd-career-delete{min-width:66px;padding:10px 16px;border:1px solid #cc8d92;background:#47242d;color:#ffe1e5;font-size:clamp(12px,1.3vw,17px);font-weight:850;border-radius:2px}
+.bd-career-delete:hover,.bd-career-delete:focus-visible{background:#8b3543;color:white;outline:2px solid #f9c9ce;outline-offset:1px}
+.bd-delete-dialog{border-top-color:#d67b83;max-height:calc(100dvh - 18px);overflow-y:auto;overscroll-behavior:contain}
+.bd-delete-dialog .bd-dialog-inner{display:flex;flex-direction:column;gap:9px}
+.bd-delete-dialog h2{font-size:clamp(23px,3.5vw,36px);margin:4px 0;letter-spacing:-.05em}
+.bd-delete-dialog p{margin:0;font-size:14px;line-height:1.45}
+.bd-delete-dialog .bd-delete-slot{display:flex;gap:12px;align-items:center;background:#e3ecf4;color:#172c40;padding:9px 12px}
+.bd-delete-slot .bd-badge{width:48px;height:48px;flex:none}
+.bd-delete-slot b,.bd-delete-slot small{display:block;line-height:1.3}
+.bd-delete-slot b{font-size:15px;font-weight:900}
+.bd-delete-slot small{font-size:11px;color:#506579}
+.bd-delete-label{font-weight:700;color:#d7e1eb;font-size:12px}
+.bd-delete-input{box-sizing:border-box;width:100%;min-height:42px;padding:8px 12px;border:2px solid #91a7ba;background:#f1f6fb;color:#152a40;font:inherit;border-radius:2px;outline:none}
+.bd-delete-input:focus{border-color:#d67b83;box-shadow:0 0 0 2px #d67b8355}
+.bd-delete-actions{display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.bd-button.bd-delete-confirm{background:#a92e40;border-color:#ffadb6;color:white}
+.bd-button.bd-delete-confirm:not(:disabled):hover,.bd-button.bd-delete-confirm:focus-visible{background:#c83b50}
+.bd-button.bd-delete-confirm:disabled{background:#536070;border-color:#788593;color:#b8c3ce;opacity:.65;cursor:not-allowed}
+.bd-delete-dialog .bd-delete-error{color:#ffcacf;font-weight:700}
+@media(max-height:520px) and (orientation:landscape){
+ .bd-career-save-row{gap:5px}.bd-career-save-row .bd-career-save{min-height:66px;padding:7px 10px;gap:8px}
+ .bd-career-delete{min-width:52px;padding:5px 8px}
+ .bd-delete-dialog .bd-dialog-inner{padding:10px 14px;gap:5px}
+ .bd-delete-dialog h2{font-size:22px;margin:2px 0}
+ .bd-delete-dialog p{font-size:12px}
+ .bd-delete-dialog .bd-delete-slot{padding:4px 8px}
+ .bd-delete-slot .bd-badge{width:34px;height:34px}
+ .bd-delete-input{min-height:34px;padding:4px 8px}
+ .bd-delete-actions .bd-button{min-height:30px;padding:5px 12px}
+}
+.bd-dialog-shade.bd-delete-shade{top:var(--bd-delete-top,0px);bottom:auto;height:var(--bd-delete-height,100dvh);box-sizing:border-box;overflow:hidden}
+.bd-delete-dialog{max-height:calc(var(--bd-delete-height,100dvh) - 18px)}

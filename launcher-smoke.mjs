@@ -5,7 +5,7 @@ const launcher={innerHTML:'',hidden:false,dataset:{},style:{setProperty(k,v){the
 const app={innerHTML:'',hidden:true,style:{setProperty(k,v){theme.app[k]=v;}},addEventListener:(name,fn)=>appEvents[name]=fn};
 globalThis.document={querySelector:s=>s==='#launcher'?launcher:s==='#app'?app:null,addEventListener:(name,fn)=>docEvents[name]=fn};
 globalThis.window={scrollTo(){},addEventListener:(name,fn)=>winEvents[name]=fn,dispatchEvent:e=>winEvents[e.type]?.(e)};
-globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
 const click=id=>launchEvents.click({target:{closest:()=>({dataset:{bdAction:id}})}});
 const franchiseClick=id=>appEvents.click({target:{closest:()=>({dataset:{action:id}})}});
 const press=key=>docEvents.keydown({key,preventDefault(){}});
@@ -40,8 +40,8 @@ swipe(launchEvents,180);assert(launcher.innerHTML.includes('ROSTER VAULT'));
 press('e');assert(launcher.innerHTML.includes('LOCAL SAVE'));
 click('favorite:menu');click('filter:AL');click('choose:12');click('confirm-favorite');
 assert.equal(launcher.dataset.screen,'menu');assert.equal(JSON.parse(storage.get('bd27-profile-v1')).favoriteTeam,12);assert.equal(theme.launcher['--club'],'#005C5C');
-const saves=await import('./franchise-saves.mjs?v=0.4.5');
-const engine=await import('./engine.mjs?v=0.4.5');
+const saves=await import('./franchise-saves.mjs?v=0.4.6');
+const engine=await import('./engine.mjs?v=0.4.6');
 const legacy=engine.createLeague(42,0);storage.set('bd27-save-v1',JSON.stringify(legacy));
 click('tab:play');click('mode:franchise');assert.equal(launcher.dataset.screen,'career-setup');assert(launcher.innerHTML.includes('계속하기'));assert(launcher.innerHTML.includes('새로 시작하기'));
 click('career-continue');assert(launcher.innerHTML.includes('Boston Red Sox'));assert(launcher.innerHTML.includes('career-load:legacy'));
@@ -62,6 +62,26 @@ const drafted=all.find(s=>s.options.fantasyDraft);assert.equal(drafted.teamId,25
 franchiseClick('mainmenu');click('mode:franchise');click('career-continue');click('career-load:'+normal.id);assert(app.innerHTML.includes('New York Yankees'));assert.equal(saves.loadSave(normal.id).day,1);
 swipe(appEvents,-180);assert(app.innerHTML.includes('data-page="manage"'));swipe(appEvents,180);assert(app.innerHTML.includes('data-page="home"'));franchiseClick('section:manage');franchiseClick('planned:BUDGET');assert(app.innerHTML.includes('무제한 예산 · ON'));franchiseClick('back');
 franchiseClick('mainmenu');assert.equal(JSON.parse(storage.get('bd27-profile-v1')).favoriteTeam,12);
+// The delete button is separate from load and cannot erase a save without the
+// exact Korean confirmation. Cancel, ESC and IME composition preserve up to
+// that instant. Test both modern slots and the legacy single-slot save.
+click('mode:franchise');click('career-continue');
+assert(launcher.innerHTML.includes('career-delete:'+normal.id));
+const unaffected=storage.get('bd27-franchise-slot-v2:'+drafted.id),profileBefore=storage.get('bd27-profile-v1');
+const textEntry=(value,type='input',isComposing=false)=>launchEvents[type]({type,isComposing,target:{id:'bd-delete-word',value}});
+click('career-delete:'+normal.id);assert(launcher.innerHTML.includes('저장 데이터 삭제'));assert(launcher.innerHTML.includes('data-bd-action="delete-confirm" disabled'));
+click('delete-confirm');assert(saves.loadSave(normal.id));
+textEntry('삭제 ');click('delete-confirm');assert(saves.loadSave(normal.id));
+textEntry('삭제');click('delete-cancel');assert(saves.loadSave(normal.id));
+click('career-delete:'+normal.id);textEntry('삭제');press('Escape');assert(saves.loadSave(normal.id));assert(!launcher.innerHTML.includes('bd-delete-dialog'));
+click('career-delete:'+normal.id);textEntry('삭','compositionstart',true);textEntry('삭제','input',true);click('delete-confirm');assert(saves.loadSave(normal.id));
+textEntry('삭제','compositionend');click('delete-confirm');assert.throws(()=>saves.loadSave(normal.id));assert(!storage.has('bd27-franchise-slot-v2:'+normal.id));
+assert.equal(storage.get('bd27-franchise-slot-v2:'+drafted.id),unaffected);assert.equal(storage.get('bd27-profile-v1'),profileBefore);assert(saves.loadSave('legacy'));
+assert.throws(()=>saves.saveCareer(normal.id,legacy),/삭제/);
+click('career-delete:legacy');textEntry('삭제');click('delete-confirm');assert(!storage.has('bd27-save-v1'));assert.equal(saves.listSaves().length,1);
+click('career-delete:'+drafted.id);textEntry('삭제');click('delete-confirm');assert.equal(saves.listSaves().length,0);assert(launcher.innerHTML.includes('저장된 데이터가 없습니다.'));
+click('career-back');assert(launcher.innerHTML.includes('저장된 프랜차이즈 없음'));click('career-back');
+
 const returning=await import('./launcher.mjs?returning');await returning.ready;assert.equal(launcher.dataset.screen,'title');assert(launcher.innerHTML.includes('Julio Rodríguez'));assert(!launcher.innerHTML.includes('bd-title-profile'));assert(!launcher.innerHTML.includes('bd-patch-credit'));
 press('Enter');press('Escape');assert.equal(launcher.dataset.screen,'title');
 console.log('Launcher smoke tests passed: first visit, team choice, title, keyboard tabs, planned mode, franchise save, returning visit.');

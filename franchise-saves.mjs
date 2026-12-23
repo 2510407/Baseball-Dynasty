@@ -16,14 +16,27 @@ export function listSaves(){
  }catch{return [];}
 }
 export function loadSave(id){const slot=read(id);if(!slot)throw Error('저장 데이터를 읽을 수 없습니다.');slot.league.options=careerOptions(slot.league.options);return slot.league;}
-export function saveCareer(id,league){
+function writeCareer(id,league,{create=false}={}){
  if(!validId(id)||!validLeague(league))throw Error('올바르지 않은 저장 데이터입니다.');
- const old=read(id),now=Date.now();league.options=careerOptions(league.options);
+ const old=read(id),now=Date.now();
+ if(!create&&!old)throw Error('이미 삭제되었거나 존재하지 않는 저장 데이터입니다.');
+ league.options=careerOptions(league.options);
  if(id==='legacy')localStorage.setItem(LEGACY,JSON.stringify({...league,savedAt:now}));
  else localStorage.setItem(PREFIX+id,JSON.stringify({createdAt:old?.createdAt||now,updatedAt:now,league}));
  return id;
 }
+export function saveCareer(id,league){return writeCareer(id,league);}
 export function createSave(league){
  let id;do{id=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);}while(localStorage.getItem(PREFIX+id)!==null);
- return saveCareer(id,league);
+ return writeCareer(id,league,{create:true});
+}
+
+// Delete one existing slot only, after exact explicit user confirmation.
+export function deleteSave(id,confirmation){
+ if(confirmation!=='삭제')throw Error('삭제하려면 “삭제”를 정확히 입력하세요.');
+ if(!validId(id)||!read(id))throw Error('삭제할 저장 데이터를 찾을 수 없습니다.');
+ const key=id==='legacy'?LEGACY:PREFIX+id;
+ localStorage.removeItem(key);
+ if(localStorage.getItem(key)!==null)throw Error('저장 데이터를 삭제하지 못했습니다.');
+ return true;
 }

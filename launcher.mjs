@@ -1,10 +1,10 @@
-import {loadMLBRoster} from './mlb-roster.mjs?v=0.4.5';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.5';
-import {isOrientationBlocked} from './orientation.mjs?v=0.4.5';
-import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.5';
-import {listSaves,createSave,careerOptions} from './franchise-saves.mjs?v=0.4.5';
-import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.4.5';
-import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.4.5';
+import {loadMLBRoster} from './mlb-roster.mjs?v=0.4.6';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.6';
+import {isOrientationBlocked} from './orientation.mjs?v=0.4.6';
+import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.6';
+import {listSaves,createSave,careerOptions,deleteSave} from './franchise-saves.mjs?v=0.4.6';
+import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.4.6';
+import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.4.6';
 // Profile and franchise saves deliberately remain separate.
 const root=document.querySelector('#launcher'), app=document.querySelector('#app');
 const PROFILE='bd27-profile-v1';
@@ -95,6 +95,10 @@ function menu(){
 }
 function overlay(){
  if(!dialog)return '';
+ if(dialog.kind==='delete-save'){
+  const s=dialog.save,c=club(s.teamId);
+  return `<div class="bd-dialog-shade bd-delete-shade"><section class="bd-dialog bd-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="bd-dialog-title" aria-describedby="bd-delete-warning"><div class="bd-dialog-inner"><div class="bd-context">FRANCHISE · DELETE SAVE</div><h2 id="bd-dialog-title">저장 데이터 삭제</h2><div class="bd-delete-slot">${badge(c)}<div><b>${esc(full(c))}</b><small>${s.season} · ${s.W}W ${s.L}L · ${esc(engine.dateAt(s.day))}</small><small>${s.updatedAt?esc(new Date(s.updatedAt).toLocaleString('ko-KR')):'이전 버전 저장'}</small></div></div><p id="bd-delete-warning">이 저장 데이터는 영구 삭제되며 복구할 수 없습니다. 계속하려면 <strong>삭제</strong>를 정확히 입력하세요.</p><label for="bd-delete-word" class="bd-delete-label">확인 문구</label><input id="bd-delete-word" class="bd-delete-input" type="text" value="${esc(dialog.confirmation)}" placeholder="삭제" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="bd-delete-warning" data-bd-default><div class="bd-delete-actions">${action('취소','delete-cancel','bd-plain')}${action('영구 삭제','delete-confirm','bd-delete-confirm',dialog.confirmation==='삭제'&&!dialog.composing?'':'disabled')}</div>${dialog.notice?`<p role="alert" class="bd-delete-error">${esc(dialog.notice)}</p>`:''}</div></section></div>`;
+ }
  if(dialog.kind==='visuals'){
   const {pack,enabled,storageError}=visualState();
   return `<div class="bd-dialog-shade"><section class="bd-dialog bd-visual-dialog" role="dialog" aria-modal="true" aria-labelledby="bd-dialog-title"><div class="bd-dialog-inner"><div class="bd-context">VAULT / CLUB THEMES</div><h2 id="bd-dialog-title">CUSTOM VISUALS</h2><p>${pack?esc(pack.name)+' · '+esc(pack.season)+'<br>'+ (enabled?'적용 중':'비활성화 · 기본 MLB 테마 적용'):'기본 MLB 30구단 테마 적용 중'}</p><p>MLB 30구단 로고와 대표 선수 사진이 기본 제공됩니다. 원한다면 권리를 확보한 사용자 지정 테마를 불러올 수 있습니다. 선수단과 세이브는 유지됩니다.</p><input id="bd-patch-file" type="file" accept=".json,application/json" hidden><div class="bd-patch-actions">${action('사용자 테마 불러오기','patch-import','bd-primary','data-bd-default')}${pack?action(enabled?'비활성화':'활성화','patch-toggle')+action('기본 MLB 테마로 복원','patch-remove'):''}${action('닫기','close-dialog','bd-plain')}</div>${storageError?'<p role="status">로컬 저장소에 기록하지 못했습니다.</p>':''}${dialog.notice?`<p role="status">${esc(dialog.notice)}</p>`:''}</div></section></div>`;
@@ -106,6 +110,10 @@ function render(focus=true){
  const currentFocus=root.querySelector(':focus')?.dataset?.bdAction;
  const renderKey=screen+':'+(screen==='menu'?tab:screen==='career-setup'?careerStep:'');
  root.innerHTML=ambient()+(screen==='title'?title():screen==='favorite'?favorite():screen==='career-setup'?careerScreen({step:careerStep,teamId:careerTeam,leagueFilter:careerLeague,options:careerRules,rosterMode:careerRoster,rosterProgress,rosterMessage,saves:listSaves(),draft,filter:draftFilter,sort:draftSort,page:draftPage,error:careerError,club,badge,action,wordmark,dateAt:engine.dateAt}):menu())+(storageFailed?'<div role="status" class="bd-storage-warning">브라우저 저장소 접근 불가 · 설정이 유지되지 않을 수 있습니다.</div>':'')+overlay();
+ if(dialog?.kind==='delete-save'){
+  resizeDeleteDialog();
+  for(const el of root.querySelectorAll('.bd-career-top,.bd-career-main,.bd-career-footer'))el.inert=true;
+ }
  if(renderKey!==lastRenderKey){animatePanel(root.querySelector('main'),pendingMotion);lastRenderKey=renderKey;pendingMotion=0;}
  if(focus){const all=[...root.querySelectorAll('[data-bd-action]')],prev=!dialog&&currentFocus&&all.find(el=>el.dataset.bdAction===currentFocus);const target=dialog?root.querySelector('.bd-dialog [data-bd-default]'):(prev||root.querySelector('[data-bd-default]')||all[0]);target?.focus({preventScroll:true});}
 }
@@ -153,6 +161,10 @@ function careerAction(a,b){
   if(a==='career-continue'){if(listSaves().length)careerStep='saves';}
   else if(a==='career-new'){careerStep='teams';careerRules=careerOptions();careerRoster='mlb';draft=null;}
   else if(a==='career-load'&&careerStep==='saves'){enterCareer(b);return;}
+  else if(a==='career-delete'&&careerStep==='saves'){
+   const save=listSaves().find(s=>s.id===b);if(!save)throw Error('삭제할 저장 데이터를 찾을 수 없습니다.');
+   dialog={kind:'delete-save',save,confirmation:'',composing:false,notice:''};render();return;
+  }
   else if(a==='career-league'&&careerStep==='teams'){if(['AL','NL'].includes(b)){careerLeague=b;if(club(careerTeam).league!==b)careerTeam=b==='AL'?0:15;}}
   else if(a==='career-team'&&careerStep==='teams'){const id=Number(b);if(Number.isInteger(id)&&id>=0&&id<30&&club(id).league===careerLeague)careerTeam=id;}
   else if(a==='career-confirm-team'&&careerStep==='teams'){careerStep='options';}
@@ -178,6 +190,14 @@ function careerAction(a,b){
 function activate(id){
  const [a,b]=id.split(':');
  if(isOrientationBlocked()||screen==='loading'||screen==='franchise')return;
+ if(dialog?.kind==='delete-save'){
+  if(a==='delete-cancel'){closeDeleteDialog();return;}
+  if(a==='delete-confirm'&&!dialog.composing){
+   try{deleteSave(dialog.save.id,dialog.confirmation);if(activeSlot===dialog.save.id)activeSlot=null;dialog=null;render();}
+   catch(e){dialog.notice=e.message||'삭제하지 못했습니다.';render();}
+  }
+  return;
+ }
  if(dialog&&a!=='close-dialog'&&!(dialog.kind==='visuals'&&a.startsWith('patch-')))return;
  if(screen==='career-setup'){careerAction(a,b);return;}
  if(a==='start'){tab='play';selectedMode='franchise';setScreen('menu');}
@@ -195,17 +215,42 @@ function activate(id){
  else if(a==='storage'){showDialog('LOCAL PROFILE','브라우저 저장',storageFailed?'현재 브라우저 저장소에 접근할 수 없습니다.':'선호 구단과 프랜차이즈 진행 상황은 이 브라우저에 각각 저장됩니다. 계정 연동은 아직 지원하지 않습니다.');}
  else if(a==='close-dialog'){dialog=null;render();}
 }
-function back(){if(screen==='career-setup'){careerBack();return;}if(dialog){dialog=null;render();return;}if(screen==='menu')setScreen('title');else if(screen==='favorite'&&profile)setScreen(returnScreen);}
-function focusables(){const scope=dialog?root.querySelector('.bd-dialog'):root;return [...scope.querySelectorAll('button[data-bd-action]:not([disabled])')].filter(el=>el.getClientRects().length);}
+function closeDeleteDialog(){
+ const id=dialog?.save?.id;dialog=null;render();
+ if(id)root.querySelector('[data-bd-action="career-delete:'+id+'"]')?.focus({preventScroll:true});
+}
+function back(){if(dialog?.kind==='delete-save'){closeDeleteDialog();return;}if(screen==='career-setup'){careerBack();return;}if(dialog){dialog=null;render();return;}if(screen==='menu')setScreen('title');else if(screen==='favorite'&&profile)setScreen(returnScreen);}
+function focusables(){const scope=dialog?root.querySelector('.bd-dialog'):root;return [...(scope?.querySelectorAll('button[data-bd-action]:not([disabled])')||[])].filter(el=>el.getClientRects().length);}
 function moveFocus(dx,dy){
  const els=focusables(),current=document.activeElement;if(!els.length)return;if(!els.includes(current)){els[0].focus();return;}
  const box=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};};const origin=box(current);
  const opts=els.filter(el=>el!==current).map(el=>{const p=box(el),x=p.x-origin.x,y=p.y-origin.y;return {el,forward:x*dx+y*dy,side:Math.abs(x*dy-y*dx)};}).filter(o=>o.forward>3).sort((a,b)=>(a.forward+2.3*a.side)-(b.forward+2.3*b.side));if(opts.length)opts[0].el.focus();
 }
 function cycleTab(direction){if(screen==='menu'&&!dialog){const i=tabs.findIndex(x=>x[0]===tab);goTab(tabs[nextTabIndex(i,tabs.length,direction)][0],direction);root.querySelector('[data-bd-default]')?.focus();}}
-function confirm(){if(screen==='title')activate('start');else if(!document.activeElement?.dataset?.bdAction)root.querySelector('[data-bd-default]')?.click();else if(dialog&&!root.querySelector('.bd-dialog')?.contains(document.activeElement))root.querySelector('.bd-dialog [data-bd-default]')?.click();else document.activeElement.click();}
+function confirm(){if(dialog?.kind==='delete-save'&&document.activeElement?.id==='bd-delete-word')return;if(screen==='title')activate('start');else if(!document.activeElement?.dataset?.bdAction)root.querySelector('[data-bd-default]')?.click();else if(dialog&&!root.querySelector('.bd-dialog')?.contains(document.activeElement))root.querySelector('.bd-dialog [data-bd-default]')?.click();else document.activeElement.click();}
 bindVisualImages(root);
 const swipe=bindTabSwipe(root,{enabled:()=>screen==='menu'&&!dialog&&!isOrientationBlocked()&&!root.hidden,panel:()=>root.querySelector('.bd-menu-main'),onSwipe:cycleTab});
+// Keep the confirmation scrollable above a mobile landscape software keyboard.
+function resizeDeleteDialog(){
+ const v=globalThis.window?.visualViewport;
+ if(!v)return;
+ root.style.setProperty('--bd-delete-height',v.height+'px');
+ root.style.setProperty('--bd-delete-top',v.offsetTop+'px');
+}
+window.visualViewport?.addEventListener('resize',resizeDeleteDialog);
+window.visualViewport?.addEventListener('scroll',resizeDeleteDialog);
+function syncDeleteWord(e){
+ if(dialog?.kind!=='delete-save'||e.target?.id!=='bd-delete-word')return;
+ dialog.confirmation=e.target.value;
+ if(e.type==='compositionstart')dialog.composing=true;
+ else if(e.type==='compositionend')dialog.composing=false;
+ else if(e.isComposing)dialog.composing=true;
+ const btn=root.querySelector('[data-bd-action="delete-confirm"]');
+ if(btn)btn.disabled=dialog.composing||dialog.confirmation!=='삭제';
+}
+root.addEventListener('input',syncDeleteWord);
+root.addEventListener('compositionstart',syncDeleteWord);
+root.addEventListener('compositionend',syncDeleteWord);
 root.addEventListener('change',async e=>{
  if(isOrientationBlocked()||e.target?.id!=='bd-patch-file')return;
  const file=e.target.files?.[0];if(!file)return;
@@ -218,6 +263,20 @@ root.addEventListener('focusin',e=>{const el=e.target.closest('[data-mode]');if(
 root.addEventListener('pointerover',e=>{const el=e.target.closest('[data-mode]');if(el&&e.pointerType!=='touch')updateMode(el.dataset.mode);});
 document.addEventListener('keydown',e=>{
  if(isOrientationBlocked()||screen==='loading'||screen==='franchise'||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(dialog?.kind==='delete-save'){
+  // Let Korean IME composition, text selection and clipboard shortcuts work.
+  if(e.isComposing||e.keyCode===229||dialog.composing)return;
+  if(e.key==='Tab'){
+   const controls=[...(root.querySelector('.bd-delete-dialog')?.querySelectorAll('input,button:not([disabled])')||[])];
+   if(controls.length){const i=controls.indexOf(document.activeElement),next=e.shiftKey?(i<=0?controls.length-1:i-1):(i+1)%controls.length;e.preventDefault();controls[next].focus();}
+   return;
+  }
+  if(e.key==='Escape'){e.preventDefault();closeDeleteDialog();return;}
+  if(document.activeElement?.id==='bd-delete-word'||e.target?.id==='bd-delete-word'){
+   if(e.key==='Enter'){e.preventDefault();document.activeElement?.blur();}
+   return;
+  }
+ }
  if(e.key==='Escape'){e.preventDefault();back();return;}
  if(['Enter',' '].includes(e.key)){if(document.activeElement?.id==='bd-fullscreen')return;e.preventDefault();if(!e.repeat)confirm();return;}
  const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
@@ -240,9 +299,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.4.5');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.4.6');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.4.5');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.4.6');
  progress(100,'준비 완료');await delay(650);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
