@@ -1,0 +1,22 @@
+name: Build situational rating inputs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dev/build-matchup-data.mjs'
+      - '.github/workflows/matchup-data.yml'
+permissions:
+  contents: read
+jobs:
+  matchup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node dev/build-matchup-data.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matchup-data
+          path: matchup-data.mjs
+          retention-days: 7
