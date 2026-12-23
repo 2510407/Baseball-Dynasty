@@ -1,8 +1,8 @@
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.3.0';
-import {isOrientationBlocked} from './orientation.mjs?v=0.3.0';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.3.0';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.3.0';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.3.0';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.3.1';
+import {isOrientationBlocked} from './orientation.mjs?v=0.3.1';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.3.1';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.3.1';
+import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.3.1';
 const $=s=>document.querySelector(s), root=$('#app');
 let lastRenderKey='',pendingMotion=0;
 let league,slotId=null,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null,plannedView='',viewHistory=[];
@@ -60,7 +60,7 @@ function dashboard(){
   ${panel('다음 경기',next?`<div class="match"><div class="sub center">${dateAt(next.day)} · 정규 시즌</div>${matchup(next.away,next.home)}<div class="center sub">예정 선발 · ${esc(p.name)} <span class="rating">${p.ovr}</span></div></div>`:'<div class="empty">정규 시즌이 끝났습니다.</div>',btn('다음 경기','nav:pregame','sm primary',!next||busy))}
   ${panel('시즌 진행',`<div class="bodypad"><div class="sub">정규 시즌</div><div class="score" style="font-size:34px;margin:12px 0">${t.W+t.L}<span class="muted" style="font-size:18px"> / 162</span></div><div class="progress"><span style="width:${(t.W+t.L)/162*100}%"></span></div><div class="sub" style="margin-top:12px">${t.streak===0?'개막 준비':Math.abs(t.streak)+(t.streak>0?'연승':'연패')} · 리그 전체 일정 ${league.day}/${league.schedule.length}일</div></div>`)}
   ${panel('지구 순위',divisionTable(t),btn('전체','nav:league','ghost sm'))}
-  ${panel('최근 경기',records.length?`<div class="bodypad">${records.map(g=>`<div class="fixture"><span class="sub">${dateAt(g.day).slice(5)}</span>${mark(team(g.opponent))}<span>${g.home?'vs':'@'} ${name(team(g.opponent))}</span><span class="result ${g.rs>g.ra?'win':'loss'}">${g.rs>g.ra?'W':'L'} ${g.rs}–${g.ra}</span></div>`).join('')}</div>`:'<div class="empty">아직 진행된 경기가 없습니다.</div>',btn('경기 센터','nav:game','ghost sm'))}
+  ${panel('최근 경기',records.length?`<div class="bodypad">${records.map(g=>`<div class="fixture"><span class="sub">${dateAt(g.day).slice(5)}</span>${mark(team(g.opponent))}<span>VS ${name(team(g.opponent))} <small class="sub">· ${g.home?'홈':'원정'}</small></span><span class="result ${g.rs>g.ra?'win':'loss'}">${g.rs>g.ra?'W':'L'} ${g.rs}–${g.ra}</span></div>`).join('')}</div>`:'<div class="empty">아직 진행된 경기가 없습니다.</div>',btn('경기 센터','nav:game','ghost sm'))}
   </div>`;
 }
 function playerClick(p){return `<button class="btn ghost sm" data-action="player:${p.id}" style="border:0;text-align:left;padding:3px 0">${esc(p.name)}</button>`;}
@@ -130,11 +130,11 @@ function planned(){
 }
 function matchupSide(t,location){
  const d=displayTeam(t),starter=player(t,t.rotation[t.rotationIndex%5]);
- return `<div class="bd-match-side" style="--match-color:${esc(d.color)}"><div class="bd-match-identity">${d.portrait?`<span class="bd-match-photo-frame">${portraitMarkup(d,"bd-match-photo")}<span class="bd-match-photo-credit">${esc(d.playerName)} · 구단 대표 이미지</span></span>`:""}<span class="bd-match-location">${location}</span>${mark(t)}<strong>${name(t)}</strong><span>${t.W}W · ${t.L}L</span></div><div class="bd-match-starter"><span>예정 선발</span><b>${esc(starter?.name||'—')}</b><small>${starter?starter.hand+'HP · '+starter.ovr+' OVR · '+(starter.stats.IPouts?era(starter).toFixed(2)+' ERA':'— ERA'):''}</small></div></div>`;
+ return `<div class="bd-match-side" data-location="${location.toLowerCase()}" style="--match-color:${esc(d.color)}"><div class="bd-match-identity"><div class="bd-match-team-info"><span class="bd-match-location">${location}</span>${mark(t)}<strong>${name(t)}</strong><span class="bd-match-record">${t.W}W · ${t.L}L</span></div>${d.portrait?`<span class="bd-match-photo-frame">${portraitMarkup(d,"bd-match-photo")}<span class="bd-match-photo-credit">${esc(d.playerName)} · 구단 대표 이미지</span></span>`:""}</div><div class="bd-match-starter"><span>예정 선발</span><b>${esc(starter?.name||'—')}</b><small>${starter?starter.hand+'HP · '+starter.ovr+' OVR · '+(starter.stats.IPouts?era(starter).toFixed(2)+' ERA':'— ERA'):''}</small></div></div>`;
 }
 function matchupHero(next,preview=false){
  if(!next)return `<section class="bd-match-hero bd-match-complete"><div class="bd-match-top"><h2>SEASON COMPLETE</h2></div><div class="bd-match-finished"><strong>${user().W}W – ${user().L}L</strong><span>정규 시즌 종료</span>${btn('최종 순위','nav:league','primary')}</div></section>`;
- return `<section class="bd-match-hero" aria-label="다음 경기"><div class="bd-match-top"><div><h2>${preview?'GAME PREVIEW':'PLAY NEXT GAME'}</h2><span>${dateAt(next.day)} · 정규 시즌</span></div></div><div class="bd-match-stage">${matchupSide(next.away,'AWAY')}<div class="bd-match-vs">VS</div>${matchupSide(next.home,'HOME')}</div><div class="bd-match-bottom">${btn(preview?'경기 시뮬레이션 시작':'다음 경기 열기  ›',preview?'play-next':'nav:pregame','primary',busy)}${preview?'':btn('1일 진행','sim:1','ghost',busy)}</div></section>`;
+ return `<section class="bd-match-hero" aria-label="다음 경기"><div class="bd-match-top"><div><h2>${preview?'GAME PREVIEW':'PLAY NEXT GAME'}</h2><span>${dateAt(next.day)} · 정규 시즌</span></div></div><div class="bd-match-stage">${matchupSide(next.away,'AWAY')}<div class="bd-match-divider"><span class="bd-match-vs">VS</span></div>${matchupSide(next.home,'HOME')}</div><div class="bd-match-bottom">${btn(preview?'경기 시뮬레이션 시작':'다음 경기 열기  ›',preview?'play-next':'nav:pregame','primary',busy)}${preview?'':btn('1일 진행','sim:1','ghost',busy)}</div></section>`;
 }
 function pregame(){
  const next=nextFixture();

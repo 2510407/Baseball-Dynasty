@@ -6,7 +6,7 @@ globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.ke
 globalThis.document={querySelector:s=>s==='#launcher'?launcher:s==='#app'?app:null,addEventListener:(name,fn)=>docEvents[name]=fn};
 globalThis.window={scrollTo(){},addEventListener:(name,fn)=>winEvents[name]=fn,dispatchEvent:e=>winEvents[e.type]?.(e)};
 const pack={type:'bd27-visual-pack',version:1,name:'Fixture pack',season:'test',teams:Array.from({length:30},(_,id)=>({id,city:'City',name:'Club '+id,abbr:'T'+id,color:'#123456',playerName:'Player '+id,logo:'https://example.com/logo.svg',portrait:'https://example.com/action.jpg',portraitType:'action',portraitFallback:'https://example.com/person.png'}))};
-const visual=await import('./visual-pack.mjs?v=0.3.0');
+const visual=await import('./visual-pack.mjs?v=0.3.1');
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.slice(1)}));
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.map((t,i)=>i===0?{...t,logo:'javascript:alert(1)'}:t)}));
 assert.equal(visual.activeVisualPack().teams.length,30);

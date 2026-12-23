@@ -258,3 +258,94 @@
  #app .bd-home-links button span{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){#launcher *,#app *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Matchup safe areas: the separator, team identity and portrait never overlap.
+   Contain the original photo instead of zoom-cropping it to the short card. */
+#app .bd-match-stage{
+ grid-template-columns:minmax(0,1fr) clamp(24px,3.1vw,51px) minmax(0,1fr);
+ gap:0;background:#102337
+}
+#app .bd-match-side{overflow:hidden;min-width:0}
+#app .bd-match-identity{
+ display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);
+ align-items:stretch;justify-content:stretch;gap:0;padding:0;container-type:size;
+ text-align:initial;isolation:isolate;min-height:0
+}
+#app .bd-match-side[data-location="home"] .bd-match-identity{grid-template-columns:minmax(0,54fr) minmax(0,46fr)}
+#app .bd-match-team-info{
+ grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;
+ justify-content:center;gap:clamp(2px,1.5cqh,6px);min-width:0;min-height:0;
+ padding:clamp(3px,2cqh,12px) clamp(5px,2.7cqi,16px);
+ position:relative;z-index:1
+}
+#app .bd-match-side[data-location="home"] .bd-match-team-info{
+ grid-column:2;align-items:flex-end;text-align:right
+}
+#app .bd-match-team-info .bd-match-location{
+ position:static;display:block;flex:none;margin:0;
+ font-size:clamp(8px,6cqh,14px);line-height:1.05;padding:2px 5px;
+ border-left:2px solid #c1d8ec;background:#0b1b2a9e;white-space:nowrap
+}
+#app .bd-match-team-info>.teammark{
+ flex:none;width:clamp(19px,min(16cqi,34cqh),84px);height:clamp(19px,min(16cqi,34cqh),84px);
+ border:0!important;border-radius:0;clip-path:polygon(0 0,86% 0,100% 14%,100% 100%,14% 100%,0 86%);
+ box-shadow:none;background:#f1f6fae6!important
+}
+#app .bd-match-team-info>.teammark .bd-visual-logo{background:transparent;inset:6%;width:88%;height:88%;padding:0;object-fit:contain}
+#app .bd-match-team-info>.teammark:has(img:not([hidden])) .bd-logo-fallback{visibility:hidden}
+#app .bd-match-team-info>strong{
+ font-family:var(--bd-display);font-weight:700;font-style:italic;text-transform:uppercase;
+ font-size:clamp(12px,min(7.9cqi,18cqh),46px);line-height:1.04;
+ letter-spacing:.005em;max-width:100%;overflow-wrap:anywhere;
+ color:#fff;text-shadow:0 2px 6px #051322d0
+}
+#app .bd-match-team-info .bd-match-record{
+ font-size:clamp(8px,7.9cqh,16px);line-height:1.08;
+ font-weight:700;color:#d9e7f1;white-space:nowrap
+}
+#app .bd-match-photo-frame{
+ position:relative;inset:auto;z-index:0;grid-column:2;grid-row:1;
+ display:flex;align-items:center;justify-content:center;
+ width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--match-color) 36%,#40546a),transparent 80%)
+}
+#app .bd-match-side[data-location="home"] .bd-match-photo-frame{grid-column:1}
+#app .bd-match-photo-frame:after{background:linear-gradient(0deg,#07172778,transparent 14%);pointer-events:none}
+#app .bd-match-photo-frame .bd-match-photo,
+#app .bd-match-photo-frame .bd-match-photo:not(.bd-action-photo){
+ display:block;position:static;inset:auto;min-width:0;min-height:0;width:100%;height:100%;
+ max-width:100%;max-height:100%;object-fit:contain;object-position:center center;
+ opacity:1;filter:saturate(.94);mask-image:none
+}
+#app .bd-match-photo-credit{bottom:3px;left:3px;right:3px;text-align:center;max-width:none;font-size:clamp(6px,4.3cqh,10px);line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .bd-match-divider{
+ position:relative;display:grid;place-items:center;align-self:stretch;
+ min-width:0;isolation:isolate;
+ background:linear-gradient(90deg,#0c1c2b,#233c50 50%,#0c1c2b);
+ border-inline:1px solid #a0b8cb4c
+}
+#app .bd-match-divider:before{content:"";position:absolute;inset:5% 50%;width:1px;background:#b9cde05c;z-index:-1}
+#app .bd-match-divider .bd-match-vs{
+ position:static;transform:none;z-index:1;width:100%;max-width:100%;
+ font-size:clamp(12px,1.75vw,25px);aspect-ratio:1.18;box-shadow:0 3px 9px #05152370;
+ clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)
+}
+#app .bd-hub-footer{
+ padding-inline-end:calc(4vw + 132px + env(safe-area-inset-right));
+ gap:clamp(5px,1vw,12px);min-width:0
+}
+#app .bd-hub-footer .bd-hub-context{min-width:0}
+#app .bd-hub-footer>button,#app .bd-hub-footer>.bd-swipe-hint{flex-shrink:0}
+@media(orientation:landscape) and (max-height:600px){
+ #app .bd-hub-footer{padding-inline-end:calc(4vw + 114px + env(safe-area-inset-right))}
+ #app .bd-hub-footer>span:last-child{display:none}
+ #app .bd-match-photo-credit{display:none}
+}
+@media(orientation:landscape) and (max-height:390px){
+ #app .bd-match-team-info{padding:2px 4px;gap:2px}
+ #app .bd-match-team-info .bd-match-location{font-size:8px;padding:1px 3px}
+ #app .bd-match-team-info>strong{font-size:clamp(11px,min(7.9cqi,18cqh),19px)}
+ #app .bd-match-team-info>.teammark{width:clamp(18px,30cqh,29px);height:clamp(18px,30cqh,29px)}
+ #app .bd-match-team-info .bd-match-record{font-size:8px}
+ #app .bd-match-divider .bd-match-vs{font-size:12px}
+}

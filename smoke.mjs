@@ -9,12 +9,14 @@ const until=async condition=>{for(let i=0;i<100&&!condition();i++)await new Prom
 assert.equal(saved.userTeam,12);
 assert(app.innerHTML.includes('PLAY NEXT GAME'));assert(app.innerHTML.includes('bd-home-match-layout'));
 assert(app.innerHTML.includes('bd-match-starter'));assert(app.innerHTML.includes('CALENDAR'));
+const assertMatchup=()=>{assert.equal((app.innerHTML.match(/class="bd-match-team-info"/g)||[]).length,2);assert.equal((app.innerHTML.match(/class="bd-match-photo-frame"/g)||[]).length,2);assert(app.innerHTML.includes('class="bd-match-divider"><span class="bd-match-vs">VS</span></div>'));assert(app.innerHTML.includes('data-location="away"'));assert(app.innerHTML.includes('data-location="home"'));};
+assertMatchup();
 click('section:manage');assert(app.innerHTML.includes('PITCHING ROTATION'));assert(app.innerHTML.includes('ROSTER'));assert(app.innerHTML.includes('data-hub-card="nav:roster" aria-pressed="true"'));
 click('nav:rotation');standalone('rotation');assert(app.innerHTML.includes('5인 선발 로테이션'));assert(!app.innerHTML.includes('선발 타순'));
 click('back');assert(app.innerHTML.includes('data-page="manage"'));assert(app.innerHTML.includes('data-hub-card="nav:rotation" aria-pressed="true"'));
 click('nav:lineup');standalone('lineup');assert(app.innerHTML.includes('선발 타순'));assert(!app.innerHTML.includes('5인 선발 로테이션'));click('back');
 click('planned:BUDGET');standalone('planned');assert(app.innerHTML.includes('무제한 예산 · OFF'));click('back');
-click('section:home');click('nav:pregame');standalone('pregame');assert(app.innerHTML.includes('GAME PREVIEW'));assert(app.innerHTML.includes('경기 시뮬레이션 시작'));
+click('section:home');click('nav:pregame');standalone('pregame');assert(app.innerHTML.includes('GAME PREVIEW'));assert(app.innerHTML.includes('경기 시뮬레이션 시작'));assertMatchup();
 assert.equal(saved.day,0);click('play-next');await until(()=>saved.day===1&&app.innerHTML.includes('data-view="game"'));
 standalone('game');assert(app.innerHTML.includes('스코어보드'));assert(saved.lastGame);assert(app.innerHTML.includes('경기 진행 완료'));click('back');assert(app.innerHTML.includes('data-page="home"'));
 for(const view of ['dashboard','roster','lineup','rotation','league','stats','schedule','game','settings']){click('nav:'+view);standalone(view);click('back');assert(app.innerHTML.includes('bd-franchise-hub'));}
@@ -26,4 +28,9 @@ click('section:home');click('nav:dashboard');click('nav:league');click('back');s
 const off=createLeague(2027,12);const nextDay=off.schedule.findIndex(d=>!d.some(g=>g.away===12||g.home===12));assert(nextDay>=0);off.day=nextDay;
 const expected=off.schedule.findIndex((d,i)=>i>=nextDay&&d.some(g=>g.away===12||g.home===12));assert(expected>nextDay);openFranchise(createSave(off),12);
 click('nav:pregame');click('play-next');await until(()=>saved.day===expected+1&&app.innerHTML.includes('data-view="game"'));assert.equal(saved.lastGame.day,expected);assert.equal(saved.teams[12].games.length,1);
-console.log('Independent franchise screens, navigation, next game, off-day progression and actions passed (mock DOM).');
+// Both home and away results must say VS, with venue retained separately.
+const display=createLeague(2027,11);
+display.teams[11].games=[{day:0,opponent:13,home:false,rs:4,ra:2},{day:1,opponent:25,home:true,rs:3,ra:2}];
+openFranchise(createSave(display),11);assertMatchup();
+click('nav:dashboard');assert(app.innerHTML.includes('VS Athletics <small class="sub">· 원정</small>'));assert(app.innerHTML.includes('VS Dodgers <small class="sub">· 홈</small>'));assert(!app.innerHTML.includes('>@ '));
+console.log('Independent franchise screens, navigation, next game, off-day progression, actions and both VS venues passed (mock DOM).');
