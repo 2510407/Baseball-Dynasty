@@ -1,8 +1,9 @@
 // BD27 — deterministic, dependency-free simulation core.
-import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.4.8';
+import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.4.9';
+import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.4.9';
 import {pitchTypes,pickPitch} from './pitch-model.mjs?v=3';
-import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.8';
-export const VERSION = '0.4.8';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.9';
+export const VERSION = '0.4.9';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -24,7 +25,7 @@ export const clubs=[
 const first=['Adrian','Mason','Elliot','Theo','Jasper','Dante','Nolan','Silas','Elias','Marcus','Jonah','Rowan','Mateo','Felix','Oscar','Rafael','Julian','Caleb','Isaac','Miles','Zane','Andre','Luca','Emmett','Tristan','Ronan','Hugo','Leon','Ezra','Seth','Clay','Joel','Tobias','Dorian','Ivan','Cole','Asher','Troy','Gavin','Reid'];
 const last=['Wexler','Hollis','Merrick','Sutter','Everhart','Kessler','Barlow','Delmar','Bishop','Serrano','Montiel','Solis','Varela','Rosales','Rivas','Huxley','Winslow','Keaton','Bennett','Blaine','Callahan','Frost','Sterling','Cortez','Marlow','Weston','Mercer','Hale','Fenn','Corwin','Briar','Conway','Sinclair','Hawthorne','Dalton','Hendrix','Carmichael','Lennox','Pierce','Vale'];
 export const positions=['C','1B','2B','3B','SS','LF','CF','RF','DH','C','IF','OF','UTIL','SP','SP','SP','SP','SP','RP','RP','RP','RP','RP','RP','RP','RP'];
-const emptyStats=()=>({PA:0,AB:0,H:0,D2:0,D3:0,HR:0,BB:0,K:0,HBP:0,R:0,RBI:0,IPouts:0,ER:0,HA:0,BBA:0,KA:0,HRA:0,Pitches:0,G:0,GS:0});
+const emptyStats=()=>({PA:0,AB:0,H:0,D2:0,D3:0,HR:0,BB:0,K:0,HBP:0,R:0,RBI:0,IPouts:0,ER:0,HA:0,BBA:0,KA:0,HRA:0,Pitches:0,G:0,GS:0,...extraStats()});
 const isPitcher=p=>['SP','RP'].includes(p.pos);
 export function generateSchedule(r) {
   // 13 x 4 div, 6 x 10 league, 3 x 15 cross-league + 5 cross-league games.
@@ -86,7 +87,7 @@ export function createLeague(seed=Date.now(), userTeam=0, mlbRoster=null){
     ensureClubManagement(team);return team;
   });
   const schedule=generateSchedule(r);
-  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,teams,schedule,lastGame:null,...(mlbRoster?{rosterData:{type:"mlb",season:mlbRoster.season,asOf:mlbRoster.asOf,source:mlbRoster.source,ratingRevision:3}}:{})};
+  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,recordingSinceDay:0,teams,schedule,lastGame:null,...(mlbRoster?{rosterData:{type:"mlb",season:mlbRoster.season,asOf:mlbRoster.asOf,source:mlbRoster.source,ratingRevision:3}}:{})};
 }
 // Migrate only real-player ratings in a loaded career. Stats, team state, lineup,
  // rotation, draft assignments and schedule are deliberately untouched.
@@ -148,13 +149,15 @@ function changePitcher(team,bp,inning,lead){
   const next=saveChance?cp:chooseReliever(team,bp.used,inning,lead);
   if(!next)return;
   p.fatigue=clamp(p.fatigue+bp.pitches*(bp.starter?.66:1.45),0,100);
-  bp.used.add(next.id);next.stats.G++;bp.player=next;bp.starter=false;bp.pitches=0;bp.startFatigue=next.fatigue;
+  bp.used.add(next.id);next.stats.G++;bp.player=next;bp.starter=false;bp.pitches=0;bp.startFatigue=next.fatigue;return next;
 }
 export function simulateGame(league,fixture,r,record=false){
+  if(!Number.isInteger(league.recordingSinceDay))upgradeGameRecords(league);
   const away=league.teams[fixture.away],home=league.teams[fixture.home],teams=[away,home];
-  const starts=teams.map(t=>{ensureClubManagement(t);const p=player(t,t.rotation[t.rotationIndex%5]);t.rotationIndex=(t.rotationIndex+1)%5;p.stats.G++;p.stats.GS++;return p;});
+  const starts=teams.map(t=>{ensureClubManagement(t);const index=((Number.isInteger(t.rotationIndex)?t.rotationIndex:0)%t.rotation.length+t.rotation.length)%t.rotation.length;const p=player(t,t.rotation[index]);t.rotationIndex=(index+1)%t.rotation.length;p.stats.G++;p.stats.GS++;return p;});
   const now=teams.map((t,i)=>activePitcher(t,starts[i]));
-  const order=[0,0],score=[0,0],hits=[0,0],line=[[],[]],log=[],playByPlay=[],box={};
+  const order=[0,0],score=[0,0],hits=[0,0],line=[[],[]],log=[],playByPlay=[];
+  const records=gameRecorder(teams,starts,score);
   const fielding=teams.map(t=>avg(t.lineup.map((id,i)=>({p:player(t,id),pos:t.lineupPositions[i]})).filter(x=>x.pos!=='DH').map(({p,pos})=>Math.max(0,p.skills.fielding-(fitsPosition(p,pos)?0:12)))));
   for(const t of teams)for(const id of t.lineup)player(t,id).stats.G++;
   let inn=1;
@@ -164,18 +167,27 @@ export function simulateGame(league,fixture,r,record=false){
       if(inn>=9&&side===1&&score[1]>score[0])break;
       const batTeam=teams[side],defTeam=teams[1-side],bp=now[1-side];
       const before=score[side];
-      let outs=0,bases=[null,null,null],pa=0;
-      if(inn>=10){const prev=(order[side]+8)%9;bases[1]={p:player(batTeam,batTeam.lineup[prev]),pitcher:null};}
-      const run=(runner,batter,rbi=true)=>{if(!runner)return;score[side]++;runner.p.stats.R++;if(runner.pitcher)runner.pitcher.stats.ER++;if(rbi)batter.stats.RBI++;};
+      let outs=0,virtualOuts=0,bases=[null,null,null],pa=0;
+      if(inn>=10){const prev=(order[side]+8)%9;bases[1]={p:player(batTeam,batTeam.lineup[prev]),pitcher:null,earned:false};}
+      const run=(runner,batter,rbi=true,homeRun=false)=>{
+        if(!runner||(!homeRun&&side===1&&inn>=9&&score[1]>score[0]))return;
+        const responsible=runner.pitcher||bp.player,earned=runner.earned!==false&&virtualOuts<3;
+        score[side]++;runner.p.stats.R++;responsible.stats.RA=(responsible.stats.RA||0)+1;
+        if(earned)responsible.stats.ER++;if(rbi)batter.stats.RBI++;
+        records.run(side,runner.p,batter,rbi,earned,responsible,now[side].player);
+      };
       while(outs<3&&pa++<100){
-        changePitcher(defTeam,bp,inn,score[1-side]-score[side]);
+        const replacement=changePitcher(defTeam,bp,inn,score[1-side]-score[side]);
+        if(replacement)records.enter(1-side,replacement,false,bases.filter(Boolean).length);
+        if(pa===1&&inn>=10&&bases[1]&&!bases[1].pitcher)bases[1].pitcher=bp.player;
         const batter=player(batTeam,batTeam.lineup[order[side]]),pitcher=bp.player;
         const bs=batter.stats,ps=pitcher.stats;
-        const runner={p:batter,pitcher};
+        const runner={p:batter,pitcher,earned:true};
+        const row=records.bats.get(batter.id),pr=records.arms.get(pitcher.id);
         const count={balls:0,strikes:0};
         let result,pitches=0;
         do{
-          result=platePitch(r,batter,pitcher,bp,count,fielding[1-side],Boolean(bases[1]||bases[2]));bp.pitches++;ps.Pitches++;pitches++;
+          result=platePitch(r,batter,pitcher,bp,count,fielding[1-side],Boolean(bases[1]||bases[2]));bp.pitches++;ps.Pitches++;pr.pitches++;pitches++;
           if(record)playByPlay.push({inning:inn,half:side===0?'Top':'Bot',batter:batter.name,pitcher:pitcher.name,count:count.balls+'-'+count.strikes,...result});
           if(result.type==='ball'){count.balls++;if(count.balls===4){result.type='BB';break;}}
           else if(result.type==='strike'||result.type==='whiff'){count.strikes++;if(count.strikes===3){result.type='K';break;}}
@@ -183,18 +195,22 @@ export function simulateGame(league,fixture,r,record=false){
           else break;
           if(pitches>=40){result.type='groundout';break;}
         }while(true);
-        const type=result.type;bs.PA++;order[side]=(order[side]+1)%9;
-        const bkey=batter.id;const row=box[bkey]??=( {name:batter.name,team:batTeam.abbr,pa:0,h:0,hr:0,bb:0,k:0});row.pa++;
+        let type=result.type;
+        // A fielding misplay can turn a batted-ball out into a reach-on-error.
+        // The virtual inning tracks outs that should have been made for earned runs.
+        if(['groundout','flyout'].includes(type)&&r()<clamp(.017+(65-fielding[1-side])*.0006,.006,.045))type='ROE';
+        if(record&&playByPlay.length)playByPlay.at(-1).type=type;
+        bs.PA++;row.pa++;order[side]=(order[side]+1)%9;
         if(type==='BB'||type==='HBP'){
-          if(type==='BB'){bs.BB++;ps.BBA++;row.bb++;}else bs.HBP++;
+          if(type==='BB'){bs.BB++;ps.BBA++;row.bb++;pr.bb++;records.walks[side]++;}else bs.HBP++;
           if(bases[0]){if(bases[1]){if(bases[2])run(bases[2],batter);bases[2]=bases[1];}bases[1]=bases[0];}bases[0]=runner;
         }else{
-          bs.AB++;
-          if(type==='K'){bs.K++;ps.KA++;row.k++;outs++;ps.IPouts++;}
+          bs.AB++;row.ab++;
+          if(type==='K'){bs.K++;ps.KA++;row.k++;pr.k++;outs++;virtualOuts++;ps.IPouts++;pr.ip++;}
           else if(type==='HR'){
-            bs.H++;bs.HR++;ps.HA++;ps.HRA++;hits[side]++;row.h++;row.hr++;for(const base of bases)run(base,batter);run(runner,batter);bases=[null,null,null];
+            bs.H++;bs.HR++;ps.HA++;pr.h++;ps.HRA++;hits[side]++;row.h++;row.hr++;for(const base of bases)run(base,batter,true,true);run(runner,batter,true,true);bases=[null,null,null];
           }else if(['1B','2B','3B'].includes(type)){
-            bs.H++;ps.HA++;hits[side]++;row.h++;const n=Number(type[0]);if(n===2)bs.D2++;if(n===3)bs.D3++;
+            bs.H++;ps.HA++;pr.h++;hits[side]++;row.h++;const n=Number(type[0]);if(n===2)bs.D2++;if(n===3)bs.D3++;
             const next=[null,null,null];
             for(let i=2;i>=0;i--)if(bases[i]){
               let dest=i+n;
@@ -203,13 +219,16 @@ export function simulateGame(league,fixture,r,record=false){
               if(dest>=3)run(bases[i],batter);else next[dest]=bases[i];
             }
             next[n-1]=runner;bases=next;
+          }else if(type==='ROE'){
+            records.errors[1-side]++;virtualOuts++;runner.earned=false;
+            if(bases[0]){if(bases[1]){if(bases[2])run(bases[2],batter,false);bases[2]=bases[1];}bases[1]=bases[0];}bases[0]=runner;
           }else{
-            outs++;ps.IPouts++;
+            outs++;virtualOuts++;ps.IPouts++;pr.ip++;
             // Double play on a ground ball with a runner at first and fewer than 2 outs.
             if(type==='groundout'&&outs<3&&bases[0]&&r()<clamp(.19+(fielding[1-side]-65)*.003-(batter.skills.speed-65)*.003,.05,.42)){
-              bases[0]=null;outs++;ps.IPouts++;
+              bases[0]=null;outs++;virtualOuts++;ps.IPouts++;pr.ip++;
             }else if(type==='flyout'&&outs<3&&bases[2]&&r()<.22){
-              bs.AB--;run(bases[2],batter);bases[2]=null;
+              bs.AB--;row.ab--;run(bases[2],batter);bases[2]=null;
             }
           }
           }
@@ -221,15 +240,17 @@ export function simulateGame(league,fixture,r,record=false){
     if(inn>=9&&score[0]!==score[1])break;
   }
   if(score[0]===score[1])throw new Error('Game exceeded 30 innings');
+  const gameStats=records.finish();
   for(let i=0;i<2;i++){
     const t=teams[i],bp=now[i];bp.player.fatigue=clamp(bp.player.fatigue+bp.pitches*(bp.starter?.66:1.45),0,100);
     const won=score[i]>score[1-i];t[won?'W':'L']++;t.RS+=score[i];t.RA+=score[1-i];t.streak=won?Math.max(0,t.streak)+1:Math.min(0,t.streak)-1;
     t.games.push({day:league.day,opponent:teams[1-i].id,home:i===1,rs:score[i],ra:score[1-i]});
   }
-  return {day:league.day,away:away.id,home:home.id,score,hits,line,log,playByPlay,box:Object.values(box),starters:starts.map(p=>p.name)};
+  return {day:league.day,away:away.id,home:home.id,score,hits,line,log,playByPlay,box:gameStats.bats.flat(),...gameStats,starters:starts.map(p=>p.name)};
 }
 export function advanceDay(league){
   if(league.day>=league.schedule.length)return false;
+  if(!Number.isInteger(league.recordingSinceDay))upgradeGameRecords(league);
   const r=random(league.rng);
   for(const t of league.teams)for(const p of t.roster)p.fatigue=Math.max(0,p.fatigue-(t.rotation.includes(p.id)?20:32));
   for(const fixture of league.schedule[league.day]){

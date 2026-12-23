@@ -1,21 +1,24 @@
-import {managementRoster} from './management.mjs?v=0.4.8';
-import {dugoutLineup,dugoutRotation,divisionStandings,divisions} from './dugout.mjs?v=0.4.8';
-import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.4.8';
-import {playerProfile,profileTabs} from './player-profile.mjs?v=0.4.8';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.8';
-import {isOrientationBlocked} from './orientation.mjs?v=0.4.8';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.8';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.4.8';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.4.8';
+import {renderGameCenter} from './game-center.mjs?v=0.4.9';
+import {upgradeGameRecords,estimatedWAR} from './game-records.mjs?v=0.4.9';
+import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.9';
+import {managementRoster} from './management.mjs?v=0.4.9';
+import {dugoutLineup,dugoutRotation,divisionStandings,divisions} from './dugout.mjs?v=0.4.9';
+import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.4.9';
+import {playerProfile,profileTabs} from './player-profile.mjs?v=0.4.9';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.9';
+import {isOrientationBlocked} from './orientation.mjs?v=0.4.9';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,visualImage,bindVisualImages} from './visual-pack.mjs?v=0.4.9';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.4.9';
+import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.4.9';
 const $=s=>document.querySelector(s), root=$('#app');
 let lastRenderKey='',pendingMotion=0;
-let league,slotId=null,view='hub',rosterFilter='all',rosterSort='ovr',rosterSelected=null,lineupSelected=null,rotationSelected=null,lineupCompare=null,rotationCompare=null,defenseMode=false,swapNotice='',divisionIndex=0,standingsSelected=null,statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null,plannedView='',viewHistory=[];
+let league,slotId=null,view='hub',rosterFilter='all',rosterSort='ovr',rosterSelected=null,lineupSelected=null,rotationSelected=null,lineupCompare=null,rotationCompare=null,defenseMode=false,swapNotice='',divisionIndex=0,standingsSelected=null,statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',gameTeam=0,hubTab='home',hubSelected=null,plannedView='',viewHistory=[];
 export function openFranchise(id,preferredTeam=0){
   league=loadSave(id);slotId=id;
-  const ratingsChanged=upgradeMLBLeague(league),assignmentsChanged=upgradeClubManagement(league);
-  if(ratingsChanged||assignmentsChanged){try{saveCareer(id,league);}catch{/* keep migrated league playable if local storage is full */}}
+  const ratingsChanged=upgradeMLBLeague(league),assignmentsChanged=upgradeClubManagement(league),recordsChanged=upgradeGameRecords(league);
+  if(ratingsChanged||assignmentsChanged||recordsChanged){try{saveCareer(id,league);}catch{/* keep migrated league playable if local storage is full */}}
   root.style?.setProperty('--club',displayTeam({id:preferredTeam,color:clubs[preferredTeam]?.[3]||'#7eaef2'}).color);
-  rosterTeam=league.userTeam;rosterFilter='all';rosterSort='ovr';rosterSelected=lineupSelected=rotationSelected=null;lineupCompare=rotationCompare=null;defenseMode=false;swapNotice='';divisionIndex=Math.floor(league.userTeam/5);standingsSelected=league.userTeam;statsFilter='bat';statsSort='OPS';gameTab='box';modal=null;message='';saveStatus='자동 저장';busy=false;
+  rosterTeam=league.userTeam;rosterFilter='all';rosterSort='ovr';rosterSelected=lineupSelected=rotationSelected=null;lineupCompare=rotationCompare=null;defenseMode=false;swapNotice='';divisionIndex=Math.floor(league.userTeam/5);standingsSelected=league.userTeam;statsFilter='bat';statsSort='OPS';gameTab='box';gameTeam=league.lastGame?.home===league.userTeam?1:0;modal=null;message='';saveStatus='자동 저장';busy=false;
   view='hub';hubTab='home';hubSelected=null;plannedView='';viewHistory=[];lastRenderKey='';render();
 }
 export function franchiseStatus(){
@@ -114,12 +117,12 @@ function pickRotation(id){
 }
 function stats(){
  const pit=statsFilter==='pit',ps=league.teams.flatMap(t=>t.roster.map(p=>({...p,team:t}))).filter(p=>isPitcher(p)===pit);
- const get=(p,k)=>k==='AVG'?battingAverage(p):k==='OPS'?ops(p):k==='ERA'?era(p):k==='IP'?p.stats.IPouts:p.stats[k];
- const cols=pit?['ERA','IP','KA','BBA','Pitches']:['AVG','OPS','HR','RBI','H','BB','K','PA'];
+ const get=(p,k)=>k==='AVG'?battingAverage(p):k==='OPS'?ops(p):k==='ERA'?era(p):k==='IP'?p.stats.IPouts:k==='WAR'?estimatedWAR(p):p.stats[k];
+ const cols=pit?['ERA','W','L','SV','HLD','IP','KA','BBA','WAR']:['AVG','OPS','HR','RBI','H','BB','K','PA','WAR'];
  const eligible=p=>['AVG','OPS'].includes(statsSort)?p.stats.PA>=Math.max(1,Math.floor(p.team.games.length*2.5)):statsSort==='ERA'?p.stats.IPouts>=Math.max(1,p.team.games.length*2):true;
  const rows=ps.filter(p=>eligible(p)).sort((a,b)=>statsSort==='ERA'?get(a,statsSort)-get(b,statsSort):get(b,statsSort)-get(a,statsSort)).slice(0,100);
  return heading('LEADERBOARD','리그 기록','전체 선수 기록 · 선택한 지표 상위 100명')+`<div class="toolbar section">${chip('타자','stats:bat',!pit)}${chip('투수','stats:pit',pit)}<select class="select" id="statSort">${cols.map(k=>`<option ${k===statsSort?'selected':''}>${k}</option>`).join('')}</select></div>`+
- panel('리더보드',rows.length?table(['#','선수','팀','POS',...cols],rows.map((p,i)=>({mine:p.team.id===user().id,cells:[i+1,playerClick(p),abbr(p.team),p.pos,...cols.map(k=>k==='AVG'||k==='OPS'?fmt(get(p,k)):k==='ERA'?era(p).toFixed(2):k==='IP'?innings(p):get(p,k))]}))):'<div class="empty">기록 요건을 충족한 선수가 없습니다. 시즌을 진행하세요.</div>');
+ panel('리더보드',rows.length?table(['#','선수','팀','POS',...cols],rows.map((p,i)=>({mine:p.team.id===user().id,cells:[i+1,playerClick(p),abbr(p.team),p.pos,...cols.map(k=>k==='AVG'||k==='OPS'?fmt(get(p,k)):k==='ERA'?era(p).toFixed(2):k==='IP'?innings(p):k==='WAR'?estimatedWAR(p).toFixed(1):get(p,k))]}))):'<div class="empty">기록 요건을 충족한 선수가 없습니다. 시즌을 진행하세요.</div>');
 }
 function scheduleView(){
  const t=user(),fixtures=league.schedule.flatMap((day,i)=>day.filter(g=>g.home===t.id||g.away===t.id).map(g=>({...g,day:i})));
@@ -129,18 +132,14 @@ function scheduleView(){
 }
 function game(){
  const g=league.lastGame;if(!g)return heading('GAME CENTER','경기 센터','가장 최근 우리 구단 경기')+panel('경기 결과','<div class="empty">경기를 진행하면 투구 기록과 박스스코어를 확인할 수 있습니다.</div>');
- const a=team(g.away),h=team(g.home),n=Math.max(...g.line.map(l=>l.length));
- const board=table(['팀',...Array.from({length:n},(_,i)=>i+1),'R','H'],[a,h].map((t,i)=>({mine:t.id===user().id,cells:[abbr(t),...Array.from({length:n},(_,j)=>g.line[i][j]??'X'),g.score[i],g.hits[i]]})));
- const box=table(['팀','선수','PA','H','HR','BB','K'],g.box.map(p=>({cells:[esc(activeVisualPack()?.teams[clubs.findIndex(c=>c[2]===p.team)]?.abbr||p.team),esc(p.name),p.pa,p.h,p.hr,p.bb,p.k]})));
- const events=gameTab==='pitch'?table(['이닝','타자','투수','카운트','구종','mph','결과'],g.playByPlay.map(p=>({cells:[p.inning+' '+p.half,esc(p.batter),esc(p.pitcher),p.count,p.pitch,p.velocity,p.type]}))):gameTab==='log'?`<div class="log">${g.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`:box;
- return heading('GAME CENTER','경기 센터',dateAt(g.day)+' · 최종 결과')+`<div class="section">${panel('스코어보드',`<div class="match">${matchup(a,h,g.score)}<div class="center sub">선발 ${esc(g.starters[0])} / ${esc(g.starters[1])}</div></div>${board}`)}</div><div class="toolbar section">${chip('박스스코어','game:box',gameTab==='box')}${chip('타석 중계','game:log',gameTab==='log')}${chip('투구 추적','game:pitch',gameTab==='pitch')}</div>${panel(gameTab==='pitch'?'투구 추적 · '+g.playByPlay.length+'구':gameTab==='log'?'타석 결과':'타자 기록',events)}`;
+ return renderGameCenter({g,teams:[team(g.away),team(g.home)],side:gameTeam,tab:gameTab,mark,name,abbr,date:dateAt(g.day),playerLink:row=>row.id!==undefined&&ownerOf(row.id)?playerClick(row):esc(row.name)});
 }
 function settings(){
  return heading('FRANCHISE','게임 관리','로컬 저장 및 신규 커리어')+`<div class="grid">${panel('저장 데이터',`<div class="bodypad"><p>현재 커리어는 이 브라우저에 자동 저장됩니다.</p><p class="sub">${esc(saveStatus)} · 시드 ${league.seed} · 스키마 ${SCHEMA}</p><p class="sub">판타지 드래프트 ${careerOptions(league.options).fantasyDraft?'ON':'OFF'} · 무제한 예산 ${careerOptions(league.options).unlimitedBudget?'ON':'OFF'}</p><div class="toolbar">${btn('지금 저장','save','primary')}${btn('JSON 백업','export','ghost')}</div></div>`)}${panel('새 커리어',`<div class="bodypad"><p>새 구단과 옵션으로 별도의 커리어를 시작합니다. 현재 저장 데이터는 유지됩니다.</p>${btn('새 게임','reset','ghost')}</div>`)}${panel('개발 정보',`<div class="bodypad"><b>Baseball Dynasty 27 · v${VERSION}</b><p class="sub">MLB 구단 외형 · ${league.rosterData?.type==='mlb'?'2026 MLB 실명 선수단 · 자체 능력치':'가상 선수단'} · 독자적인 투구 단위 경기 엔진</p><p class="sub">현 버전은 정규 시즌과 경기 기록까지 지원합니다. 포스트시즌, 계약, 트레이드, 마이너리그, 외부 로스터 볼트는 개발 예정입니다.</p><a href="https://github.com/2510407/Baseball-Dynasty" target="_blank" rel="noopener">GitHub 저장소</a></div>`)}</div>`;
 }
 function playerModal(p){
  const t=ownerOf(p.id);
- return playerProfile({p,team:displayTeam(t),logo:mark(t),tab:modal?.tab||'attributes',role:assignment(t,p)});
+ return playerProfile({p,team:displayTeam(t),logo:mark(t),tab:modal?.tab||'attributes',role:assignment(t,p),recordingSince:league.recordingSinceDay?dateAt(league.recordingSinceDay):''});
 }
 function overlay(){
  if(typeof modal==='object'&&modal?.player){return playerModal(modal.player);}
@@ -152,8 +151,9 @@ function planned(){
  return heading(esc(plannedView),esc(title),'')+panel(esc(title),plannedView==='BUDGET'?`<div class="bodypad"><p><b>무제한 예산 · ${careerOptions(league.options).unlimitedBudget?'ON':'OFF'}</b></p><p class="sub">신규 커리어에서 선택한 예산 규칙입니다. 계약·연봉 및 트레이드는 개발 예정입니다.</p></div>`:'<div class="empty">이 기능은 아직 개발 예정입니다.</div>');
 }
 function matchupSide(t,location){
- const d=displayTeam(t),starter=player(t,t.rotation[t.rotationIndex%5]);
- return `<div class="bd-match-side" data-location="${location.toLowerCase()}" style="--match-color:${esc(d.color)}"><div class="bd-match-identity"><div class="bd-match-team-info"><span class="bd-match-location">${location}</span>${mark(t)}<strong>${name(t)}</strong><span class="bd-match-record">${t.W}W · ${t.L}L</span></div>${d.portrait?`<span class="bd-match-photo-frame">${portraitMarkup(d,"bd-match-photo")}<span class="bd-match-photo-credit">${esc(d.playerName)} · 구단 대표 이미지</span></span>`:""}</div><div class="bd-match-starter"><span>예정 선발</span><b>${esc(starter?.name||'—')}</b><small>${starter?starter.hand+'HP · '+starter.ovr+' OVR · '+(starter.stats.IPouts?era(starter).toFixed(2)+' ERA':'— ERA'):''}</small></div></div>`;
+ const d=displayTeam(t),starter=player(t,t.rotation[t.rotationIndex%t.rotation.length]);
+ const photo=starter&&mlbHeadshot(starter.mlbId),fallback=starter&&headshot(starter.mlbId);
+ return `<div class="bd-match-side" data-location="${location.toLowerCase()}" style="--match-color:${esc(d.color)}"><div class="bd-match-identity"><div class="bd-match-team-info"><span class="bd-match-location">${location}</span>${mark(t)}<strong>${name(t)}</strong><span class="bd-match-record">${t.W}W · ${t.L}L</span></div><span class="bd-match-photo-frame bd-starter-portrait">${photo?visualImage(photo,starter.name,'bd-match-photo bd-starting-pitcher',fallback!==photo?fallback:''):'<span class="bd-starter-initials" aria-hidden="true">'+esc(starter?.name?.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'')+'</span>'}</span></div><div class="bd-match-starter"><span>예정 선발</span><b>${esc(starter?.name||'—')}</b><small>${starter?starter.hand+'HP · '+starter.ovr+' OVR · '+(starter.stats.IPouts?era(starter).toFixed(2)+' ERA':'— ERA'):''}</small></div></div>`;
 }
 function matchupHero(next,preview=false){
  if(!next)return `<section class="bd-match-hero bd-match-complete"><div class="bd-match-top"><h2>SEASON COMPLETE</h2></div><div class="bd-match-finished"><strong>${user().W}W – ${user().L}L</strong><span>정규 시즌 종료</span>${btn('최종 순위','nav:league','primary')}</div></section>`;
@@ -237,9 +237,9 @@ async function runSim(n,showResult=false){
   await new Promise(r=>setTimeout(r,0));
   let remaining=n==='all'?league.schedule.length-league.day:Number(n);
   while(remaining>0){let step=Math.min(remaining,7);for(let i=0;i<step;i++)if(!advanceDay(league)){remaining=0;break;}remaining-=step;if(remaining>0)await new Promise(r=>setTimeout(r,0));}
-  if(save())message=league.day>=league.schedule.length?'정규 시즌 종료 · 최종 순위를 확인하세요.':'경기 진행 완료';
+  if(save())message=league.day>=league.schedule.length&&!showResult?'정규 시즌 종료 · 최종 순위를 확인하세요.':'';
  }catch(e){console.error(e);message='시뮬레이션 오류: '+e.message;}
- if(showResult&&league.lastGame&&league.lastGame.day>=startDay){view='game';gameTab='box';}
+ if(showResult&&league.lastGame&&league.lastGame.day>=startDay){view='game';gameTab='box';gameTeam=league.lastGame.home===league.userTeam?1:0;}
  busy=false;render();
 }
 bindVisualImages(root);
@@ -270,7 +270,8 @@ root.addEventListener('click',e=>{
  else if(a==='division-set'&&view==='league'){changeDivision(Number(b));}
  else if(a==='standings-team'&&view==='league'&&team(Number(b))&&Math.floor(Number(b)/5)===divisionIndex){standingsSelected=Number(b);}
  else if(a==='stats'){statsFilter=b;statsSort=b==='pit'?'ERA':'OPS';}
- else if(a==='game'){gameTab=b;}
+ else if(a==='game'&&['box','log','pitch'].includes(b)){gameTab=b;}
+ else if(a==='game-team'&&view==='game'&&['0','1'].includes(b)){gameTeam=Number(b);}
  else if(a==='player'){const t=ownerOf(Number(b)),p=t&&player(t,Number(b));if(p)modal={player:p,tab:'attributes'};}
  else if(a==='starter'&&view==='rotation'){const t=user(),i=Number(b);if(Number.isInteger(i)&&i>=0&&i<t.rotation.length){t.rotationIndex=i;rotationSelected=null;rotationCompare={...rotationCompare,left:t.rotation[i]};swapNotice=player(t,t.rotation[i]).name+' · 다음 선발 지정';save();}}
  else if(a==='save'){save();message=saveStatus;}

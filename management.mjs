@@ -1,7 +1,7 @@
-import {assignment} from './club-management.mjs?v=0.4.8';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.8';
-import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.8';
-import {visualImage} from './visual-pack.mjs?v=0.4.8';
+import {assignment} from './club-management.mjs?v=0.4.9';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.9';
+import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.9';
+import {visualImage} from './visual-pack.mjs?v=0.4.9';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const average=ps=>ps.length?Math.round(ps.reduce((n,p)=>n+p.ovr,0)/ps.length):0;
 const value=v=>Number.isFinite(v)?v:'—';

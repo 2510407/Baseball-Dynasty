@@ -73,7 +73,7 @@ export function swapPitchers(t,a,b){
  if(a===b||!pitcher(find(t,a))||!pitcher(find(t,b)))return false;
  ensureClubManagement(t);
  const i=t.rotation.indexOf(a),j=t.rotation.indexOf(b),u=t.bullpen.findIndex(x=>x.id===a),v=t.bullpen.findIndex(x=>x.id===b);
- if(i>=0&&j>=0){const next=t.rotation[t.rotationIndex%t.rotation.length];[t.rotation[i],t.rotation[j]]=[t.rotation[j],t.rotation[i]];t.rotationIndex=t.rotation.indexOf(next);}
+ if(i>=0&&j>=0){[t.rotation[i],t.rotation[j]]=[t.rotation[j],t.rotation[i]]; /* Preserve the next scheduled SLOT, not the previously scheduled player. */}
  else if(u>=0&&v>=0){[t.bullpen[u].id,t.bullpen[v].id]=[t.bullpen[v].id,t.bullpen[u].id];}
  else if(i>=0&&v>=0){t.rotation[i]=b;t.bullpen[v].id=a;}
  else if(j>=0&&u>=0){t.rotation[j]=a;t.bullpen[u].id=b;}

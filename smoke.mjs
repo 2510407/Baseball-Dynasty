@@ -9,7 +9,7 @@ const until=async condition=>{for(let i=0;i<100&&!condition();i++)await new Prom
 assert.equal(saved.userTeam,12);
 assert(app.innerHTML.includes('PLAY NEXT GAME'));assert(app.innerHTML.includes('bd-home-match-layout'));
 assert(app.innerHTML.includes('bd-match-starter'));assert(app.innerHTML.includes('CALENDAR'));
-const assertMatchup=()=>{assert.equal((app.innerHTML.match(/class="bd-match-team-info"/g)||[]).length,2);assert.equal((app.innerHTML.match(/class="bd-match-photo-frame"/g)||[]).length,2);assert(app.innerHTML.includes('class="bd-match-divider"><span class="bd-match-vs">VS</span></div>'));assert(app.innerHTML.includes('data-location="away"'));assert(app.innerHTML.includes('data-location="home"'));};
+const assertMatchup=()=>{assert.equal((app.innerHTML.match(/class="bd-match-team-info"/g)||[]).length,2);assert.equal((app.innerHTML.match(/class="bd-match-photo-frame bd-starter-portrait"/g)||[]).length,2);assert(app.innerHTML.includes('class="bd-match-divider"><span class="bd-match-vs">VS</span></div>'));assert(app.innerHTML.includes('data-location="away"'));assert(app.innerHTML.includes('data-location="home"'));};
 assertMatchup();
 click('section:manage');assert(app.innerHTML.includes('PITCHING ROTATION'));assert(app.innerHTML.includes('ROSTER'));assert(app.innerHTML.includes('data-hub-card="nav:roster" aria-pressed="true"'));
 click('nav:rotation');standalone('rotation');assert(app.innerHTML.includes('5인 선발 로테이션'));assert(!app.innerHTML.includes('선발 타순'));
@@ -18,7 +18,7 @@ click('nav:lineup');standalone('lineup');assert(app.innerHTML.includes('선발 �
 click('planned:BUDGET');standalone('planned');assert(app.innerHTML.includes('무제한 예산 · OFF'));click('back');
 click('section:home');click('nav:pregame');standalone('pregame');assert(app.innerHTML.includes('GAME PREVIEW'));assert(app.innerHTML.includes('경기 시뮬레이션 시작'));assertMatchup();
 assert.equal(saved.day,0);click('play-next');await until(()=>saved.day===1&&app.innerHTML.includes('data-view="game"'));
-standalone('game');assert(app.innerHTML.includes('스코어보드'));assert(saved.lastGame);assert(app.innerHTML.includes('경기 진행 완료'));click('back');assert(app.innerHTML.includes('data-page="home"'));
+standalone('game');assert(app.innerHTML.includes('스코어보드'));assert(saved.lastGame);assert(!app.innerHTML.includes('경기 진행 완료'));assert(app.innerHTML.includes('타자 기록'));assert(app.innerHTML.includes('투수 기록'));assert(app.innerHTML.includes('RBI'));assert(app.innerHTML.includes('game-team:0'));assert(app.innerHTML.includes('gc-w'));assert(app.innerHTML.includes('gc-l'));click('game-team:0');assert(app.innerHTML.includes('data-action="game-team:0" class="active"'));click('game-team:1');assert(app.innerHTML.includes('data-action="game-team:1" class="active"'));click('back');assert(app.innerHTML.includes('data-page="home"'));
 for(const view of ['dashboard','roster','lineup','rotation','league','stats','schedule','game','settings']){click('nav:'+view);standalone(view);click('back');assert(app.innerHTML.includes('bd-franchise-hub'));}
 click('nav:game');click('game:pitch');assert(app.innerHTML.includes('투구 추적'));click('back');
 click('nav:roster');click('player:1200');assert(app.innerHTML.includes('선수 프로필'));click('close');click('back');

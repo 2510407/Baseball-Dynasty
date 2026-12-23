@@ -12,6 +12,7 @@ assert(l.teams.every(t=>t.W+t.L===162));assert.equal(l.teams.reduce((s,t)=>s+t.W
 const sum=(ps,k)=>ps.reduce((s,p)=>s+p.stats[k],0);
 const bat=l.teams.flatMap(t=>t.roster).filter(p=>!isPitcher(p)),pitch=l.teams.flatMap(t=>t.roster).filter(isPitcher);
 assert.equal(sum(bat,'H'),sum(pitch,'HA'));assert.equal(sum(bat,'K'),sum(pitch,'KA'));assert.equal(sum(bat,'BB'),sum(pitch,'BBA'));assert.equal(sum(bat,'HR'),sum(pitch,'HRA'));assert.equal(sum(bat,'R'),l.teams.reduce((s,t)=>s+t.RS,0));
+assert.equal(sum(pitch,'W'),2430);assert.equal(sum(pitch,'L'),2430);assert.equal(sum(pitch,'RA'),sum(bat,'R'));assert(l.teams.every(t=>sum(t.roster.filter(isPitcher),'W')===t.W&&sum(t.roster.filter(isPitcher),'L')===t.L));
 const report={days:l.day,games:2430,runsPerTeamGame:sum(bat,'R')/4860,BA:sum(bat,'H')/sum(bat,'AB'),KRate:sum(bat,'K')/sum(bat,'PA'),BBRate:sum(bat,'BB')/sum(bat,'PA'),hrPerTeamGame:sum(bat,'HR')/4860,pitchesPerTeamGame:sum(pitch,'Pitches')/4860,best:standings(l)[0].W};
 assert(report.BA>.20&&report.BA<.30);assert(report.runsPerTeamGame>3&&report.runsPerTeamGame<6);assert(report.KRate>.15&&report.KRate<.31);
 console.log(JSON.stringify(report,null,2));console.log('All engine tests passed.');

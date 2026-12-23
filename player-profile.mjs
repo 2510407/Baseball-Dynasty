@@ -1,5 +1,6 @@
-import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.8';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.8';
+import {estimatedWAR} from './game-records.mjs?v=0.4.9';
+import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.9';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.9';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
@@ -9,10 +10,10 @@ const abilityLabels={contact:['CONTACT','컨택'],power:['POWER','파워'],conta
 const bioCell=(label,value)=>`<div class="bd-player-bio-cell"><small>${label}</small><b>${show(value)}</b></div>`;
 const metric=(name,val)=>`<div class="bd-player-metric"><span>${name}</span><b>${show(val)}</b></div>`;
 function statLine(title,items){return `<section class="bd-player-stat-section"><h3>${title}</h3><div class="bd-player-stat-grid">${items.map(([name,val])=>metric(name,val)).join('')}</div></section>`;}
-function statistical(p){
- const pit=isPitcher(p),s=p.stats;
- const simulated=pit?[['G',s.G],['GS',s.GS],['IP',innings(p)],['ERA',s.IPouts?decimal(era(p),2):'—'],['H',s.HA],['K',s.KA],['BB',s.BBA],['HR',s.HRA]]:[['G',s.G],['PA',s.PA],['AVG',s.AB?decimal(battingAverage(p)):'—'],['OPS',s.PA?decimal(ops(p)):'—'],['HR',s.HR],['RBI',s.RBI],['BB',s.BB],['SO',s.K]];
- return statLine('2027 FRANCHISE · 게임 기록',simulated);
+function statistical(p,recordingSince){
+ const pit=isPitcher(p),s=p.stats,war=estimatedWAR(p).toFixed(1);
+ const simulated=pit?[['W',s.W??0],['L',s.L??0],['WAR*',war],['SV',s.SV??0],['HLD',s.HLD??0],['G',s.G],['GS',s.GS],['IP',innings(p)],['ERA',s.IPouts?decimal(era(p),2):'—'],['ER',s.ER],['H',s.HA],['K',s.KA],['BB',s.BBA],['HR',s.HRA]]:[['G',s.G],['PA',s.PA],['AVG',s.AB?decimal(battingAverage(p)):'—'],['OPS',s.PA?decimal(ops(p)):'—'],['HR',s.HR],['RBI',s.RBI],['BB',s.BB],['SO',s.K],['WAR*',war]];
+ return statLine('2027 FRANCHISE · 게임 기록',simulated)+'<p class="bd-player-note">* WAR: BD27의 대체선수 대비 승리 기여도 추정치. 실제 MLB 기록이 아닙니다.'+(pit&&recordingSince?' · W/L/SV/HLD는 '+esc(recordingSince)+' 이후 기록입니다.':'')+'</p>';
 }
 
 function attributes(p){
@@ -24,12 +25,12 @@ function attributes(p){
  return `<div class="bd-player-attribute-grid ${detailed?'bd-detailed-attributes':''}">${rows}</div>${arsenal?`<section class="bd-player-repertoire"><span>PITCH ARSENAL ${p.pitchSource?.type==='estimated'?'· 추정':p.originalPos==='TWP'&&!isPitcher(p)?'· 투구 프로필 (겸업 미지원)':''}</span><div class="bd-pitch-grid">${arsenal}</div></section>`:''}<p class="bd-player-note">${p.mlbId?'BD27 자체 산정 · '+(p.splitSource==='mlb'?'실제 스플릿 반영':'스플릿 추정')+(arsenal?' · 구종 제구/움직임 추정':''): '가상 선수 능력치 · BD27 시뮬레이션'}</p>`;
 
 }
-export function playerProfile({p,team,logo,tab='attributes',role=p.pos}){
+export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recordingSince=''}){
  const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo" data-visual-image data-fallback="${esc(photo!==mlbHeadshot(p.mlbId)?mlbHeadshot(p.mlbId):'')}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="async" referrerpolicy="no-referrer">`:'';
  const displayPos=p.originalPos==='TWP'?'TWP':p.primaryPos==='P'?p.pos:p.primaryPos||p.pos;
  const secondary=(p.positions||[]).filter(x=>x!==p.primaryPos&&x!=='P').join(', ');
  let body;
- if(tab==='statistics')body=statistical(p);
+ if(tab==='statistics')body=statistical(p,recordingSince);
  else if(tab==='contract')body=statLine('ROSTER STATUS',[['구단',team.name],['활성 로스터','YES'],['계약','미구현'],['연봉','—']])+'<p class="bd-player-note">실제 계약 금액은 불러오지 않습니다. 계약·연봉 시스템은 개발 예정입니다.</p>';
  else if(tab==='morale')body=statLine('CONDITION',[['피로도',Math.round(p.fatigue)+'%'],['게임 출장',p.stats.G],['사기','미구현']])+'<p class="bd-player-note">피로도는 게임 진행 상태입니다.</p>';
  else if(tab==='quirks')body='<p class="bd-player-note">선수 고유 특성 시스템은 아직 개발 예정입니다. 실제 정보나 더쇼 특성을 임의로 부여하지 않습니다.</p>';

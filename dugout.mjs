@@ -1,5 +1,5 @@
-import {isPitcher,battingAverage,era,innings,standings} from './engine.mjs?v=0.4.8';
-import {assignment,fitsPosition} from './club-management.mjs?v=0.4.8';
+import {isPitcher,battingAverage,era,innings,standings} from './engine.mjs?v=0.4.9';
+import {assignment,fitsPosition} from './club-management.mjs?v=0.4.9';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const find=(t,id)=>t.roster.find(p=>p.id===id);
 const valid=v=>typeof v==='number'&&Number.isFinite(v);
@@ -35,7 +35,7 @@ function chart(metrics,rank=false){
 function playerCard(t,p,caption,armed){
  if(!p)return '<section class="sc-player-card"><p>선수 없음</p></section>';
  const s=p.stats,pit=isPitcher(p),pos=assignment(t,p);
- const stats=pit?[['IP',innings(p)],['SO',s.KA],['ERA',s.IPouts?dec(era(p),2):'—'],['WHIP',s.IPouts?dec(3*(s.HA+s.BBA)/s.IPouts,2):'—'],['GS / G',s.GS+' / '+s.G],['체력',energy(p)+'%']]:[['AB',s.AB],['HR',s.HR],['RBI',s.RBI],['AVG',pct(p)],['POS',pos],['보조 포지션',[...new Set([p.primaryPos,...(p.positions||[])].filter(x=>x&&x!=='P'&&x!==pos))].join(', ')||'—']];
+ const stats=pit?[['IP',innings(p)],['SO',s.KA],['ERA',s.IPouts?dec(era(p),2):'—'],['WHIP',s.IPouts?dec(3*(s.HA+s.BBA)/s.IPouts,2):'—'],['W–L', (s.W??0)+'–'+(s.L??0)],['체력',energy(p)+'%']]:[['AB',s.AB],['HR',s.HR],['RBI',s.RBI],['AVG',pct(p)],['POS',pos],['보조 포지션',[...new Set([p.primaryPos,...(p.positions||[])].filter(x=>x&&x!=='P'&&x!==pos))].join(', ')||'—']];
  return '<section class="sc-player-card '+(armed===p.id?'armed':'')+'"><header class="sc-player-header"><div class="sc-player-label"><small>'+esc(caption)+' · '+esc(pos)+' · '+esc(p.hand)+(pit?'HP':'')+'</small><h2 title="'+esc(p.name)+'">'+esc(p.name)+'</h2></div><span class="sc-ovr"><small>OVR</small><b>'+num(p.ovr)+'</b></span>'+btn('프로필','player:'+p.id,'sc-profile',false,p.name+' 상세 프로필')+'</header><div class="sc-player-data"><div class="sc-player-metrics">'+stats.map(([k,v])=>metric(k,v)).join('')+'</div>'+chart(attributes(p))+'</div></section>';
 }
 const colHead=labels=>'<div class="sc-column-head">'+labels.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';

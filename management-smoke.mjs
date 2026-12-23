@@ -5,10 +5,10 @@ const events={},app={innerHTML:'',addEventListener:(name,fn)=>events[name]=fn};
 const storage=new Map();globalThis.document={querySelector:()=>app};globalThis.window={scrollTo(){}};
 globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
 const {openFranchise}=await import('./app.mjs');
-const {createLeague,isPitcher}=await import('./engine.mjs?v=0.4.8');
-const {createSave,loadSave}=await import('./franchise-saves.mjs?v=0.4.8');
-const {swapBatters,swapPitchers,upgradeClubManagement,assignment,chooseReliever,bullpenRoles,fieldPositions}=await import('./club-management.mjs?v=0.4.8');
-const {teamSummary,divisions}=await import('./dugout.mjs?v=0.4.8');
+const {createLeague,isPitcher}=await import('./engine.mjs?v=0.4.9');
+const {createSave,loadSave}=await import('./franchise-saves.mjs?v=0.4.9');
+const {swapBatters,swapPitchers,upgradeClubManagement,assignment,chooseReliever,bullpenRoles,fieldPositions}=await import('./club-management.mjs?v=0.4.9');
+const {teamSummary,divisions}=await import('./dugout.mjs?v=0.4.9');
 const data=JSON.parse(gunzipSync(readFileSync(new URL('./data/mlb-roster-2026.json.gz',import.meta.url))));
 const slot=createSave(createLeague(2027,25,data));openFranchise(slot,25);
 const click=action=>events.click({target:{closest:()=>({dataset:{action}})}});
@@ -38,11 +38,11 @@ t=team();click('defense-mode');click('lineup-select:'+t.lineup[0]);click('lineup
 click('nav:rotation');contains('5인 선발 로테이션');assert.equal(ids('rotation-select').length,13);assert(!app.innerHTML.includes('data-action="rotation-order:'));
 assert.deepEqual(team().bullpen.map(x=>x.role),bullpenRoles);for(const r of ['LRP','MRP','SU','CP'])contains(r);
 let old=team().rotation;click('starter:3');assert.equal(team().rotationIndex,3);
-click('rotation-select:'+old[3]);selected('rotation-select',old[3]);click('rotation-select:'+old[2]);assert.equal(team().rotation[2],old[3]);assert.equal(team().rotationIndex,2);
-const cp=team().bullpen.find(x=>x.role==='CP').id,sp=team().rotation[2];click('rotation-select:'+cp);click('rotation-select:'+sp);assert.equal(team().rotation[2],cp);assert.equal(team().bullpen.find(x=>x.role==='CP').id,sp);assert.equal(team().rotationIndex,2);
+click('rotation-select:'+old[3]);selected('rotation-select',old[3]);click('rotation-select:'+old[2]);assert.equal(team().rotation[2],old[3]);assert.equal(team().rotationIndex,3);
+const cp=team().bullpen.find(x=>x.role==='CP').id,sp=team().rotation[2];click('rotation-select:'+cp);click('rotation-select:'+sp);assert.equal(team().rotation[2],cp);assert.equal(team().bullpen.find(x=>x.role==='CP').id,sp);assert.equal(team().rotationIndex,3);
 const a=team().bullpen[0].id,b=team().bullpen[7].id;click('rotation-select:'+a);click('rotation-select:'+b);assert.equal(team().bullpen[7].id,a);assert.equal(team().bullpen[0].id,b);
 assert.equal(new Set([...team().rotation,...team().bullpen.map(x=>x.id)]).size,13);
-click('starter:99');assert.equal(team().rotationIndex,2);
+click('starter:99');assert.equal(team().rotationIndex,3);
 const persisted=team();openFranchise(slot,25);click('nav:rotation');assert.deepEqual(team().rotation,persisted.rotation);assert.deepEqual(team().bullpen,persisted.bullpen);contains('NEXT');click('back');
 click('nav:league');contains(divisions[5]);contains('DEF OVR');contains('L10');assert.equal(ids('standings-team').length,5);
 click('division:-1');contains(divisions[4]);assert(ids('standings-team').every(id=>Math.floor(id/5)===4));
@@ -51,7 +51,7 @@ click('division:1');contains(divisions[1]);click('back');
 // Migration only adds assignments; save progress, stats, and IDs are retained.
 const legacy=loadSave(slot);for(const t of legacy.teams){delete t.bullpen;delete t.lineupPositions;}const before=JSON.stringify(legacy.teams.map(t=>[t.lineup,t.rotation,t.games,t.roster]));
 assert(upgradeClubManagement(legacy));assert.equal(JSON.stringify(legacy.teams.map(t=>[t.lineup,t.rotation,t.games,t.roster])),before);assert(!upgradeClubManagement(legacy));
-const {advanceDay}=await import('./engine.mjs?v=0.4.8');const playing=loadSave(slot),my=playing.teams[25];const next=my.rotation[my.rotationIndex],p=my.roster.find(x=>x.id===next);const gs=p.stats.GS;
+const {advanceDay}=await import('./engine.mjs?v=0.4.9');const playing=loadSave(slot),my=playing.teams[25];const next=my.rotation[my.rotationIndex],p=my.roster.find(x=>x.id===next);const gs=p.stats.GS;
 for(let i=0;i<8&&p.stats.GS===gs;i++)advanceDay(playing);assert.equal(p.stats.GS,gs+1);
 const summary=teamSummary(my);assert(summary.avg>0&&summary.slg>=summary.avg&&summary.obp>0&&summary.era>=0);
 // The simulation's leverage chooser uses the assigned roles, not native SP/RP.
