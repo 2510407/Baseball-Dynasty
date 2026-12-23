@@ -169,3 +169,6 @@
  #app .bd-match-identity{gap:3px;padding:5px}
  #app .bd-match-starter{padding:6px 4px}
 }
+/* Hide the monogram while the transparent official logo is displayed. */
+#app .bd-match-identity>.teammark:has(img:not([hidden])) .bd-logo-fallback{visibility:hidden}
+#app .bd-match-identity>.teammark .bd-visual-logo{background:#eaf0f6}
