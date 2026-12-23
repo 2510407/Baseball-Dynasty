@@ -2,7 +2,7 @@ import {loadMLBRoster} from './mlb-roster.mjs?v=0.4.9';
 import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.9';
 import {isOrientationBlocked} from './orientation.mjs?v=0.4.9';
 import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.9';
-import {listSaves,createSave,careerOptions,deleteSave} from './franchise-saves.mjs?v=0.4.9';
+import {listSaves,createSave,careerOptions,deleteSave} from './franchise-saves.mjs?v=0.6.0';
 import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.5.0';
 import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.5.0';
 // Profile and franchise saves deliberately remain separate.
@@ -97,7 +97,7 @@ function overlay(){
  if(!dialog)return '';
  if(dialog.kind==='delete-save'){
   const s=dialog.save,c=club(s.teamId);
-  return `<div class="bd-dialog-shade bd-delete-shade"><section class="bd-dialog bd-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="bd-dialog-title" aria-describedby="bd-delete-warning"><div class="bd-dialog-inner"><div class="bd-context">FRANCHISE · DELETE SAVE</div><h2 id="bd-dialog-title">저장 데이터 삭제</h2><div class="bd-delete-slot">${badge(c)}<div><b>${esc(full(c))}</b><small>${s.season} · ${s.W}W ${s.L}L · ${esc(engine.dateAt(s.day))}</small><small>${s.updatedAt?esc(new Date(s.updatedAt).toLocaleString('ko-KR')):'이전 버전 저장'}</small></div></div><p id="bd-delete-warning">이 저장 데이터는 영구 삭제되며 복구할 수 없습니다. 계속하려면 <strong>삭제</strong>를 정확히 입력하세요.</p><label for="bd-delete-word" class="bd-delete-label">확인 문구</label><input id="bd-delete-word" class="bd-delete-input" type="text" value="${esc(dialog.confirmation)}" placeholder="삭제" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="bd-delete-warning" data-bd-default><div class="bd-delete-actions">${action('취소','delete-cancel','bd-plain')}${action('영구 삭제','delete-confirm','bd-delete-confirm',dialog.confirmation==='삭제'&&!dialog.composing?'':'disabled')}</div>${dialog.notice?`<p role="alert" class="bd-delete-error">${esc(dialog.notice)}</p>`:''}</div></section></div>`;
+  return `<div class="bd-dialog-shade bd-delete-shade"><section class="bd-dialog bd-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="bd-dialog-title" aria-describedby="bd-delete-warning"><div class="bd-dialog-inner"><div class="bd-context">FRANCHISE · DELETE SAVE</div><h2 id="bd-dialog-title">저장 데이터 삭제</h2><div class="bd-delete-slot">${badge(c)}<div><b>${esc(full(c))}</b><small>${s.season} · ${s.W}W ${s.L}L · ${esc(engine.dateAt(s.day,s.season))}</small><small>${s.updatedAt?esc(new Date(s.updatedAt).toLocaleString('ko-KR')):'이전 버전 저장'}</small></div></div><p id="bd-delete-warning">이 저장 데이터는 영구 삭제되며 복구할 수 없습니다. 계속하려면 <strong>삭제</strong>를 정확히 입력하세요.</p><label for="bd-delete-word" class="bd-delete-label">확인 문구</label><input id="bd-delete-word" class="bd-delete-input" type="text" value="${esc(dialog.confirmation)}" placeholder="삭제" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="bd-delete-warning" data-bd-default><div class="bd-delete-actions">${action('취소','delete-cancel','bd-plain')}${action('영구 삭제','delete-confirm','bd-delete-confirm',dialog.confirmation==='삭제'&&!dialog.composing?'':'disabled')}</div>${dialog.notice?`<p role="alert" class="bd-delete-error">${esc(dialog.notice)}</p>`:''}</div></section></div>`;
  }
  if(dialog.kind==='visuals'){
   const {pack,enabled,storageError}=visualState();
@@ -298,9 +298,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.5.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.6.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.5.0.2');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.6.0');
  progress(100,'준비 완료');await delay(650);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);

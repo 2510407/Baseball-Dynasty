@@ -1,3 +1,4 @@
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.6.0';
 // Each career occupies a separate localStorage key; the old single-slot save is kept in place.
 const PREFIX='bd27-franchise-slot-v2:', LEGACY='bd27-save-v1';
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]{1,80}$/i.test(id);
@@ -6,7 +7,7 @@ const validLeague=l=>l?.schema===1&&Array.isArray(l.teams)&&l.teams.length===30&
 function read(id){
  if(!validId(id))return null;
  const raw=localStorage.getItem(id==='legacy'?LEGACY:PREFIX+id);if(!raw)return null;
- try{const data=JSON.parse(raw);const league=id==='legacy'?data:data?.league;if(!validLeague(league))return null;return {id,league,createdAt:id==='legacy'?0:Number(data.createdAt)||0,updatedAt:id==='legacy'?Number(league.savedAt)||0:Number(data.updatedAt)||0};}catch{return null;}
+ try{const data=JSON.parse(decodeSave(raw));const league=id==='legacy'?data:data?.league;if(!validLeague(league))return null;return {id,league,createdAt:id==='legacy'?0:Number(data.createdAt)||0,updatedAt:id==='legacy'?Number(league.savedAt)||0:Number(data.updatedAt)||0};}catch{return null;}
 }
 const summary=({id,league,createdAt,updatedAt})=>({id,teamId:league.userTeam,season:league.season,day:league.day,W:league.teams[league.userTeam].W,L:league.teams[league.userTeam].L,options:careerOptions(league.options),rosterData:league.rosterData||null,createdAt,updatedAt});
 export function listSaves(){
@@ -21,8 +22,10 @@ function writeCareer(id,league,{create=false}={}){
  const old=read(id),now=Date.now();
  if(!create&&!old)throw Error('이미 삭제되었거나 존재하지 않는 저장 데이터입니다.');
  league.options=careerOptions(league.options);
- if(id==='legacy')localStorage.setItem(LEGACY,JSON.stringify({...league,savedAt:now}));
- else localStorage.setItem(PREFIX+id,JSON.stringify({createdAt:old?.createdAt||now,updatedAt:now,league}));
+ const raw=JSON.stringify(id==='legacy'?{...league,savedAt:now}:{createdAt:old?.createdAt||now,updatedAt:now,league});
+ const key=id==='legacy'?LEGACY:PREFIX+id;
+ const packed=raw.length>=2500000?encodeSave(raw):raw;
+ try{localStorage.setItem(key,packed);}catch(e){if(packed!==raw)throw e;localStorage.setItem(key,encodeSave(raw));}
  return id;
 }
 export function saveCareer(id,league){return writeCareer(id,league);}

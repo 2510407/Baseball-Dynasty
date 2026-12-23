@@ -3,7 +3,7 @@ import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsP
 import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.5.0';
 import {pitchTypes,pickPitch} from './pitch-model.mjs?v=3';
 import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.9';
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -25,7 +25,7 @@ export const clubs=[
 const first=['Adrian','Mason','Elliot','Theo','Jasper','Dante','Nolan','Silas','Elias','Marcus','Jonah','Rowan','Mateo','Felix','Oscar','Rafael','Julian','Caleb','Isaac','Miles','Zane','Andre','Luca','Emmett','Tristan','Ronan','Hugo','Leon','Ezra','Seth','Clay','Joel','Tobias','Dorian','Ivan','Cole','Asher','Troy','Gavin','Reid'];
 const last=['Wexler','Hollis','Merrick','Sutter','Everhart','Kessler','Barlow','Delmar','Bishop','Serrano','Montiel','Solis','Varela','Rosales','Rivas','Huxley','Winslow','Keaton','Bennett','Blaine','Callahan','Frost','Sterling','Cortez','Marlow','Weston','Mercer','Hale','Fenn','Corwin','Briar','Conway','Sinclair','Hawthorne','Dalton','Hendrix','Carmichael','Lennox','Pierce','Vale'];
 export const positions=['C','1B','2B','3B','SS','LF','CF','RF','DH','C','IF','OF','UTIL','SP','SP','SP','SP','SP','RP','RP','RP','RP','RP','RP','RP','RP'];
-const emptyStats=()=>({PA:0,AB:0,H:0,D2:0,D3:0,HR:0,BB:0,K:0,HBP:0,R:0,RBI:0,IPouts:0,ER:0,HA:0,BBA:0,KA:0,HRA:0,Pitches:0,G:0,GS:0,...extraStats()});
+export const emptyStats=()=>({PA:0,AB:0,H:0,D2:0,D3:0,HR:0,BB:0,K:0,HBP:0,R:0,RBI:0,IPouts:0,ER:0,HA:0,BBA:0,KA:0,HRA:0,Pitches:0,G:0,GS:0,...extraStats()});
 const isPitcher=p=>['SP','RP'].includes(p.pos);
 export function generateSchedule(r) {
   // 13 x 4 div, 6 x 10 league, 3 x 15 cross-league + 5 cross-league games.
@@ -287,7 +287,8 @@ export function advanceDay(league){
   if(league.day>=league.schedule.length)return false;
   if(!Number.isInteger(league.recordingSinceDay)||league.recordVersion!==2)upgradeGameRecords(league);
   const r=random(league.rng);
-  for(const t of league.teams)for(const p of t.roster)p.fatigue=Math.max(0,p.fatigue-(t.rotation.includes(p.id)?22:24));
+  for(const t of league.teams)for(const p of t.roster){p.fatigue=Math.max(0,p.fatigue-(t.rotation.includes(p.id)?22:24));if(league.market){const span=Math.max(187,league.schedule.length),elapsed=Math.floor((league.day+1)*span/league.schedule.length)-Math.floor(league.day*span/league.schedule.length);p.serviceThisSeason=Math.min(172,(p.serviceThisSeason||0)+elapsed);}}
+  if(league.market)for(const t of league.teams)for(const p of t.reserve||[]){if(p.optionAssignment?.year===league.season){p.optionAssignment.days=(p.optionAssignment.days||0)+1;p.optionDays=(p.optionDays||0)+1;if(p.optionDays>=20&&p.optionUsedSeason!==league.season){p.contract.optionYears=Math.max(0,p.contract.optionYears-1);p.optionUsedSeason=league.season;}}}
   for(const fixture of league.schedule[league.day]){
     const watched=fixture.home===league.userTeam||fixture.away===league.userTeam;
     const game=simulateGame(league,fixture,r,watched);
@@ -297,5 +298,5 @@ export function advanceDay(league){
 }
 export function advance(league,n=1){for(let i=0;i<n&&advanceDay(league);i++);return league;}
 export function standings(league){return [...league.teams].sort((a,b)=>b.W/(b.W+b.L||1)-a.W/(a.W+a.L||1)||(b.RS-b.RA)-(a.RS-a.RA)||a.id-b.id);}
-export function dateAt(day){const d=new Date(Date.UTC(2027,2,30+day));return d.toISOString().slice(0,10);}
+export function dateAt(day,season=2027){const d=new Date(Date.UTC(season,2,30+day));return d.toISOString().slice(0,10);}
 

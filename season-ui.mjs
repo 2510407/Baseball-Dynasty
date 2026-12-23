@@ -1,7 +1,7 @@
-import {dateAt,isPitcher,battingAverage,ops,era} from './engine.mjs?v=0.5.0';
+import {dateAt,isPitcher,battingAverage,ops,era} from './engine.mjs?v=0.6.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const origin=Date.parse(dateAt(0)+'T00:00:00Z'),DAY=86400000;
-const dayIndex=d=>Math.round((d.getTime()-origin)/DAY);
+const DAY=86400000;
+const dayIndex=(d,year)=>Math.round((d.getTime()-Date.parse(dateAt(0,year)+'T00:00:00Z'))/DAY);
 const iso=d=>d.toISOString().slice(0,10);
 const fmt=(v,n=3)=>v.toFixed(n).replace(n===3?/^0\./:/^$/ ,'.');
 export function projectedStarters(league,t,horizon=10){
@@ -13,24 +13,24 @@ export function projectedStarters(league,t,horizon=10){
  }
  return picks;
 }
-export const monthForDay=day=>dateAt(day).slice(0,7);
+export const monthForDay=(day,year=2027)=>dateAt(day,year).slice(0,7);
 export function calendarView({league,t,month,mark,abbr}){
  const first=new Date(month+'-01T00:00:00Z'),year=first.getUTCFullYear(),m=first.getUTCMonth();
  const days=new Date(Date.UTC(year,m+1,0)).getUTCDate(),offset=first.getUTCDay(),weeks=Math.ceil((days+offset)/7);
- const now=monthForDay(league.day),start=monthForDay(0),end=monthForDay(league.schedule.length-1);
+ const now=monthForDay(league.day,league.season),start=monthForDay(0,league.season),end=monthForDay(league.schedule.length-1,league.season);
  const fixtures=new Map(),results=new Map(t.games.map(g=>[g.day,g]));
  league.schedule.forEach((games,d)=>{const g=games.find(g=>g.home===t.id||g.away===t.id);if(g)fixtures.set(d,g);});
  const forecast=projectedStarters(league,t),dateLabel=first.toLocaleDateString('en-US',{year:'numeric',month:'long',timeZone:'UTC'});
  const cells=Array.from({length:weeks*7},(_,i)=>{
-  const date=i-offset+1,d=dayIndex(new Date(Date.UTC(year,m,date)));
+  const date=i-offset+1,d=dayIndex(new Date(Date.UTC(year,m,date)),league.season);
   if(date<1||date>days)return '<div class="bd-cal-cell other"></div>';
   const g=fixtures.get(d),res=results.get(d),pr=forecast.get(d),today=d===league.day,valid=d>=0&&d<league.schedule.length;
   if(!g)return '<div class="bd-cal-cell '+(today?'today ':'')+'off"><span class="bd-cal-day">'+date+'</span>'+(valid?'<span class="bd-cal-off">OFF DAY</span>':'')+'</div>';
   const home=g.home===t.id,opp=league.teams[home?g.away:g.home];
   return '<div class="bd-cal-cell '+(today?'today ':'')+(res?(res.rs>res.ra?'won':'lost'):'')+'"><div class="bd-cal-date"><b>'+date+'</b><small>'+(home?'HOME':'AWAY')+'</small></div><div class="bd-cal-opp">'+mark(opp)+'<b>'+abbr(opp)+'</b>'+(res?'<strong class="bd-cal-result">'+(res.rs>res.ra?'W':'L')+' '+res.rs+'–'+res.ra+'</strong>':'')+'</div>'+(pr?.p?'<span class="bd-cal-starter" title="'+esc(pr.p.name)+'"><i>SP'+pr.slot+'</i>'+esc(pr.p.name)+'</span>':'')+'</div>';
  }).join('');
- const next=Array.from(forecast,([d,{p,slot}])=>p?'<div class="bd-cal-pred"><b>'+dateAt(d).slice(5)+'</b><span>SP'+slot+'</span><strong title="'+esc(p.name)+'">'+esc(p.name)+'</strong></div>':'').join('');
- return '<section class="bd-season-calendar"><header class="bd-season-head"><div><small>REGULAR SEASON</small><h2>'+esc(dateLabel)+'</h2></div><nav><button data-action="calendar:-1" '+(month<=start?'disabled':'')+' aria-label="이전 달">‹</button><button data-action="calendar-now" '+(month===now?'disabled':'')+'>오늘</button><button data-action="calendar:1" '+(month>=end?'disabled':'')+' aria-label="다음 달">›</button></nav></header><div class="bd-cal-grid" style="--weeks:'+weeks+'">'+['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=>'<div class="bd-cal-weekday">'+d+'</div>').join('')+cells+'</div><footer class="bd-cal-forecast"><b>예정 선발 · '+dateAt(league.day).slice(5)+' – '+dateAt(league.day+10).slice(5)+'</b><div class="bd-cal-preds">'+(next||'<span>예정 경기 없음</span>')+'</div></footer></section>';
+ const next=Array.from(forecast,([d,{p,slot}])=>p?'<div class="bd-cal-pred"><b>'+dateAt(d,league.season).slice(5)+'</b><span>SP'+slot+'</span><strong title="'+esc(p.name)+'">'+esc(p.name)+'</strong></div>':'').join('');
+ return '<section class="bd-season-calendar"><header class="bd-season-head"><div><small>REGULAR SEASON</small><h2>'+esc(dateLabel)+'</h2></div><nav><button data-action="calendar:-1" '+(month<=start?'disabled':'')+' aria-label="이전 달">‹</button><button data-action="calendar-now" '+(month===now?'disabled':'')+'>오늘</button><button data-action="calendar:1" '+(month>=end?'disabled':'')+' aria-label="다음 달">›</button></nav></header><div class="bd-cal-grid" style="--weeks:'+weeks+'">'+['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=>'<div class="bd-cal-weekday">'+d+'</div>').join('')+cells+'</div><footer class="bd-cal-forecast"><b>예정 선발 · '+dateAt(league.day,league.season).slice(5)+' – '+dateAt(league.day+10,league.season).slice(5)+'</b><div class="bd-cal-preds">'+(next||'<span>예정 경기 없음</span>')+'</div></footer></section>';
 }
 export const leaderCategories={bat:[['AVG','타율'],['HR','홈런'],['RBI','타점'],['SB','도루'],['OPS','OPS']],pit:[['W','승수'],['ERA','평균자책점'],['KA','탈삼진'],['SV','세이브'],['WHIP','WHIP']]};
 export function leaders({league,filter,sort,group,mark,abbr}){
