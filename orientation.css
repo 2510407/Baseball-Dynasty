@@ -1,0 +1,28 @@
+/* A single landscape-only gate, independent of every game screen. */
+#bd-rotate-gate{display:none;position:fixed;inset:0;z-index:1000;box-sizing:border-box;overflow:hidden;isolation:isolate;place-items:center;text-align:center;color:#eef5fa;background:radial-gradient(ellipse at 50% 25%,#355872 0%,#172e43 54%,#0b1b2a 100%);font-family:Arial,"Segoe UI",system-ui,sans-serif;outline:none;padding:calc(20px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+#bd-rotate-gate:before,#bd-rotate-gate:after{content:"";position:absolute;z-index:-1;inset:10% -25%;border:1px solid #8faec62b;transform:rotate(-40deg);pointer-events:none}
+#bd-rotate-gate:after{inset:19% -35%;border-color:#a9c2d621}
+.bd-rotate-inner{width:min(100%,360px);display:grid;justify-items:center;gap:clamp(12px,3.4vh,23px)}
+.bd-rotate-logo{font:1000 italic clamp(24px,8vw,42px)/.9 Arial,sans-serif;letter-spacing:-.07em;color:#f3f7fa;text-align:left;text-shadow:0 2px 10px #08152277}
+.bd-rotate-logo em{color:#9dbfdd;font-style:inherit}
+.bd-rotate-icon{position:relative;width:116px;height:94px;color:#a8c7e1;display:grid;place-items:center}
+.bd-rotate-phone{position:relative;display:block;width:40px;height:70px;border:3px solid currentColor;border-radius:7px;animation:bd-rotate-phone 2.8s ease-in-out infinite;transform-origin:center}.bd-rotate-phone:before,.bd-rotate-phone:after{position:absolute;content:"";left:50%;width:12px;height:3px;border-radius:3px;background:currentColor;transform:translateX(-50%)}.bd-rotate-phone:before{top:4px}.bd-rotate-phone:after{bottom:4px}.bd-rotate-arrow{position:absolute;right:-7px;top:4px;font-size:35px;color:#85a7c2;line-height:1}
+@keyframes bd-rotate-phone{0%,20%,100%{transform:rotate(0deg)}55%,80%{transform:rotate(-90deg)}}
+.bd-rotate-inner h1{margin:0;font-weight:900;font-size:clamp(22px,6.7vw,30px);letter-spacing:-.045em;word-break:keep-all}
+.bd-rotate-inner p{margin:0;max-width:300px;color:#c1d3e2;font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
+#bd-rotate-fullscreen,#bd-rotate-exit{min-height:46px;width:min(100%,258px);padding:9px 15px;border:1px solid #adc7da;border-radius:3px;background:#d9e7f2;color:#132d42;font-weight:800;font-size:14px;touch-action:manipulation;cursor:pointer}
+#bd-rotate-exit{background:transparent;color:#eef5fa;border-color:#8faac0}
+#bd-rotate-fullscreen[hidden],#bd-rotate-exit[hidden]{display:none!important}
+#bd-rotate-status{min-height:1.5em;color:#b7d1e5;font-size:12px;line-height:1.45;margin:0;max-width:300px}
+html.bd-portrait-blocked,html.bd-portrait-blocked body{height:100%;overflow:hidden!important;overscroll-behavior:none}
+html.bd-portrait-blocked #bd-rotate-gate{display:grid}
+html.bd-portrait-blocked #launcher,html.bd-portrait-blocked #app,html.bd-portrait-blocked #bd-fullscreen,html.bd-portrait-blocked #bd-display-status{visibility:hidden!important;pointer-events:none!important}
+/* Prevent a flash of the portrait game before the orientation module starts. */
+@media (orientation:portrait) and (hover:none) and (pointer:coarse){
+ html:not([data-bd-orientation-ready]) #bd-rotate-gate{display:grid}
+ html:not([data-bd-orientation-ready]) #launcher,html:not([data-bd-orientation-ready]) #app,html:not([data-bd-orientation-ready]) #bd-fullscreen{visibility:hidden!important;pointer-events:none!important}
+}
+@media(max-height:430px){
+ .bd-rotate-inner{gap:8px}.bd-rotate-logo{font-size:23px}.bd-rotate-icon{width:84px;height:58px}.bd-rotate-phone{width:30px;height:49px}.bd-rotate-arrow{font-size:25px}.bd-rotate-inner h1{font-size:20px}.bd-rotate-inner p{font-size:12px}#bd-rotate-fullscreen,#bd-rotate-exit{min-height:34px;padding:4px 9px;font-size:12px}#bd-rotate-status{font-size:10px;min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.bd-rotate-phone{animation:none}}

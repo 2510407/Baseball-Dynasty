@@ -1,7 +1,8 @@
-import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.2.1';
-import {listSaves,createSave,careerOptions} from './franchise-saves.mjs?v=0.2.1';
-import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.2.1';
-import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.2.1';
+import {isOrientationBlocked} from './orientation.mjs?v=0.2.2';
+import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.2.2';
+import {listSaves,createSave,careerOptions} from './franchise-saves.mjs?v=0.2.2';
+import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.2.2';
+import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.2.2';
 // Profile and franchise saves deliberately remain separate.
 const root=document.querySelector('#launcher'), app=document.querySelector('#app');
 const PROFILE='bd27-profile-v1';
@@ -160,7 +161,7 @@ function careerAction(a,b){
 
 function activate(id){
  const [a,b]=id.split(':');
- if(screen==='loading'||screen==='franchise')return;
+ if(isOrientationBlocked()||screen==='loading'||screen==='franchise')return;
  if(dialog&&a!=='close-dialog'&&!(dialog.kind==='visuals'&&a.startsWith('patch-')))return;
  if(screen==='career-setup'){careerAction(a,b);return;}
  if(a==='start'){tab='play';selectedMode='franchise';setScreen('menu');}
@@ -189,7 +190,7 @@ function cycleTab(direction){if(screen==='menu'&&!dialog){const i=tabs.findIndex
 function confirm(){if(screen==='title'&&document.activeElement?.dataset?.bdAction!=='favorite:title')activate('start');else if(!document.activeElement?.dataset?.bdAction)root.querySelector('[data-bd-default]')?.click();else if(dialog&&!root.querySelector('.bd-dialog')?.contains(document.activeElement))root.querySelector('.bd-dialog [data-bd-default]')?.click();else document.activeElement.click();}
 bindVisualImages(root);
 root.addEventListener('change',async e=>{
- if(e.target?.id!=='bd-patch-file')return;
+ if(isOrientationBlocked()||e.target?.id!=='bd-patch-file')return;
  const file=e.target.files?.[0];if(!file)return;
  try{if(file.size>1500000)throw Error('패치 파일이 너무 큽니다.');const raw=await file.text();installVisualPack(raw);if(dialog?.kind==='visuals')dialog.notice='사용자 테마 적용 완료';}
  catch(err){if(dialog?.kind==='visuals')dialog.notice='테마 적용 실패: '+err.message;}
@@ -199,7 +200,7 @@ root.addEventListener('click',e=>{const el=e.target.closest('[data-bd-action]');
 root.addEventListener('focusin',e=>{const el=e.target.closest('[data-mode]');if(el)updateMode(el.dataset.mode);});
 root.addEventListener('pointerover',e=>{const el=e.target.closest('[data-mode]');if(el&&e.pointerType!=='touch')updateMode(el.dataset.mode);});
 document.addEventListener('keydown',e=>{
- if(screen==='loading'||screen==='franchise'||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(isOrientationBlocked()||screen==='loading'||screen==='franchise'||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='Escape'){e.preventDefault();back();return;}
  if(['Enter',' '].includes(e.key)){if(document.activeElement?.id==='bd-fullscreen')return;e.preventDefault();if(!e.repeat)confirm();return;}
  const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
@@ -211,7 +212,7 @@ window.addEventListener('bd27:menu',()=>{tab='play';selectedMode='franchise';set
 window.addEventListener('bd27:new-franchise',()=>{openCareerSetup('teams');});
 const pressed=new Set();
 function gamepadLoop(){
- if(screen!=='loading'&&screen!=='franchise'){
+ if(!isOrientationBlocked()&&screen!=='loading'&&screen!=='franchise'){
   const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);
   const keys=pad?[...pad.buttons.map((b,i)=>b.pressed?i:-1).filter(i=>i>=0),...(pad.axes[0]<-.6?[14]:pad.axes[0]>.6?[15]:[]),...(pad.axes[1]<-.6?[12]:pad.axes[1]>.6?[13]:[])]:[];
   for(const i of new Set(keys))if(!pressed.has(i)){if(i===0||i===9)confirm();else if(i===1)back();else if(i===4)cycleTab(-1);else if(i===5)cycleTab(1);else if(i===12)moveFocus(0,-1);else if(i===13)moveFocus(0,1);else if(i===14)moveFocus(-1,0);else if(i===15)moveFocus(1,0);}
@@ -222,9 +223,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.2.1');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.2.2');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.2.1');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.2.2');
  progress(100,'준비 완료');await delay(650);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);

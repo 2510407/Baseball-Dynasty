@@ -1,6 +1,7 @@
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.2.1';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.2.1';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.2.1';
+import {isOrientationBlocked} from './orientation.mjs?v=0.2.2';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.2.2';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.2.2';
+import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.2.2';
 const $=s=>document.querySelector(s), root=$('#app');
 let league,slotId=null,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null,plannedView='',viewHistory=[];
 export function openFranchise(id,preferredTeam=0){
@@ -209,6 +210,7 @@ async function runSim(n,showResult=false){
 }
 bindVisualImages(root);
 root.addEventListener('click',e=>{
+ if(isOrientationBlocked())return;
  const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
  const [a,b,c]=el.dataset.action.split(':');
  if(busy)return;
@@ -235,11 +237,11 @@ root.addEventListener('click',e=>{
  else if(a==='export'){const url=URL.createObjectURL(new Blob([JSON.stringify(league)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='BD27-'+league.season+'-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message='백업 다운로드를 요청했습니다.';}
  render();
 });
-root.addEventListener('change',e=>{if(e.target.id==='rosterTeam'){rosterTeam=Number(e.target.value);render();}else if(e.target.id==='statSort'){statsSort=e.target.value;render();}});
+root.addEventListener('change',e=>{if(isOrientationBlocked())return;if(e.target.id==='rosterTeam'){rosterTeam=Number(e.target.value);render();}else if(e.target.id==='statSort'){statsSort=e.target.value;render();}});
 
 
 root.addEventListener('keydown',e=>{
- if(root.hidden||busy)return;
+ if(isOrientationBlocked()||root.hidden||busy)return;
  if(e.key==='Escape'){e.preventDefault();if(modal){modal=null;save();render();}else if(view!=='hub'){backView();render();}else{if(save())window.dispatchEvent(new Event('bd27:menu'));else render();}return;}
  if(view!=='hub'||modal)return;
  const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
@@ -253,7 +255,7 @@ root.addEventListener('keydown',e=>{
 
 // The selected tile is independent of the career club: it always follows the favorite-team theme.
 function selectHubCard(id){
- if(view!=='hub'||modal||busy||!hubPages[hubTab].some(card=>card[2]===id))return;
+ if(isOrientationBlocked()||view!=='hub'||modal||busy||!hubPages[hubTab].some(card=>card[2]===id))return;
  hubSelected=id;
  for(const card of root.querySelectorAll('[data-hub-card]')){
   const active=card.dataset.hubCard===id;

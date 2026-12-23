@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10151e">
 <title>Baseball Dynasty 27</title>
-<link rel="stylesheet" href="./style.css?v=0.2.1">
-<link rel="stylesheet" href="./launcher.css?v=0.2.1">
-<link rel="stylesheet" href="./bd27.css?v=0.2.1">
-<link rel="stylesheet" href="./theme.css?v=0.2.1">
-<link rel="stylesheet" href="./visual-pack.css?v=0.2.1">
-<link rel="stylesheet" href="./franchise-start.css?v=0.2.1">
-<link rel="stylesheet" href="./franchise-ui.css?v=0.2.1-r2">
+<link rel="stylesheet" href="./style.css?v=0.2.2">
+<link rel="stylesheet" href="./launcher.css?v=0.2.2">
+<link rel="stylesheet" href="./bd27.css?v=0.2.2">
+<link rel="stylesheet" href="./theme.css?v=0.2.2">
+<link rel="stylesheet" href="./visual-pack.css?v=0.2.2">
+<link rel="stylesheet" href="./franchise-start.css?v=0.2.2">
+<link rel="stylesheet" href="./franchise-ui.css?v=0.2.2">
+<link rel="stylesheet" href="./orientation.css?v=0.2.2">
 </head>
 <body>
 <div id="launcher" class="bd-launch" data-screen="loading">
@@ -29,8 +30,19 @@
 <div id="app" hidden></div>
 <button id="bd-fullscreen" type="button" aria-label="전체화면" aria-pressed="false"><span class="bd-fullscreen-glyph" aria-hidden="true">⛶</span><span id="bd-fullscreen-label">전체화면</span></button>
 <div id="bd-display-status" role="status" hidden></div>
+<section id="bd-rotate-gate" tabindex="-1" aria-labelledby="bd-rotate-title" aria-describedby="bd-rotate-help">
+  <div class="bd-rotate-inner">
+    <div class="bd-rotate-logo" aria-label="Baseball Dynasty 27">BASEBALL<br>DYNASTY <em>27</em></div>
+    <div class="bd-rotate-icon" aria-hidden="true"><span class="bd-rotate-phone"></span><span class="bd-rotate-arrow">↻</span></div>
+    <h1 id="bd-rotate-title">가로로 돌려주세요</h1>
+    <p id="bd-rotate-help">모바일에서는 가로 화면으로만 플레이할 수 있습니다. 기기를 돌리면 게임이 바로 이어집니다.</p>
+    <button id="bd-rotate-fullscreen" type="button">가로 전체화면</button>
+    <button id="bd-rotate-exit" type="button" hidden>전체화면 종료</button>
+    <div id="bd-rotate-status" role="status"></div>
+  </div>
+</section>
 <noscript>이 게임은 JavaScript가 필요합니다.</noscript>
-<script type="module" src="./launcher.mjs?v=0.2.1"></script>
-<script type="module" src="./fullscreen.mjs?v=0.2.1"></script>
+<script type="module" src="./launcher.mjs?v=0.2.2"></script>
+<script type="module" src="./fullscreen.mjs?v=0.2.2"></script>
 </body>
 </html>
