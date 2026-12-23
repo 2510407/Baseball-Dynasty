@@ -1,0 +1,22 @@
+name: Build Statcast pitch data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dev/build-pitch-data.mjs'
+      - '.github/workflows/pitch-data.yml'
+permissions:
+  contents: read
+jobs:
+  pitch-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node dev/build-pitch-data.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitch-data
+          path: pitch-data.mjs
+          retention-days: 7
