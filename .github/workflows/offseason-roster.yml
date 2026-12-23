@@ -1,0 +1,24 @@
+name: Build verified offseason roster
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dev/build-offseason-roster.mjs'
+      - '.github/workflows/offseason-roster.yml'
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: node dev/build-offseason-roster.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offseason-roster
+          path: |
+            data/mlb-roster-2026.json.gz
+            data/offseason-audit.json
+          retention-days: 7
