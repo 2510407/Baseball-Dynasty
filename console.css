@@ -475,3 +475,12 @@
  #app .bd-pitch-chip strong{font-size:9px}
  #app .bd-player-note{font-size:8px;margin:3px 0}
 }
+/* Detailed skill groups: compact landscape presentation. */
+#app .bd-player-attribute-grid.bd-detailed-attributes{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(3px,.6dvh,7px) clamp(6px,1.5vw,20px)}
+#app .bd-player-attribute-grid.bd-detailed-attributes .bd-player-attribute{grid-template-columns:minmax(45px,.9fr) minmax(18px,1fr) minmax(24px,.3fr)}
+#app .bd-pitch-chip .bd-pitch-ratings{grid-column:1/-1;font-size:clamp(8px,.8vw,12px);font-weight:800;white-space:nowrap;color:#335675}
+@media(max-height:500px) and (orientation:landscape){
+ #app .bd-player-attribute-grid.bd-detailed-attributes{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 4px}
+ #app .bd-player-attribute-grid.bd-detailed-attributes .bd-player-attribute{grid-template-columns:minmax(32px,1fr) minmax(12px,.6fr) 24px;gap:2px;padding:2px}
+ #app .bd-pitch-chip .bd-pitch-ratings{font-size:8px}
+}

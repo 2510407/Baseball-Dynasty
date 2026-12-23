@@ -1,4 +1,4 @@
-import {draftPositions,draftRound,userRoster,remainingSlots,availablePlayers} from './fantasy-draft.mjs?v=0.4.3';
+import {draftPositions,draftRound,userRoster,remainingSlots,availablePlayers} from './fantasy-draft.mjs?v=0.4.4';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const full=t=>[t.city,t.name].filter(Boolean).join(' ');
 export const DRAFT_PAGE=7;

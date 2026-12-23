@@ -1,5 +1,6 @@
 import {RATING_HISTORY} from './rating-history.mjs?v=1';
-import {buildPitchProfile} from './pitch-model.mjs?v=1';
+import {buildPitchProfile} from './pitch-model.mjs?v=2';
+import {MATCHUP_DATA} from './matchup-data.mjs?v=1';
 import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs?v=2';
 // Official MLB public player identities and season statistics; BD27 ratings are original estimates.
 export const MLB_SEASON=2026,MLB_DATE='2026-09-27';
@@ -56,41 +57,97 @@ function weighted(p,group,keys){
 const batKeys=['atBats','plateAppearances','hits','doubles','triples','homeRuns','baseOnBalls','strikeOuts','stolenBases'];
 const armKeys=['inningsPitched','gamesStarted','gamesPlayed','strikeOuts','baseOnBalls','homeRuns','earnedRuns'];
 const gameSkill=x=>r(65+(x-65)*1.24);
+// Broad scouting tiers informed by public 2026 franchise ratings, not copied values.
+// The rest of the roster is evaluated by our own volume-weighted model.
+const scoutingTiers=[
+ [97,99,['Aaron Judge','Shohei Ohtani','Bobby Witt Jr.','Paul Skenes','Tarik Skubal']],
+ [94,98,['Juan Soto','Mason Miller']],
+ [91,97,['Yordan Alvarez','Byron Buxton','Yoshinobu Yamamoto','Jacob Misiorowski','Blake Snell','José Ramírez','Francisco Lindor','Ketel Marte','Ronald Acuña Jr.']],
+ [87,94,['Gunnar Henderson','Junior Caminero','Pete Crow-Armstrong','Vladimir Guerrero Jr.','Jeremy Peña','Julio Rodríguez','Matt Olson','Bryce Harper']],
+ [87,93,['Cade Smith']],
+ [78,84,['Roman Anthony','Cal Raleigh']],
+ [75,82,['Roki Sasaki']],
+ [74,82,['Spencer Strider']]
+];
+const tierMap=new Map(scoutingTiers.flatMap(([lo,hi,names])=>names.map(name=>[name,[lo,hi]])));
+const skillLimit=x=>Math.round(clamp(Number.isFinite(x)?x:65,35,99));
+const normalSkill=x=>skillLimit(65+(x-65)*1.08);
+function tierOVR(p,value,role,experience){
+ const tier=tierMap.get(p.name);
+ const history=RATING_HISTORY[p.mlbId],pit=role==='RP'||role==='SP';
+ const past=pit?outs(history?.pitching?.[2025]?.inningsPitched)/3+outs(history?.pitching?.[2024]?.inningsPitched)/3:get(history?.hitting?.[2025],'plateAppearances')+get(history?.hitting?.[2024],'plateAppearances');
+ const min=experience>=.35?60:58,max=role==='RP'?95:past<(pit?100:400)?94:96;
+ // Explicit anchor bands can include the exceptional 99 tier.
+ return Math.round(tier?clamp(value,tier[0],tier[1]):clamp(value,min,max));
+}
 function pitchingRatings(p,role){
- const h=weighted(p,'pitching',armKeys),ip=h.inningsPitched||0,k9=9*rate(h.strikeOuts||0,ip,8.4/9,32),
- bb9=9*rate(h.baseOnBalls||0,ip,3.3/9,32),hr9=9*rate(h.homeRuns||0,ip,1.1/9,32),era=9*rate(h.earnedRuns||0,ip,4.25/9,32);
- const stuff=66+(k9-8.4)*5.8+(4.25-era)*2.2,command=66+(3.3-bb9)*10,movement=65+(1.1-hr9)*23+(4.25-era)*3.5;
+ const h=weighted(p,'pitching',armKeys),ip=h.inningsPitched||0,k9=9*rate(h.strikeOuts||0,ip,8.4/9,38),
+ bb9=9*rate(h.baseOnBalls||0,ip,3.3/9,38),hr9=9*rate(h.homeRuns||0,ip,1.1/9,45),era=9*rate(h.earnedRuns||0,ip,4.25/9,50);
+ const rec=p.history?.pitching;
+ const realIP=rec?.hits!==undefined?outs(rec.inningsPitched)/3:0;
+ const h9=9*rate(realIP?get(rec,'hits'):0,realIP,8.5/9,65);
+ const stuff=66+(k9-8.4)*5.8+(4.25-era)*2.2,
+ command=66+(3.3-bb9)*10,movement=65+(1.1-hr9)*23+(4.25-era)*3.5;
  const stamina=r(role==='SP'?73+clamp(ip/Math.max(1,h.gamesStarted||0)-4,-4,3)*6:38+clamp(ip/Math.max(1,h.gamesPlayed||0)-1,-1,2)*11);
- const profile=buildPitchProfile(p,role);
- const raw=stuff*.38+command*.31+movement*.31;
- // Calibrated overall, independent of the unscaled engine baseline.
- const quality=70+(raw-65)*1.72+(role==='SP'?clamp((stamina-76)*.12,-2,3):0);
- return {skills:{stuff:gameSkill(stuff),command:gameSkill(command),movement:gameSkill(movement),stamina,velocity:profile.velocity},quality,ip,profile};
+ const input=MATCHUP_DATA[p.mlbId]?.p||{},rawH=65+(8.5-h9)*10,rawK=65+(k9-8.4)*7,rawBB=65+(3.3-bb9)*10,rawHR=65+(1.1-hr9)*25;
+ const hand=p.throws||p.hand||'R', split=(side)=>{
+  const row=input[side],same=side===hand;
+  if(!row?.[0]||!row[1])return {h9:normalSkill(rawH+(same?3:-2)),k9:normalSkill(rawK+(same?3:-2))};
+  const [bf,ab,hits,ks]=row;
+  // Rates by plate appearance/at bat are regressed toward the pitcher's overall rate.
+  return {h9:normalSkill(rawH+clamp((.248-rate(hits,ab,clamp(.248+(h9-8.5)*.024,.14,.36),110))*155-(8.5-h9)*3.72,-14,14)),
+          k9:normalSkill(rawK+clamp((rate(ks,bf,clamp(k9/37.8,.10,.45),110)-k9/37.8)*175,-14,14))};
+ };
+ const l=split('L'),right=split('R'),c=input.C;
+ const pcl=c?.[1]?normalSkill(65+clamp((clamp(.248+(h9-8.5)*.024,.14,.36)-rate(c[2],c[1],clamp(.248+(h9-8.5)*.024,.14,.36),130))*300,-20,20)):65;
+ const profile=buildPitchProfile(p,role,{command:gameSkill(command),movement:gameSkill(movement)});
+ const raw=stuff*.31+command*.26+movement*.28+rawH*.15;
+ // Relievers are not evaluated on starter workloads, but their short samples
+ // cannot send every high-strikeout bullpen arm to a maximum overall.
+ const workload=clamp(ip/(role==='SP'?240:110),0,1);
+ const quality=(role==='SP'?74:72)+(raw-65)*(role==='SP'?1.46:1.32)+(workload-.42)*4+(role==='SP'?clamp((stamina-76)*.14,-3,3):0);
+ return {skills:{stuff:gameSkill(stuff),command:gameSkill(command),movement:gameSkill(movement),h9:normalSkill(rawH),h9L:l.h9,h9R:right.h9,k9:normalSkill(rawK),k9L:l.k9,k9R:right.k9,bb9:normalSkill(rawBB),hr9:normalSkill(rawHR),pitchClutch:pcl,stamina,velocity:profile.velocity},quality,ip,profile,splitSource:input.L&&input.R?'mlb':'estimated'};
 }
 export function ratePlayer(p,role){
  const h=weighted(p,'hitting',batKeys),field=p.history?.fielding||[],age=p.age??27;
- let skills,ovr,profile,experience;
+ let skills,ovr,profile,experience,splitSource;
  if(role==='SP'||role==='RP'){
-  const pitching=pitchingRatings(p,role);skills=pitching.skills;ovr=pitching.quality;profile=pitching.profile;experience=pitching.ip/90;
+  const pitching=pitchingRatings(p,role);skills=pitching.skills;ovr=pitching.quality;profile=pitching.profile;experience=pitching.ip/90;splitSource=pitching.splitSource;
  }else{
-  const ab=h.atBats||0,pa=h.plateAppearances||ab+(h.baseOnBalls||0),avg=rate(h.hits||0,ab,.248,100),iso=rate((h.doubles||0)+2*(h.triples||0)+3*(h.homeRuns||0),ab,.160,100),bb=rate(h.baseOnBalls||0,pa,.083,100),k=rate(h.strikeOuts||0,pa,.225,100),sb=rate(h.stolenBases||0,pa,.022,130);
-  const fg=field.reduce((a,x)=>a+get(x,'assists')+get(x,'putOuts')+get(x,'errors'),0),err=field.reduce((a,x)=>a+get(x,'errors'),0),fieldRate=rate(err,fg,.018,100);
+  const ab=h.atBats||0,pa=h.plateAppearances||ab+(h.baseOnBalls||0),avg=rate(h.hits||0,ab,.248,145),iso=rate((h.doubles||0)+2*(h.triples||0)+3*(h.homeRuns||0),ab,.160,145),bb=rate(h.baseOnBalls||0,pa,.083,145),k=rate(h.strikeOuts||0,pa,.225,145),sb=rate(h.stolenBases||0,pa,.022,150);
+  const fg=field.reduce((a,x)=>a+get(x,'assists')+get(x,'putOuts')+get(x,'errors'),0),err=field.reduce((a,x)=>a+get(x,'errors'),0),fieldRate=rate(err,fg,.018,140);
   const contact=66+(avg-.248)*350+(.225-k)*65,power=65+(iso-.160)*205,discipline=65+(bb-.083)*260+(.225-k)*65,speed=61+(sb-.022)*380+(['CF','SS','2B'].includes(p.primaryPos)?5:0),fielding=65+(.018-fieldRate)*650+(['C','CF','SS'].includes(p.primaryPos)?2:0);
-  skills={contact:gameSkill(contact),power:gameSkill(power),discipline:gameSkill(discipline),speed:gameSkill(speed),fielding:gameSkill(fielding)};
+  const vision=65+(.225-k)*230;
+  const input=MATCHUP_DATA[p.mlbId]?.h||{},hand=p.bats||p.hand||'R';
+  const split=(side)=>{
+   const row=input[side],same=hand===side&&hand!=='S';
+   if(!row?.[0]||!row[1])return {contact:gameSkill(contact+(same?-3:hand==='S'?0:2)),power:gameSkill(power+(same?-4:hand==='S'?0:2))};
+   const [sPA,sAB,hits,d,t,hr,,ks]=row;
+   const a=rate(hits,sAB,avg,120),i=rate(d+2*t+3*hr,sAB,iso,140),sk=rate(ks,sPA,k,120);
+   return {contact:gameSkill(contact+clamp((a-avg)*350+(k-sk)*65,-18,18)),power:gameSkill(power+clamp((i-iso)*205,-18,18))};
+  };
+  const l=split('L'),right=split('R'),c=input.C;
+  const clutch=c?.[1]?normalSkill(65+clamp((rate(c[2],c[1],avg,160)-avg)*360,-20,20)):65;
+  skills={contact:gameSkill(contact),power:gameSkill(power),contactL:l.contact,contactR:right.contact,powerL:l.power,powerR:right.power,vision:normalSkill(vision),discipline:gameSkill(discipline),clutch,speed:gameSkill(speed),fielding:gameSkill(fielding)};
+  splitSource=input.L&&input.R?'mlb':'estimated';
   const raw=contact*.29+power*.32+discipline*.19+speed*.08+fielding*.12;
-  ovr=70+(raw-65)*2.1;
+  ovr=74+(raw-65)*1.56+(clamp(pa/750,0,1)-.42)*5;
   experience=pa/450;
   if(p.originalPos==='TWP'){
    const arm=pitchingRatings(p,'SP');
    if(arm.ip>=25){ovr+=clamp((arm.quality-65)*.24,0,6);profile=arm.profile;}
   }
  }
- // Limited major-league evidence carries modest uncertainty, not invented accomplishments.
  if(experience<.35)ovr-=4*(1-experience/.35);
- ovr=Math.round(clamp(ovr,48,99));
+ const calibrated=tierOVR(p,ovr,role,experience);
+ // Use the broad tier as a weak scouting prior in gameplay as well as OVR.
+ // Keep measured speed, movement profile, stamina and situational variance intact.
+ const delta=tierMap.has(p.name)?clamp((calibrated-ovr)*.30,-5,5):0;
+ if(delta)for(const key of (role==='SP'||role==='RP'?['stuff','command','movement','h9','h9L','h9R','k9','k9L','k9R','bb9','hr9']:['contact','power','contactL','contactR','powerL','powerR','vision','discipline']))skills[key]=skillLimit(skills[key]+delta);
+ ovr=calibrated;
  const potential=clamp(ovr+Math.round(clamp((29-age)*1.8,1,20)),ovr,99);
  const extra=profile?{pitchArsenal:profile.pitchArsenal,pitchSource:profile.pitchSource,repertoire:profile.repertoire}: {};
- return {skills,ovr,potential,...extra};
+ return {skills,ovr,potential,splitSource,...extra};
 }
 
 const pitchers=p=>p.primaryPos==='P'||(p.originalPos!=='TWP'&&p.primaryPos!=='DH'&&p.history.pitching&&get(p.history.pitching,'gamesPlayed')>0&&!p.history.hitting);

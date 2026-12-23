@@ -1,7 +1,7 @@
 // BD27 — deterministic, dependency-free simulation core.
-import {pitchTypes,pickPitch} from './pitch-model.mjs?v=1';
-import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.3';
-export const VERSION = '0.4.3';
+import {pitchTypes,pickPitch} from './pitch-model.mjs?v=2';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.4';
+export const VERSION = '0.4.4';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -84,17 +84,17 @@ export function createLeague(seed=Date.now(), userTeam=0, mlbRoster=null){
     return {id,city,name,abbr,color,league:id<15?'American':'National',division:['East','Central','West'][Math.floor(id/5)%3],roster,lineup,rotation:roster.filter(p=>p.pos==='SP').map(p=>p.id),rotationIndex:0,W:0,L:0,RS:0,RA:0,streak:0,games:[]};
   });
   const schedule=generateSchedule(r);
-  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,teams,schedule,lastGame:null,...(mlbRoster?{rosterData:{type:"mlb",season:mlbRoster.season,asOf:mlbRoster.asOf,source:mlbRoster.source,ratingRevision:2}}:{})};
+  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,teams,schedule,lastGame:null,...(mlbRoster?{rosterData:{type:"mlb",season:mlbRoster.season,asOf:mlbRoster.asOf,source:mlbRoster.source,ratingRevision:3}}:{})};
 }
 // Migrate only real-player ratings in a loaded career. Stats, team state, lineup,
  // rotation, draft assignments and schedule are deliberately untouched.
 export function upgradeMLBLeague(league){
- if(league?.rosterData?.type!=='mlb'||league.rosterData.ratingRevision>=2)return false;
+ if(league?.rosterData?.type!=='mlb'||league.rosterData.ratingRevision>=3)return false;
  for(const team of league.teams)for(const p of team.roster){
   if(!Number.isInteger(p.mlbId)||!p.history)continue;
   Object.assign(p,ratePlayer(p,p.pos));
  }
- league.rosterData.ratingRevision=2;
+ league.rosterData.ratingRevision=3;
  return true;
 }
 export function teamName(t){return t.city+' '+t.name;}
@@ -106,25 +106,33 @@ export const innings=p=>Math.floor(p.stats.IPouts/3)+'.'+p.stats.IPouts%3;
 export {isPitcher,pitchTypes};
 // Outcomes generated from pitch selection, location, swing, contact, then batted-ball model.
 // Count effects, handedness, velocity, pitch movement and in-game fatigue affect every pitch.
-function platePitch(r,b,p,bp,count,fielding){
+function platePitch(r,b,p,bp,count,fielding,risp=false){
   const s=b.skills,t=p.skills;
-  const {pitch,mph}=pickPitch(p,r);
+  const {pitch,mph,control,breakRating}=pickPitch(p,r);
+  const side=p.hand==='L'?'L':'R',batSide=b.hand==='S'?(side==='L'?'R':'L'):b.hand==='L'?'L':'R';
+  const batContact=s['contact'+side]??s.contact,batPower=s['power'+side]??s.power;
+  const kSkill=t['k9'+batSide]??t.stuff,hSkill=t['h9'+batSide]??65;
+  const command=(control===undefined?t.command:.7*t.command+.3*control)+(t.bb9===undefined?0:(t.bb9-t.command)*.15);
+  const movement=breakRating===undefined?t.movement:.75*t.movement+.25*breakRating;
+  const stuff=t.k9===undefined?t.stuff:.78*t.stuff+.22*kSkill;
+  const clutch=risp?((s.clutch??65)-(t.pitchClutch??65)):0;
+  const vision=(s.vision??65)-65;
   const fatigue=Math.max(0,bp.pitches-(p.pos==='SP'?55+t.stamina*.42:12+t.stamina*.25))*0.004+bp.startFatigue*.0025;
-  const platoon=b.hand==='S'||b.hand!==p.hand?.035:-.025;
-  const zone=r()<clamp(.50+(t.command-65)*.003+(count.balls===3?.105:0)-(count.strikes===2?.04:0)-fatigue*.18,.31,.72);
+  const platoon=s.contactL!==undefined&&s.contactR!==undefined?0:(b.hand==='S'||b.hand!==p.hand?.035:-.025);
+  const zone=r()<clamp(.50+(command-65)*.003+(count.balls===3?.105:0)-(count.strikes===2?.04:0)-fatigue*.18,.31,.72);
   const swing=r()<clamp((zone?.69:.30)+(65-s.discipline)*.005+(count.strikes===2?.095:0)-(count.balls===3?.15:0),.08,.94);
   const velocity=clamp(mph+normal(r)*.8,45,106);
   const detail={pitch:pitch.name,velocity:p.pitchArsenal?.length?Math.round(velocity*10)/10:Math.round(velocity),zone};
   const velocityEffect=p.pitchArsenal?.length?clamp(mph-pitch.speed,83,104):t.velocity;
   if(!zone&&!swing)return {...detail,type:r()<.003?'HBP':'ball'};
   if(!swing)return {...detail,type:'strike'};
-  const contact=clamp((zone?.86:.67)+(s.contact-65)*.005-(t.stuff-65)*.0035-(velocityEffect-92)*.009-(t.movement-65)*.0018-pitch.whiff+fatigue+platoon,.28,.96);
+  const contact=clamp((zone?.86:.67)+(batContact-65)*.005-(stuff-65)*.0035+vision*.00065+clutch*.00065-(velocityEffect-92)*.009-(movement-65)*.0018-pitch.whiff+fatigue+platoon,.28,.96);
   if(r()>contact)return {...detail,type:'whiff'};
   if(r()<.47)return {...detail,type:'foul'};
-  const hr=clamp(.046+(s.power-65)*.0017-(t.movement-65)*.0009+fatigue*.08+platoon*.08,.009,.14);
+  const hr=clamp(.046+(batPower-65)*.0017-(movement-65)*.0007-(t.hr9===undefined?(t.movement-65)*.0002:(t.hr9-65)*.0002)+fatigue*.08+platoon*.08,.009,.14);
   if(r()<hr)return {...detail,type:'HR'};
-  const hit=clamp(.31+(s.contact-65)*.003+(s.speed-65)*.0011-(fielding-65)*.002-(t.movement-65)*.0011+fatigue*.09,.15,.46);
-  if(r()<hit){const n=r();return {...detail,type:n<.018+(s.speed-65)*.00065?'3B':n<.23+(s.power-65)*.002?'2B':'1B'};}
+  const hit=clamp(.31+(batContact-65)*.003+clutch*.0006-(hSkill-65)*.0006+(s.speed-65)*.0011-(fielding-65)*.002-(movement-65)*.0011+fatigue*.09,.15,.46);
+  if(r()<hit){const n=r();return {...detail,type:n<.018+(s.speed-65)*.00065?'3B':n<.23+(batPower-65)*.002?'2B':'1B'};}
   return {...detail,type:r()<.48?'groundout':'flyout'};
 }
 function activePitcher(team,starter){return {player:starter,pitches:0,startFatigue:starter.fatigue,used:new Set([starter.id])};}
@@ -161,7 +169,7 @@ export function simulateGame(league,fixture,r,record=false){
         const count={balls:0,strikes:0};
         let result,pitches=0;
         do{
-          result=platePitch(r,batter,pitcher,bp,count,fielding[1-side]);bp.pitches++;ps.Pitches++;pitches++;
+          result=platePitch(r,batter,pitcher,bp,count,fielding[1-side],Boolean(bases[1]||bases[2]));bp.pitches++;ps.Pitches++;pitches++;
           if(record)playByPlay.push({inning:inn,half:side===0?'Top':'Bot',batter:batter.name,pitcher:pitcher.name,count:count.balls+'-'+count.strikes,...result});
           if(result.type==='ball'){count.balls++;if(count.balls===4){result.type='BB';break;}}
           else if(result.type==='strike'||result.type==='whiff'){count.strikes++;if(count.strikes===3){result.type='K';break;}}

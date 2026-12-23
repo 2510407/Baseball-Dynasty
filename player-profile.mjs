@@ -1,11 +1,11 @@
-import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.3';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.3';
+import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.4';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.4';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
 const grade=v=>v>=90?'A+':v>=80?'A':v>=70?'B':v>=60?'C':v>=50?'D':'F';
 export const profileTabs=[['attributes','ATTRIBUTES','능력치'],['statistics','STATISTICS','기록'],['contract','CONTRACT','계약'],['morale','MORALE','컨디션'],['quirks','QUIRKS','특성']];
-const abilityLabels={contact:['CONTACT','컨택'],power:['POWER','파워'],discipline:['DISCIPLINE','선구안'],speed:['SPEED','주력'],fielding:['FIELDING','수비'],stuff:['STUFF','구위'],command:['CONTROL','제구'],movement:['MOVEMENT','무브먼트'],stamina:['STAMINA','스태미나'],velocity:['VELOCITY','구속']};
+const abilityLabels={contact:['CONTACT','컨택'],power:['POWER','파워'],contactL:['CON L','좌투수 컨택'],contactR:['CON R','우투수 컨택'],powerL:['PWR L','좌투수 파워'],powerR:['PWR R','우투수 파워'],vision:['VISION','배트 컨트롤'],clutch:['CLUTCH','득점권 타격'],h9:['H/9','피안타 억제'],h9L:['H/9 L','좌타자 피안타 억제'],h9R:['H/9 R','우타자 피안타 억제'],k9:['K/9','탈삼진'],k9L:['K/9 L','좌타자 탈삼진'],k9R:['K/9 R','우타자 탈삼진'],bb9:['BB/9','볼넷 억제'],hr9:['HR/9','피홈런 억제'],pitchClutch:['CLUTCH','득점권 투구'],discipline:['DISCIPLINE','선구안'],speed:['SPEED','주력'],fielding:['FIELDING','수비'],stuff:['STUFF','구위'],command:['CONTROL','제구'],movement:['MOVEMENT','무브먼트'],stamina:['STAMINA','스태미나'],velocity:['VELOCITY','구속']};
 const bioCell=(label,value)=>`<div class="bd-player-bio-cell"><small>${label}</small><b>${show(value)}</b></div>`;
 const metric=(name,val)=>`<div class="bd-player-metric"><span>${name}</span><b>${show(val)}</b></div>`;
 function statLine(title,items){return `<section class="bd-player-stat-section"><h3>${title}</h3><div class="bd-player-stat-grid">${items.map(([name,val])=>metric(name,val)).join('')}</div></section>`;}
@@ -16,9 +16,12 @@ function statistical(p){
 }
 
 function attributes(p){
- const rows=Object.entries(p.skills).map(([key,val])=>{const [en,ko]=abilityLabels[key]||[key,key];return `<div class="bd-player-attribute"><div><strong>${en}</strong><small>${ko}</small></div><div class="bd-player-rating-track" role="meter" aria-label="${ko}" aria-valuenow="${val}" aria-valuemin="0" aria-valuemax="${key==='velocity'?105:99}"><i style="width:${Math.max(0,Math.min(100,val/(key==='velocity'?105:99)*100))}%"></i></div><b>${val}${key==='velocity'?'<small>mph</small>':''}</b></div>`;}).join('');
- const arsenal=p.pitchArsenal?.length?p.pitchArsenal.map(x=>'<div class="bd-pitch-chip"><strong>'+esc(pitchTypes[x.type]?.name||'—')+'</strong><b>'+Number(x.mph).toFixed(1)+' <small>mph</small></b><span>'+Number(x.usage).toFixed(1)+'%</span></div>').join(''):isPitcher(p)?(p.repertoire||[]).map(i=>'<div class="bd-pitch-chip"><strong>'+esc(pitchTypes[i]?.name||'—')+'</strong><b>'+((p.skills.velocity||92)+(pitchTypes[i]?.speed||0))+' <small>mph</small></b></div>').join(''):'';
- return `<div class="bd-player-attribute-grid">${rows}</div>${arsenal?`<section class="bd-player-repertoire"><span>PITCH ARSENAL ${p.pitchSource?.type==='estimated'?'· 추정':p.originalPos==='TWP'&&!isPitcher(p)?'· 투구 프로필 (겸업 미지원)':''}</span><div class="bd-pitch-grid">${arsenal}</div></section>`:''}<p class="bd-player-note">${p.mlbId?'BD27 자체 산정 능력치': '가상 선수 능력치 · BD27 시뮬레이션'}</p>`;
+ const detailed=p.skills.contactL!==undefined||p.skills.h9!==undefined;
+ const order=isPitcher(p)?['h9','k9','bb9','hr9','h9L','h9R','k9L','k9R','pitchClutch','command','movement','stamina','velocity']:['contactR','contactL','powerR','powerL','vision','discipline','clutch','speed','fielding'];
+ const pairs=detailed?order.filter(k=>p.skills[k]!==undefined).map(k=>[k,p.skills[k]]):Object.entries(p.skills);
+ const rows=pairs.map(([key,val])=>{const [en,ko]=abilityLabels[key]||[key,key];return `<div class="bd-player-attribute"><div><strong>${en}</strong><small>${ko}</small></div><div class="bd-player-rating-track" role="meter" aria-label="${ko}" aria-valuenow="${val}" aria-valuemin="0" aria-valuemax="${key==='velocity'?105:99}"><i style="width:${Math.max(0,Math.min(100,val/(key==='velocity'?105:99)*100))}%"></i></div><b>${val}${key==='velocity'?'<small>mph</small>':''}</b></div>`;}).join('');
+ const arsenal=p.pitchArsenal?.length?p.pitchArsenal.map(x=>'<div class="bd-pitch-chip"><strong>'+esc(pitchTypes[x.type]?.name||'—')+'</strong><b>'+Number(x.mph).toFixed(1)+' <small>mph</small></b><span>'+Number(x.usage).toFixed(1)+'%</span>'+(x.control!==undefined?'<small class="bd-pitch-ratings">CTRL '+x.control+' · BRK '+x.breakRating+'</small>':'')+'</div>' ).join(''):isPitcher(p)?(p.repertoire||[]).map(i=>'<div class="bd-pitch-chip"><strong>'+esc(pitchTypes[i]?.name||'—')+'</strong><b>'+((p.skills.velocity||92)+(pitchTypes[i]?.speed||0))+' <small>mph</small></b></div>').join(''):'';
+ return `<div class="bd-player-attribute-grid ${detailed?'bd-detailed-attributes':''}">${rows}</div>${arsenal?`<section class="bd-player-repertoire"><span>PITCH ARSENAL ${p.pitchSource?.type==='estimated'?'· 추정':p.originalPos==='TWP'&&!isPitcher(p)?'· 투구 프로필 (겸업 미지원)':''}</span><div class="bd-pitch-grid">${arsenal}</div></section>`:''}<p class="bd-player-note">${p.mlbId?'BD27 자체 산정 · '+(p.splitSource==='mlb'?'실제 스플릿 반영':'스플릿 추정')+(arsenal?' · 구종 제구/움직임 추정':''): '가상 선수 능력치 · BD27 시뮬레이션'}</p>`;
 
 }
 export function playerProfile({p,team,logo,tab='attributes'}){
