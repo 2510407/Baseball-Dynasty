@@ -1,0 +1,22 @@
+name: Build historical rating inputs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dev/build-rating-history.mjs'
+      - '.github/workflows/rating-history.yml'
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node dev/build-rating-history.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rating-history
+          path: rating-history.mjs
+          retention-days: 7
