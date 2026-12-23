@@ -1,4 +1,5 @@
-// Display-only user-imported packs. Never mutate simulation data or the profile.
+// The default MLB visual theme and optional custom themes are display-only.
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.1.7';
 const KEY='bd27-visual-pack-v1';
 const MAX=1500000;
 const string=(v,n)=>typeof v==='string'&&v.length<=n&&!/[\u0000-\u001f]/.test(v)?v:null;
@@ -23,11 +24,21 @@ export function validateVisualPack(raw){
  }).sort((a,b)=>a.id-b.id);
  return {type:'bd27-visual-pack',version:1,name,season,teams};
 }
+const defaultPack=validateVisualPack(MLB_VISUALS);
+for(const t of defaultPack.teams)Object.freeze(t);
+Object.freeze(defaultPack.teams);Object.freeze(defaultPack);
+function isLegacyBuiltin(pack){
+ const names=['MLB 30 Franchise Visuals','MLB 30 Franchise Visuals · Action Edition'];
+ return names.includes(pack.name)&&pack.teams.every((t,i)=>{
+  const d=defaultPack.teams[i];return t.abbr===d.abbr&&t.playerName===d.playerName&&
+   (t.portrait===d.portrait||t.portrait===d.portraitFallback);
+ });
+}
 let state={pack:null,enabled:false},storageError=false;
-try{const raw=JSON.parse(globalThis.localStorage?.getItem(KEY)||'null');if(raw?.pack)state={pack:validateVisualPack(raw.pack),enabled:raw.enabled===true};}catch{storageError=true;}
+try{const raw=JSON.parse(globalThis.localStorage?.getItem(KEY)||'null');if(raw?.pack){const pack=validateVisualPack(raw.pack);if(!isLegacyBuiltin(pack))state={pack,enabled:raw.enabled===true};}}catch{storageError=true;}
 function persist(){try{globalThis.localStorage.setItem(KEY,JSON.stringify(state));storageError=false;}catch{storageError=true;}}
-export function visualState(){return {...state,storageError};}
-export function activeVisualPack(){return state.enabled?state.pack:null;}
+export function visualState(){return {...state,usingDefault:!(state.enabled&&state.pack),storageError};}
+export function activeVisualPack(){return state.enabled&&state.pack?state.pack:defaultPack;}
 export function displayTeam(t){return {...t,...(activeVisualPack()?.teams[t.id]||{})};}
 export function installVisualPack(raw){const pack=validateVisualPack(raw);state={pack,enabled:true};persist();return visualState();}
 export function toggleVisualPack(){if(state.pack){state={...state,enabled:!state.enabled};persist();}return visualState();}
