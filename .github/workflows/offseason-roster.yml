@@ -15,10 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node dev/build-offseason-roster.mjs
+      - run: node dev/build-rating-history.mjs
+      - run: node dev/build-matchup-data.mjs
+      - run: node dev/build-pitch-data.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: offseason-roster
           path: |
             data/mlb-roster-2026.json.gz
             data/offseason-audit.json
+            rating-history.mjs
+            matchup-data.mjs
+            pitch-data.mjs
           retention-days: 7

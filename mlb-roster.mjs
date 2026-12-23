@@ -156,7 +156,7 @@ const fit=(p,slot)=>p.primaryPos===slot?1:p.positions.includes(slot)?.94:slot===
 const spScore=p=>get(p.history.pitching,'gamesStarted')*10+outs(p.history.pitching?.inningsPitched)/9+ratePlayer(p,'SP').ovr*.5;
 const hitterScore=(p,slot)=>fit(p,slot)*200+ratePlayer(p,slot).ovr+Math.min(24,get(p.history.hitting,'plateAppearances')/25);
 export const HITTER_SLOTS=['C','1B','2B','3B','SS','LF','CF','RF','DH','C','IF','OF','UTIL'];
-function selectTeam(players,teamIndex){
+function selectTeam(players,teamIndex,priorityIds=new Set()){
  const bats=players.filter(p=>!pitchers(p)),arms=players.filter(p=>pitchers(p));
  if(bats.length<13||arms.length<13)throw Error('구단 '+MLB_TEAMS[teamIndex]+' 실명 선수 수 부족 ('+bats.length+'명 야수, '+arms.length+'명 투수)');
  const available=bats.slice(),selected=[];
@@ -164,7 +164,20 @@ function selectTeam(players,teamIndex){
  for(const slot of HITTER_SLOTS){available.sort((a,b)=>hitterScore(b,slot)-hitterScore(a,slot)||a.mlbId-b.mlbId);selected.push({...available.shift(),role:slot});}
  const starters=arms.slice().sort((a,b)=>spScore(b)-spScore(a)||a.mlbId-b.mlbId).slice(0,5);
  const used=new Set(starters.map(p=>p.mlbId));const relievers=arms.filter(p=>!used.has(p.mlbId)).sort((a,b)=>ratePlayer(b,'RP').ovr-ratePlayer(a,'RP').ovr||get(b.history.pitching,'gamesPlayed')-get(a.history.pitching,'gamesPlayed')).slice(0,8);
- return [...selected,...starters.map(p=>({...p,role:'SP'})),...relievers.map(p=>({...p,role:'RP'}))];
+ const squad=[...selected,...starters.map(p=>({...p,role:'SP'})),...relievers.map(p=>({...p,role:'RP'}))];
+ // Include verified incoming major-league players in the projected 26 even
+ // when the position-first heuristic would otherwise drop them. Keep roster
+ // roles valid, using bench/like-position replacements wherever possible.
+ for(const incoming of players.filter(p=>priorityIds.has(p.mlbId)&&!squad.some(x=>x.mlbId===p.mlbId))){
+  const pit=pitchers(incoming),preferred=get(incoming.history.pitching,'gamesStarted')>=Math.max(3,get(incoming.history.pitching,'gamesPlayed')*.45)?'SP':'RP';
+  const choices=squad.map((p,i)=>({p,i})).filter(({p})=>!priorityIds.has(p.mlbId)&&pitchers(p)===pit);
+  if(!choices.length)throw Error('Acquisition exceeds roster capacity: '+incoming.name);
+  const score=({p,i})=>pit?(p.role===preferred?100:0)-ratePlayer(p,p.role).ovr:
+    (i>=9?48:0)+fit(incoming,p.role)*55-ratePlayer(p,p.role).ovr*.5;
+  choices.sort((a,b)=>score(b)-score(a)||b.i-a.i);
+  const {p,i}=choices[0];squad[i]={...incoming,role:p.role};
+ }
+ return squad;
 }
 export function validateRoster(data){
  if(data?.version!==1||data.season!==MLB_SEASON||!Array.isArray(data.teams)||data.teams.length!==30)throw Error('올바른 MLB 로스터가 아닙니다.');
@@ -175,7 +188,7 @@ export function validateRoster(data){
  }
  return data;
 }
-export async function fetchMLBRoster({fetcher=globalThis.fetch,onProgress=()=>{}}={}){
+export async function fetchMLBRoster({fetcher=globalThis.fetch,onProgress=()=>{},priorityIds=new Set()}={}){
  onProgress('2026 MLB 시즌 기록 불러오는 중…',0);
  const statsPromise=Promise.all([statMap('hitting',fetcher),statMap('pitching',fetcher),statMap('fielding',fetcher).catch(()=>new Map())]);
  // Catch immediately so a parallel failure cannot become an unhandled rejection.
@@ -193,7 +206,7 @@ export async function fetchMLBRoster({fetcher=globalThis.fetch,onProgress=()=>{}
  const chunks=Array.from({length:Math.ceil(missing.length/70)},(_,i)=>missing.slice(i*70,(i+1)*70));
  const bios=new Map();
  await batch(chunks,ids=>json('people',{personIds:ids.join(',')},fetcher).then(d=>{for(const p of d.people||[])bios.set(p.id,p);}),4,(n,len)=>onProgress('선수 상세 정보 · '+n+'/'+len,45+Math.round(n/len*35)));
- const teams=rows.map((a,i)=>{const players=a.map(x=>rawPlayer(x,bios.get(Number(x.person.id)),stats)).filter(p=>!assigned.has(p.mlbId));const selected=selectTeam(players,i);selected.forEach(p=>assigned.add(p.mlbId));return {teamId:MLB_TEAMS[i],players:selected};});
+ const teams=rows.map((a,i)=>{const players=a.map(x=>rawPlayer(x,bios.get(Number(x.person.id)),stats)).filter(p=>!assigned.has(p.mlbId));const selected=selectTeam(players,i,priorityIds);selected.forEach(p=>assigned.add(p.mlbId));return {teamId:MLB_TEAMS[i],players:selected};});
  const dataset=validateRoster({version:1,season:MLB_SEASON,asOf:MLB_DATE,source:'MLB Stats API',teams});onProgress('780명 로스터 준비 완료',100);return dataset;
 }
 function idb(){return new Promise((resolve,reject)=>{if(!globalThis.indexedDB){resolve(null);return;}const req=indexedDB.open('bd27-roster-cache',1);req.onupgradeneeded=()=>req.result.createObjectStore('rosters');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}

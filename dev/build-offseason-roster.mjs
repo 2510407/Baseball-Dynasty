@@ -2,8 +2,10 @@
 // Seasonal statistics remain 2026; historical season membership is NEVER used
 // to fill a vacancy after free agency.
 import {fetchMLBRoster,MLB_TEAMS,validateRoster,MLB_DATE} from '../mlb-roster.mjs';
-import {gzipSync} from 'node:zlib';
+import {gzipSync,gunzipSync} from 'node:zlib';
 import fs from 'node:fs/promises';
+const old=JSON.parse(gunzipSync(await fs.readFile('data/mlb-roster-2026.json.gz')));
+const oldTeams=new Map(old.teams.flatMap(t=>t.players.map(p=>[p.mlbId,t.teamId])));
 const DATE='2026-12-23',API='https://statsapi.mlb.com/api/v1/';
 async function get(path,params={}){
  const r=await fetch(API+path+'?'+new URLSearchParams(params),{signal:AbortSignal.timeout(30000)});
@@ -58,7 +60,15 @@ const fetcher=async(url,init)=>{
  }
  return fetch(url,init);
 };
-let data=await fetchMLBRoster({fetcher,onProgress:(msg,p)=>console.log(p+'% '+msg)});
+const priorityIds=new Set();
+// All players who were on the old active rosters and now have a different
+// verified MLB club, plus prominent incoming MLB/NPB signings.
+const priorityNames=new Set([...Object.keys(checks),'Adrian Morejon','Kaima Taira','Teruaki Sato','Hiromi Itoh','Kona Takahashi','Trevor Rogers','Michael King','Clay Holmes','Nick Pivetta','Jake Bauers','Bryan Abreu','Shane Bieber','Paul Goldschmidt','Dustin May','Evan Phillips','Alex Vesia','Cedric Mullins','Kris Bubic','Joey Bart','A.J. Puk','Daulton Varsho','Jordan Montgomery','Ryan Weiss','JoJo Romero','Jose A. Ferrer','Kenley Jansen','Pete Fairbanks','Nick Martinez','Matthew Boyd','Jeffrey Springs','Jonathan Loáisiga','José A. Ferrer','José Caballero','Michael Soroka','Aaron Civale','Emilio Pagán']);
+for(let i=0;i<rows.length;i++)for(const x of rows[i].roster){
+ const id=Number(x.person.id);
+ if(priorityNames.has(x.person.fullName)||(oldTeams.has(id)&&oldTeams.get(id)!==MLB_TEAMS[i]))priorityIds.add(id);
+}
+let data=await fetchMLBRoster({fetcher,priorityIds,onProgress:(msg,p)=>console.log(p+'% '+msg)});
 data={...data,asOf:DATE,source:'MLB Stats API · offseason 40-man and affiliated depth'};
 const chosen=new Map(data.teams.flatMap(t=>t.players.map(p=>[p.name,t.teamId])));
 for(const t of data.teams)for(const p of t.players)if(ids.get(p.mlbId)!==t.teamId)throw Error('Invalid affiliation '+p.name);
@@ -66,10 +76,10 @@ for(const [name,id] of Object.entries(checks))if(chosen.get(name)!==id)throw Err
 validateRoster(data);
 await fs.mkdir('data',{recursive:true});
 await fs.writeFile('data/mlb-roster-2026.json.gz',gzipSync(JSON.stringify(data),{level:9}));
-const old=JSON.parse(await fs.readFile('data/mlb-roster-2026.json'));
-const oldTeams=new Map(old.teams.flatMap(t=>t.players.map(p=>[p.mlbId,t.teamId])));
+
 const moves=data.teams.flatMap(t=>t.players.filter(p=>oldTeams.has(p.mlbId)&&oldTeams.get(p.mlbId)!==t.teamId).map(p=>[p.name,oldTeams.get(p.mlbId),t.teamId]));
 const incoming=data.teams.flatMap(t=>t.players.filter(p=>!oldTeams.has(p.mlbId)).map(p=>[p.name,t.teamId]));
 const audit={asOf:DATE,verifiedAcquisitions:checks,querySeason:variant,shortages,moveCount:moves.length,moves,incomingCount:incoming.length,incoming};
 await fs.writeFile('data/offseason-audit.json',JSON.stringify(audit,null,2));
+console.log('Priority verified',priorityIds.size);
 console.log('Completed',moves.length,'transfers,',incoming.length,'new selected players',JSON.stringify(moves));
