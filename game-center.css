@@ -59,3 +59,14 @@
  #app .gc-table-scroll :is(td,th):first-child{min-width:70px;padding-left:4px}
  .gc-legend{padding:2px;gap:2px}.gc-legend-sep{width:3px}
 }
+
+/* Show the actual profile cutout at a larger scale in the full pre-game view. */
+#app .bd-detail[data-view="pregame"] .bd-match-photo-frame .bd-starting-pitcher{
+ object-fit:cover;object-position:center top;mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);
+}
+@media(orientation:landscape) and (max-height:450px){
+ #app .bd-detail[data-view="pregame"] .bd-match-photo-frame .bd-starting-pitcher{object-fit:contain;object-position:center bottom}
+}
+
+#app .bd-match-photo-frame.bd-starter-portrait:has(img[hidden]){display:flex}
+#app .bd-starter-portrait:has(img:not([hidden])) .bd-starter-initials{display:none}
