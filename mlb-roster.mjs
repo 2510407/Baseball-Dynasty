@@ -1,3 +1,4 @@
+import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs?v=2';
 // Official MLB public player identities and season statistics; BD27 ratings are original estimates.
 export const MLB_SEASON=2026,MLB_DATE='2026-09-27';
 export const MLB_TEAMS=[111,147,110,139,141,145,114,116,118,142,117,140,136,133,108,143,121,144,146,120,112,138,158,134,113,119,135,137,115,109];
@@ -122,4 +123,5 @@ export async function loadMLBRoster(onProgress=()=>{}){
  try{const cached=await cacheGet();if(cached){memory=validateRoster(cached);onProgress('저장된 MLB 로스터 준비 완료',100);return memory;}}catch{}
  memory=await fetchMLBRoster({onProgress});await cachePut(memory);return memory;
 }
-export function headshot(mlbId){return Number.isInteger(mlbId)&&mlbId>0?'https://img.mlbstatic.com/mlb-photos/image/upload/w_426,q_auto:best/v1/people/'+mlbId+'/headshot/67/current':'';}
+export function mlbHeadshot(mlbId){return Number.isInteger(mlbId)&&mlbId>0?'https://img.mlbstatic.com/mlb-photos/image/upload/w_426,q_auto:best/v1/people/'+mlbId+'/headshot/silo/current.png':'';}
+export function headshot(mlbId){const espn=PLAYER_PHOTO_IDS[mlbId];return espn?'https://a.espncdn.com/i/headshots/mlb/players/full/'+espn+'.png':mlbHeadshot(mlbId);}

@@ -1,9 +1,9 @@
-import {playerProfile,profileTabs} from './player-profile.mjs?v=0.4.1';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.1';
-import {isOrientationBlocked} from './orientation.mjs?v=0.4.1';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.1';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.4.1';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.4.1';
+import {playerProfile,profileTabs} from './player-profile.mjs?v=0.4.2';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.2';
+import {isOrientationBlocked} from './orientation.mjs?v=0.4.2';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.2';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.4.2';
+import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.4.2';
 const $=s=>document.querySelector(s), root=$('#app');
 let lastRenderKey='',pendingMotion=0;
 let league,slotId=null,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null,plannedView='',viewHistory=[];

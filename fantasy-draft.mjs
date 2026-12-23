@@ -1,4 +1,4 @@
-import {createLeague,positions,random} from './engine.mjs?v=0.4.1';
+import {createLeague,positions,random} from './engine.mjs?v=0.4.2';
 // Every position has a fixed 26-player roster quota. Snake order ensures each
 // team receives one pick per round; every player leaves the shared pool once.
 export const draftPositions=[...new Set(positions)];

@@ -1,5 +1,5 @@
-import {headshot} from './mlb-roster.mjs?v=0.4.1';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.1';
+import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.2';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.2';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
@@ -22,7 +22,7 @@ function attributes(p){
  return `<div class="bd-player-attribute-grid">${rows}</div>${isPitcher(p)?'<div class="bd-player-repertoire"><span>SIMULATION PITCH MIX</span><div>'+p.repertoire.map(i=>'<b>'+esc(pitchTypes[i]?.name||'—')+'</b>').join('')+'</div></div>':''}<p class="bd-player-note">${p.mlbId?'BD27 자체 산정 능력치 · 실제 시즌 기록 기반 추정치. 구속·구종은 현재 시뮬레이션용 설정입니다.':'가상 선수 능력치 · BD27 시뮬레이션'}</p>`;
 }
 export function playerProfile({p,team,logo,tab='attributes'}){
- const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo" data-visual-image data-fallback="" src="${esc(photo)}" alt="${esc(p.name)}" decoding="async" referrerpolicy="no-referrer">`:'';
+ const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo" data-visual-image data-fallback="${esc(photo!==mlbHeadshot(p.mlbId)?mlbHeadshot(p.mlbId):'')}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="async" referrerpolicy="no-referrer">`:'';
  const displayPos=p.originalPos==='TWP'?'TWP':p.primaryPos==='P'?p.pos:p.primaryPos||p.pos;
  const secondary=(p.positions||[]).filter(x=>x!==p.primaryPos&&x!=='P').join(', ');
  let body;
