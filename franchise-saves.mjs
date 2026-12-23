@@ -8,7 +8,7 @@ function read(id){
  const raw=localStorage.getItem(id==='legacy'?LEGACY:PREFIX+id);if(!raw)return null;
  try{const data=JSON.parse(raw);const league=id==='legacy'?data:data?.league;if(!validLeague(league))return null;return {id,league,createdAt:id==='legacy'?0:Number(data.createdAt)||0,updatedAt:id==='legacy'?Number(league.savedAt)||0:Number(data.updatedAt)||0};}catch{return null;}
 }
-const summary=({id,league,createdAt,updatedAt})=>({id,teamId:league.userTeam,season:league.season,day:league.day,W:league.teams[league.userTeam].W,L:league.teams[league.userTeam].L,options:careerOptions(league.options),createdAt,updatedAt});
+const summary=({id,league,createdAt,updatedAt})=>({id,teamId:league.userTeam,season:league.season,day:league.day,W:league.teams[league.userTeam].W,L:league.teams[league.userTeam].L,options:careerOptions(league.options),rosterData:league.rosterData||null,createdAt,updatedAt});
 export function listSaves(){
  try{
   const ids=['legacy'];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(PREFIX))ids.push(k.slice(PREFIX.length));}

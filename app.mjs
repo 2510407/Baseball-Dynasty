@@ -1,8 +1,9 @@
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.3.1';
-import {isOrientationBlocked} from './orientation.mjs?v=0.3.1';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.3.1';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.3.1';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.3.1';
+import {playerProfile,profileTabs} from './player-profile.mjs?v=0.4.0';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.0';
+import {isOrientationBlocked} from './orientation.mjs?v=0.4.0';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.0';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.4.0';
+import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.4.0';
 const $=s=>document.querySelector(s), root=$('#app');
 let lastRenderKey='',pendingMotion=0;
 let league,slotId=null,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null,plannedView='',viewHistory=[];
@@ -111,12 +112,11 @@ function game(){
  return heading('GAME CENTER','경기 센터',dateAt(g.day)+' · 최종 결과')+`<div class="section">${panel('스코어보드',`<div class="match">${matchup(a,h,g.score)}<div class="center sub">선발 ${esc(g.starters[0])} / ${esc(g.starters[1])}</div></div>${board}`)}</div><div class="toolbar section">${chip('박스스코어','game:box',gameTab==='box')}${chip('타석 중계','game:log',gameTab==='log')}${chip('투구 추적','game:pitch',gameTab==='pitch')}</div>${panel(gameTab==='pitch'?'투구 추적 · '+g.playByPlay.length+'구':gameTab==='log'?'타석 결과':'타자 기록',events)}`;
 }
 function settings(){
- return heading('FRANCHISE','게임 관리','로컬 저장 및 신규 커리어')+`<div class="grid">${panel('저장 데이터',`<div class="bodypad"><p>현재 커리어는 이 브라우저에 자동 저장됩니다.</p><p class="sub">${esc(saveStatus)} · 시드 ${league.seed} · 스키마 ${SCHEMA}</p><p class="sub">판타지 드래프트 ${careerOptions(league.options).fantasyDraft?'ON':'OFF'} · 무제한 예산 ${careerOptions(league.options).unlimitedBudget?'ON':'OFF'}</p><div class="toolbar">${btn('지금 저장','save','primary')}${btn('JSON 백업','export','ghost')}</div></div>`)}${panel('새 커리어',`<div class="bodypad"><p>새 구단과 옵션으로 별도의 커리어를 시작합니다. 현재 저장 데이터는 유지됩니다.</p>${btn('새 게임','reset','ghost')}</div>`)}${panel('개발 정보',`<div class="bodypad"><b>Baseball Dynasty 27 · v${VERSION}</b><p class="sub">MLB 구단 외형 · 가상 선수단 · 독자적인 투구 단위 경기 엔진</p><p class="sub">현 버전은 정규 시즌과 경기 기록까지 지원합니다. 포스트시즌, 계약, 트레이드, 마이너리그, 외부 로스터 볼트는 개발 예정입니다.</p><a href="https://github.com/2510407/Baseball-Dynasty" target="_blank" rel="noopener">GitHub 저장소</a></div>`)}</div>`;
+ return heading('FRANCHISE','게임 관리','로컬 저장 및 신규 커리어')+`<div class="grid">${panel('저장 데이터',`<div class="bodypad"><p>현재 커리어는 이 브라우저에 자동 저장됩니다.</p><p class="sub">${esc(saveStatus)} · 시드 ${league.seed} · 스키마 ${SCHEMA}</p><p class="sub">판타지 드래프트 ${careerOptions(league.options).fantasyDraft?'ON':'OFF'} · 무제한 예산 ${careerOptions(league.options).unlimitedBudget?'ON':'OFF'}</p><div class="toolbar">${btn('지금 저장','save','primary')}${btn('JSON 백업','export','ghost')}</div></div>`)}${panel('새 커리어',`<div class="bodypad"><p>새 구단과 옵션으로 별도의 커리어를 시작합니다. 현재 저장 데이터는 유지됩니다.</p>${btn('새 게임','reset','ghost')}</div>`)}${panel('개발 정보',`<div class="bodypad"><b>Baseball Dynasty 27 · v${VERSION}</b><p class="sub">MLB 구단 외형 · ${league.rosterData?.type==='mlb'?'2026 MLB 실명 선수단 · 자체 능력치':'가상 선수단'} · 독자적인 투구 단위 경기 엔진</p><p class="sub">현 버전은 정규 시즌과 경기 기록까지 지원합니다. 포스트시즌, 계약, 트레이드, 마이너리그, 외부 로스터 볼트는 개발 예정입니다.</p><a href="https://github.com/2510407/Baseball-Dynasty" target="_blank" rel="noopener">GitHub 저장소</a></div>`)}</div>`;
 }
 function playerModal(p){
- const t=ownerOf(p.id),pit=isPitcher(p);
- const skills=Object.entries(p.skills);
- return `<div class="modal"><section class="dialog"><div class="panel-head"><h2>선수 프로필</h2>${btn('닫기','close','ghost sm')}</div><div class="bodypad"><div class="namecell">${mark(t)}<div><h1 style="margin:0">${esc(p.name)}</h1><div class="sub">${esc(teamName(t))} · ${p.pos} · ${p.age}세 · ${p.hand}</div></div></div><div class="cards" style="margin-top:20px">${stat('OVR',p.ovr,'현재 능력')}${stat('POT',p.potential,'잠재력')}${stat('G',p.stats.G,'출장 경기')}${stat(pit?'ERA':'OPS',p.stats.G?(pit?era(p).toFixed(2):fmt(ops(p))):'—','2027 시즌')}</div>${skills.map(([k,v])=>`<div style="display:grid;grid-template-columns:120px 1fr 55px;align-items:center;gap:10px;margin:12px 0"><span>${esc(({stuff:'구위',command:'제구',movement:'무브먼트',stamina:'스태미나',velocity:'구속',contact:'컨택',power:'파워',discipline:'선구안',speed:'주력',fielding:'수비'})[k]||k)}</span><div class="progress"><span style="width:${Math.min(100,v)}%"></span></div><b>${v}${k==='velocity'?' mph':''}</b></div>`).join('')}${pit?`<p class="sub">구종 · ${p.repertoire.map(i=>pitchTypes[i].name).join(' / ')}</p>`:''}</div></section></div>`;
+ const t=ownerOf(p.id);
+ return playerProfile({p,team:displayTeam(t),logo:mark(t),tab:modal?.tab||'attributes'});
 }
 function overlay(){
  if(typeof modal==='object'&&modal?.player){return playerModal(modal.player);}
@@ -185,7 +185,7 @@ function hub(){
  <main class="bd-hub-body"><div class="bd-hub-heading"><div><p>2027 FRANCHISE MODE</p><h1>${hubTabs.find(x=>x[0]===hubTab)[1]}</h1></div><div class="bd-hub-date">${done?'REGULAR SEASON COMPLETE':dateAt(league.day)}<span>${esc(saveStatus)}</span></div></div>
  ${hubTab==='home'?hubHome(next):`<div class="bd-hub-grid">${hubPages[hubTab].map(hubCard).join('')}</div>`}
  ${message?`<p class="bd-hub-message" role="status">${esc(message)}</p>`:''}</main>
- <footer class="bd-hub-footer"><button data-action="mainmenu" ${busy?'disabled':''}>‹ 메인 메뉴</button><span class="bd-hub-context">${esc(teamName(t))} · ${t.league} ${t.division}</span><span class="bd-swipe-hint">‹ 스와이프 ›</span><span>${visualState().usingDefault?'MLB CLUBS · 가상 로스터':'CUSTOM VISUALS · 가상 로스터'}</span></footer></section>`;
+ <footer class="bd-hub-footer"><button data-action="mainmenu" ${busy?'disabled':''}>‹ 메인 메뉴</button><span class="bd-hub-context">${esc(teamName(t))} · ${t.league} ${t.division}</span><span class="bd-swipe-hint">‹ 스와이프 ›</span><span>${(visualState().usingDefault?'MLB CLUBS':'CUSTOM VISUALS')+' · '+(league.rosterData?.type==='mlb'?'MLB 실명 로스터':'가상 로스터')}</span></footer></section>`;
 }
 function render(){
  const t=user(),done=league.day>=league.schedule.length;
@@ -231,10 +231,11 @@ root.addEventListener('click',e=>{
  else if(a==='planned'&&plannedLabels[b]){goView('planned',b);}
  else if(a==='nav'&&views[b]){goView(b);}
  else if(a==='close'){modal=null;save();}
+ else if(a==='profile-tab'&&modal?.player&&profileTabs.some(t=>t[0]===b)){modal.tab=b;}
  else if(a==='filter'){rosterFilter=b;}
  else if(a==='stats'){statsFilter=b;statsSort=b==='pit'?'ERA':'OPS';}
  else if(a==='game'){gameTab=b;}
- else if(a==='player'){const t=ownerOf(Number(b)),p=t&&player(t,Number(b));if(p)modal={player:p};}
+ else if(a==='player'){const t=ownerOf(Number(b)),p=t&&player(t,Number(b));if(p)modal={player:p,tab:'attributes'};}
  else if(a==='order'){const i=Number(b),j=i+Number(c),l=user().lineup;if(j>=0&&j<9){[l[i],l[j]]=[l[j],l[i]];save();}}
  else if(a==='starter'){user().rotationIndex=Number(b);save();}
  else if(a==='sub'){const p=player(user(),Number(b));if(p)modal={sub:p};}
@@ -250,6 +251,7 @@ root.addEventListener('change',e=>{if(isOrientationBlocked())return;if(e.target.
 root.addEventListener('keydown',e=>{
  if(isOrientationBlocked()||root.hidden||busy)return;
  if(e.key==='Escape'){e.preventDefault();if(modal){modal=null;save();render();}else if(view!=='hub'){backView();render();}else{if(save())window.dispatchEvent(new Event('bd27:menu'));else render();}return;}
+ if(modal?.player&&['q','e'].includes(e.key.toLowerCase())){e.preventDefault();const i=profileTabs.findIndex(t=>t[0]===(modal.tab||'attributes'));modal.tab=profileTabs[nextTabIndex(i,profileTabs.length,e.key.toLowerCase()==='q'?-1:1)][0];render();return;}
  if(view!=='hub'||modal)return;
  if(e.key.toLowerCase()==='q'||e.key.toLowerCase()==='e'){e.preventDefault();cycleHubTab(e.key.toLowerCase()==='q'?-1:1);return;}
  const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};

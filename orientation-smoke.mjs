@@ -22,7 +22,7 @@ const doc={fullscreenElement:null,fullscreenEnabled:true,documentElement:html,
 const orientation={type:'portrait-primary',addEventListener(){},async lock(mode){lockAttempts++;assert.equal(mode,'landscape');if(lockFails)throw Error('NotSupported');portrait=false;orientation.type='landscape-primary';mediaEvents['(orientation: portrait)']();},unlock(){unlocks++;}};
 Object.defineProperty(globalThis,'navigator',{value:{userAgent:'Mozilla Android Mobile',maxTouchPoints:5},configurable:true});
 globalThis.document=doc;globalThis.window={addEventListener(){}};globalThis.matchMedia=matchMedia;globalThis.screen={orientation};
-const policy=await import('./orientation.mjs?v=0.3.1');
+const policy=await import('./orientation.mjs?v=0.4.0');
 assert(policy.mobileDevice({userAgent:'iPad'}));assert(policy.mobileDevice({userAgent:'Macintosh',platform:'MacIntel',maxTouchPoints:5}));
 assert(!policy.mobileDevice({userAgent:'CrOS'},matchMedia));assert(!policy.mobileDevice({userAgent:'Windows NT'},()=>({matches:false})));
 const {toggleFullscreen}=await import('./fullscreen.mjs');

@@ -1,0 +1,24 @@
+name: Build MLB roster snapshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mlb-roster.mjs'
+      - 'dev/build-mlb-roster.mjs'
+      - '.github/workflows/mlb-roster.yml'
+permissions:
+  contents: read
+jobs:
+  roster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch official MLB public records
+        run: node dev/build-mlb-roster.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mlb-roster-2026
+          path: data/mlb-roster-2026.json
+          retention-days: 7

@@ -1,12 +1,12 @@
-import {createLeague,positions,random} from './engine.mjs?v=0.3.1';
+import {createLeague,positions,random} from './engine.mjs?v=0.4.0';
 // Every position has a fixed 26-player roster quota. Snake order ensures each
 // team receives one pick per round; every player leaves the shared pool once.
 export const draftPositions=[...new Set(positions)];
 export const positionQuota=Object.freeze(Object.fromEntries(draftPositions.map(pos=>[pos,positions.filter(p=>p===pos).length])));
 const priority=p=>p.ovr*.83+p.potential*.17;
 const sortPlayers=(a,b)=>priority(b)-priority(a)||b.ovr-a.ovr||a.id-b.id;
-export function createDraft(seed,teamId,options){
- const league=createLeague(seed,teamId);league.options={fantasyDraft:true,unlimitedBudget:options?.unlimitedBudget===true};
+export function createDraft(seed,teamId,options,mlbRoster=null){
+ const league=createLeague(seed,teamId,mlbRoster);league.options={fantasyDraft:true,unlimitedBudget:options?.unlimitedBudget===true};
  const r=random(seed^0x7a2f1721),order=league.teams.map(t=>t.id);
  for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
  const state={league,order,pick:0,pool:league.teams.flatMap(t=>t.roster.map(p=>({...p,origin:t.id}))).sort(sortPlayers),rosters:Array.from({length:30},()=>[]),finished:false};

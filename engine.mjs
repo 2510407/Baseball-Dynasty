@@ -1,5 +1,6 @@
 // BD27 — deterministic, dependency-free simulation core.
-export const VERSION = '0.3.1';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.0';
+export const VERSION = '0.4.0';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -66,11 +67,17 @@ export function generateSchedule(r) {
   }
   return days;
 }
-export function createLeague(seed=Date.now(), userTeam=0){
+export function createLeague(seed=Date.now(), userTeam=0, mlbRoster=null){
+  if(mlbRoster)validateRoster(mlbRoster);
   const r=random(seed), names=new Set();
   const teams=clubs.map(([city,name,abbr,color],id)=>{
     const quality=normal(r)*1.8;
-    const roster=positions.map((pos,i)=>{
+    const roster=mlbRoster?mlbRoster.teams[id].players.map(p=>{
+      const {role,age,...bio}=p,ratings=ratePlayer(p,role),pitcher=['SP','RP'].includes(role);
+      // MLB biographical fields and historical stats are never mixed with the simulation counters.
+      return {...bio,id:p.mlbId,pos:role,age:age??27,ageKnown:age!==null,hand:(pitcher?p.throws:p.bats)||'R',...ratings,
+       repertoire:pitcher?[0,3,4,...(role==='SP'?[5]:[])]:[],stats:emptyStats(),fatigue:0};
+    }):positions.map((pos,i)=>{
       let name;do{name=pick(first,r)+' '+pick(last,r);}while(names.has(name));names.add(name);
       const age=20+Math.floor(r()*17);
       const m=rating(r,62+quality+(i<9?5:i<13?-5:i<18?5:0),9);
@@ -84,7 +91,7 @@ export function createLeague(seed=Date.now(), userTeam=0){
     return {id,city,name,abbr,color,league:id<15?'American':'National',division:['East','Central','West'][Math.floor(id/5)%3],roster,lineup,rotation:roster.filter(p=>p.pos==='SP').map(p=>p.id),rotationIndex:0,W:0,L:0,RS:0,RA:0,streak:0,games:[]};
   });
   const schedule=generateSchedule(r);
-  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,teams,schedule,lastGame:null};
+  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,teams,schedule,lastGame:null,...(mlbRoster?{rosterData:{type:"mlb",season:mlbRoster.season,asOf:mlbRoster.asOf,source:mlbRoster.source}}:{})};
 }
 export function teamName(t){return t.city+' '+t.name;}
 export function player(team,id){return team.roster.find(p=>p.id===id);}
@@ -99,7 +106,7 @@ function platePitch(r,b,p,bp,count,fielding){
   const s=b.skills,t=p.skills;
   const pitch=pitchTypes[pick(p.repertoire,r)];
   const fatigue=Math.max(0,bp.pitches-(p.pos==='SP'?55+t.stamina*.42:12+t.stamina*.25))*0.004+bp.startFatigue*.0025;
-  const platoon=b.hand!==p.hand?.035:-.025;
+  const platoon=b.hand==='S'||b.hand!==p.hand?.035:-.025;
   const zone=r()<clamp(.50+(t.command-65)*.003+(count.balls===3?.105:0)-(count.strikes===2?.04:0)-fatigue*.18,.31,.72);
   const swing=r()<clamp((zone?.69:.30)+(65-s.discipline)*.005+(count.strikes===2?.095:0)-(count.balls===3?.15:0),.08,.94);
   const velocity=t.velocity+pitch.speed+normal(r)*.8;
