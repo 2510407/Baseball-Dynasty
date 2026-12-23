@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const snapshot=readFileSync(new URL('./data/mlb-roster-2026.json.gz',import.meta.url));
+globalThis.fetch=async url=>{if(String(url).includes('mlb-roster-2026.json.gz'))return new Response(snapshot);throw Error('Unexpected URL '+url);};
+
 const storage=new Map(),launchEvents={},appEvents={},docEvents={},winEvents={};
 const launcher={innerHTML:'',hidden:false,dataset:{},style:{setProperty(k,v){this[k]=v;}},querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(name,fn)=>launchEvents[name]=fn};
 const app={innerHTML:'',hidden:true,style:{setProperty(k,v){this[k]=v;}},addEventListener:(name,fn)=>appEvents[name]=fn};
@@ -6,7 +10,7 @@ globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.ke
 globalThis.document={querySelector:s=>s==='#launcher'?launcher:s==='#app'?app:null,addEventListener:(name,fn)=>docEvents[name]=fn};
 globalThis.window={scrollTo(){},addEventListener:(name,fn)=>winEvents[name]=fn,dispatchEvent:e=>winEvents[e.type]?.(e)};
 const pack={type:'bd27-visual-pack',version:1,name:'Fixture pack',season:'test',teams:Array.from({length:30},(_,id)=>({id,city:'City',name:'Club '+id,abbr:'T'+id,color:'#123456',playerName:'Player '+id,logo:'https://example.com/logo.svg',portrait:'https://example.com/action.jpg',portraitType:'action',portraitFallback:'https://example.com/person.png'}))};
-const visual=await import('./visual-pack.mjs?v=0.4.6');
+const visual=await import('./visual-pack.mjs?v=0.4.7');
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.slice(1)}));
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.map((t,i)=>i===0?{...t,logo:'javascript:alert(1)'}:t)}));
 assert.equal(visual.activeVisualPack().teams.length,30);
@@ -29,9 +33,9 @@ launchEvents.error({target:fakeImg});assert.equal(fakeImg.hidden,true);
 assert(launcher.innerHTML.includes('사용자 테마 적용 완료'));
 assert(launcher.innerHTML.includes('Player 25'));
 assert.equal(launcher.style['--club'],'#123456');
-click('close-dialog');click('tab:play');click('mode:franchise');click('career-new');click('career-confirm-team');click('career-roster:fictional');click('career-start');
+click('close-dialog');click('tab:play');click('mode:franchise');click('career-new');click('career-confirm-team');click('career-start');for(let i=0;i<200&&!launcher.hidden;i++)await new Promise(r=>setTimeout(r,10));assert(launcher.hidden);
 assert(app.innerHTML.includes('City Club 25'));
-assert(app.innerHTML.includes('가상 로스터'));
+assert(app.innerHTML.includes('MLB 실명 로스터'));
 const careerKey=[...storage.keys()].find(k=>k.startsWith('bd27-franchise-slot-v2:'));const before=JSON.parse(storage.get(careerKey)).league;
 fc('mainmenu');click('tab:vault');click('mode:visuals');click('patch-toggle');
 assert.equal(visual.visualState().usingDefault,true);

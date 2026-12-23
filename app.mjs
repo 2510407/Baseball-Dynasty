@@ -1,17 +1,18 @@
-import {playerProfile,profileTabs} from './player-profile.mjs?v=0.4.6';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.6';
-import {isOrientationBlocked} from './orientation.mjs?v=0.4.6';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.6';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.4.6';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.4.6';
+import {managementRoster,managementLineup,managementRotation,canReplaceBatter} from './management.mjs?v=0.4.7';
+import {playerProfile,profileTabs} from './player-profile.mjs?v=0.4.7';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.7';
+import {isOrientationBlocked} from './orientation.mjs?v=0.4.7';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.7';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.4.7';
+import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.4.7';
 const $=s=>document.querySelector(s), root=$('#app');
 let lastRenderKey='',pendingMotion=0;
-let league,slotId=null,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null,plannedView='',viewHistory=[];
+let league,slotId=null,view='hub',rosterFilter='all',rosterSort='ovr',rosterSelected=null,lineupSelected=null,rotationSelected=null,statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null,plannedView='',viewHistory=[];
 export function openFranchise(id,preferredTeam=0){
   league=loadSave(id);slotId=id;
   if(upgradeMLBLeague(league)){try{saveCareer(id,league);}catch{/* keep migrated league playable if local storage is full */}}
   root.style?.setProperty('--club',displayTeam({id:preferredTeam,color:clubs[preferredTeam]?.[3]||'#7eaef2'}).color);
-  rosterTeam=league.userTeam;rosterFilter='all';statsFilter='bat';statsSort='OPS';gameTab='box';modal=null;message='';saveStatus='자동 저장';busy=false;
+  rosterTeam=league.userTeam;rosterFilter='all';rosterSort='ovr';rosterSelected=lineupSelected=rotationSelected=null;statsFilter='bat';statsSort='OPS';gameTab='box';modal=null;message='';saveStatus='자동 저장';busy=false;
   view='hub';hubTab='home';hubSelected=null;plannedView='';viewHistory=[];lastRenderKey='';render();
 }
 export function franchiseStatus(){
@@ -66,26 +67,9 @@ function dashboard(){
   </div>`;
 }
 function playerClick(p){return `<button class="btn ghost sm" data-action="player:${p.id}" style="border:0;text-align:left;padding:3px 0">${esc(p.name)}</button>`;}
-function roster(){
- let t=team(rosterTeam),ps=t.roster.filter(p=>rosterFilter==='all'||(rosterFilter==='pit')===isPitcher(p));
- return heading('DEPTH CHART','선수단',esc(teamName(t))+' · 26명',`<select class="select" id="rosterTeam">${league.teams.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(teamName(x))}</option>`).join('')}</select>`)+
- `<div class="toolbar section">${chip('전체','filter:all',rosterFilter==='all')}${chip('타자','filter:bat',rosterFilter==='bat')}${chip('투수','filter:pit',rosterFilter==='pit')}</div>`+
- panel('활성 로스터',table(['선수','POS','AGE','HAND','OVR','POT','G',rosterFilter==='pit'?'ERA':'AVG','피로'],ps.map(p=>({cells:[playerClick(p),p.pos,p.age,p.hand,ovr(p.ovr),p.potential,p.stats.G,p.stats.G?(isPitcher(p)?era(p).toFixed(2):fmt(battingAverage(p))):'—',isPitcher(p)?`${Math.round(p.fatigue)}% <span class="fatigue"><span style="width:${p.fatigue}%"></span></span>`:'—']}))),`<span class="sub">선수 이름 클릭 → 프로필</span>`);
-}
-function lineup(){
- const t=user();
- return heading('LINEUPS','라인업','타순과 야수 교체는 다음 경기부터 반영됩니다.')+
- '<div class="grid bd-detail-pair">'+
- panel('선발 타순',`<div class="bodypad">${t.lineup.map((id,i)=>{const p=player(t,id);return `<div class="lineup-row"><span class="n">${i+1}</span><div class="pl"><b>${playerClick(p)}</b><div class="sub">${p.pos} · ${p.hand} · CON ${p.skills.contact} / POW ${p.skills.power}</div></div>${ovr(p.ovr)}${btn('↑','order:'+i+':-1','sm ghost',i===0)}${btn('↓','order:'+i+':1','sm ghost',i===8)}</div>`;}).join('')}</div>`)+
- panel('벤치',table(['선수','포지션','OVR','교체'],t.roster.filter(p=>!isPitcher(p)&&!t.lineup.includes(p.id)).map(p=>({cells:[playerClick(p),p.pos,ovr(p.ovr),btn('기용','sub:'+p.id,'sm ghost')]}))))+'</div>';
-}
-function rotation(){
- const t=user();
- return heading('PITCHING ROTATION','투수 로테이션','다음 선발과 불펜의 현재 상태')+
- '<div class="grid bd-detail-pair">'+
- panel('5인 선발 로테이션',`<div class="bodypad">${t.rotation.map((id,i)=>{const p=player(t,id);return `<div class="lineup-row"><span class="n">${i+1}</span><div class="pl"><b>${playerClick(p)}</b><div class="sub">${p.hand}HP · ${p.skills.velocity} mph · 피로 ${Math.round(p.fatigue)}%</div></div>${ovr(p.ovr)}${i===t.rotationIndex?'<span class="win" style="font-size:11px">NEXT</span>':btn('다음 선발','starter:'+i,'sm ghost')}</div>`;}).join('')}</div>`)+
- panel('불펜',table(['선수','OVR','피로','ERA'],t.roster.filter(p=>p.pos==='RP').map(p=>({cells:[playerClick(p),ovr(p.ovr),Math.round(p.fatigue)+'%',p.stats.IPouts?era(p).toFixed(2):'—']}))))+'</div>';
-}
+function roster(){return managementRoster({t:team(rosterTeam),teams:league.teams,filter:rosterFilter,sort:rosterSort,selected:rosterSelected,mark,teamName});}
+function lineup(){return managementLineup({t:user(),selected:lineupSelected,mark,teamName});}
+function rotation(){return managementRotation({t:user(),selected:rotationSelected,mark,teamName});}
 function leagueView(){
  return heading('STANDINGS','리그 순위','30구단 · 2개 리그 · 6개 지구')+`<div class="grid">${[0,5,10,15,20,25].map(i=>panel(team(i).league+' · '+team(i).division,divisionTable(team(i)))).join('')}</div>`;
 }
@@ -121,7 +105,7 @@ function playerModal(p){
 }
 function overlay(){
  if(typeof modal==='object'&&modal?.player){return playerModal(modal.player);}
- if(typeof modal==='object'&&modal?.sub){const t=user(),p=modal.sub;const valid=q=>p.pos===q.pos||p.pos==='UTIL'&&q.pos!=='C'||p.pos==='IF'&&['1B','2B','3B','SS','DH'].includes(q.pos)||p.pos==='OF'&&['LF','CF','RF','DH'].includes(q.pos);return `<div class="modal"><section class="dialog"><div class="panel-head"><h2>${esc(p.name)} 기용</h2>${btn('닫기','close','ghost sm')}</div><div class="bodypad">${t.lineup.map((id,i)=>{const q=player(t,id);return `<div class="lineup-row"><span class="n">${i+1}</span><span class="pl">${esc(q.name)} · ${q.pos}</span>${btn('교체','replace:'+i+':'+p.id,'sm ghost',!valid(q))}</div>`;}).join('')}</div></section></div>`;}
+ if(typeof modal==='object'&&modal?.sub){const t=user(),p=modal.sub;const valid=q=>canReplaceBatter(t,p,q);return `<div class="modal"><section class="dialog"><div class="panel-head"><h2>${esc(p.name)} 기용</h2>${btn('닫기','close','ghost sm')}</div><div class="bodypad">${t.lineup.map((id,i)=>{const q=player(t,id);return `<div class="lineup-row"><span class="n">${i+1}</span><span class="pl">${esc(q.name)} · ${q.pos}</span>${btn('교체','replace:'+i+':'+p.id,'sm ghost',!valid(q))}</div>`;}).join('')}</div></section></div>`;}
  return '';
 }
 const plannedLabels={'GM GOALS':'구단 운영 목표','BUDGET':'예산 관리','MORALE':'선수단 사기','TRAINING':'선수 육성','UNLOCKABLES':'업적 및 보상','FREE AGENTS':'자유계약 선수','TRADES':'선수 트레이드','DRAFT':'신인 드래프트','CONTRACTS':'선수 계약'};
@@ -193,6 +177,8 @@ function render(){
  const oldContent=root.querySelector?.('.bd-detail-content');
  const renderKey=view+':'+(view==='hub'?hubTab:view==='planned'?plannedView:'');
  const transition=renderKey!==lastRenderKey;
+ const paneScroll=transition?new Map():new Map(Array.from(root.querySelectorAll?.('[data-scroll-key]')||[],el=>[el.dataset.scrollKey,el.scrollTop]));
+ const focusAction=!transition&&document.activeElement?.closest?.('.bd-management')?document.activeElement.dataset.action:null;
  const scroll=oldContent&&oldContent.dataset.view===view?oldContent.scrollTop:0;
  document.documentElement?.classList.toggle('bd-locked',!root.hidden);
  if(view==='hub'){root.innerHTML=hub()+overlay();if(transition)animatePanel(root.querySelector?.('.bd-hub-body'),pendingMotion);lastRenderKey=renderKey;pendingMotion=0;return;}
@@ -202,7 +188,10 @@ function render(){
  <main class="bd-detail-content" data-view="${esc(view)}"><div class="content">${message?`<div class="message" role="status">${esc(message)}</div>`:''}${views[view]()}</div></main>
  <footer class="bd-detail-footer"><span>${done?'정규 시즌 종료':dateAt(league.day)}</span><span>${esc(saveStatus)}</span><span>ESC · 뒤로</span></footer>
  </section>${overlay()}`;
- const newContent=root.querySelector?.('.bd-detail-content');if(newContent)newContent.scrollTop=scroll;if(transition)animatePanel(newContent,pendingMotion);lastRenderKey=renderKey;pendingMotion=0;
+ const newContent=root.querySelector?.('.bd-detail-content');if(newContent)newContent.scrollTop=scroll;
+ for(const el of root.querySelectorAll?.('[data-scroll-key]')||[])if(paneScroll.has(el.dataset.scrollKey))el.scrollTop=paneScroll.get(el.dataset.scrollKey);
+ if(focusAction&&!modal)Array.from(root.querySelectorAll?.('.bd-management button')||[]).find(el=>el.dataset.action===focusAction&&!el.disabled)?.focus({preventScroll:true});
+ if(transition)animatePanel(newContent,pendingMotion);lastRenderKey=renderKey;pendingMotion=0;
 }
 async function runSim(n,showResult=false){
  if(busy)return;const startDay=league.day;busy=true;message='경기 시뮬레이션 중…';render();
@@ -233,20 +222,24 @@ root.addEventListener('click',e=>{
  else if(a==='nav'&&views[b]){goView(b);}
  else if(a==='close'){modal=null;save();}
  else if(a==='profile-tab'&&modal?.player&&profileTabs.some(t=>t[0]===b)){modal.tab=b;}
- else if(a==='filter'){rosterFilter=b;}
+ else if(a==='filter'&&view==='roster'&&['all','bat','pit'].includes(b)){rosterFilter=b;rosterSelected=null;}
+ else if(a==='roster-select'&&view==='roster'){if(player(team(rosterTeam),Number(b)))rosterSelected=Number(b);}
+ else if(a==='lineup-select'&&view==='lineup'){const p=player(user(),Number(b));if(p&&!isPitcher(p))lineupSelected=p.id;}
+ else if(a==='rotation-select'&&view==='rotation'){const p=player(user(),Number(b));if(p&&isPitcher(p))rotationSelected=p.id;}
  else if(a==='stats'){statsFilter=b;statsSort=b==='pit'?'ERA':'OPS';}
  else if(a==='game'){gameTab=b;}
  else if(a==='player'){const t=ownerOf(Number(b)),p=t&&player(t,Number(b));if(p)modal={player:p,tab:'attributes'};}
- else if(a==='order'){const i=Number(b),j=i+Number(c),l=user().lineup;if(j>=0&&j<9){[l[i],l[j]]=[l[j],l[i]];save();}}
- else if(a==='starter'){user().rotationIndex=Number(b);save();}
- else if(a==='sub'){const p=player(user(),Number(b));if(p)modal={sub:p};}
- else if(a==='replace'){user().lineup[Number(b)]=Number(c);modal=null;save();}
+ else if(a==='order'&&view==='lineup'){const i=Number(b),d=Number(c),j=i+d,l=user().lineup;if(Number.isInteger(i)&&i>=0&&i<l.length&&[-1,1].includes(d)&&j>=0&&j<l.length){lineupSelected=l[i];[l[i],l[j]]=[l[j],l[i]];save();}}
+ else if(a==='rotation-order'&&view==='rotation'){const t=user(),l=t.rotation,i=Number(b),d=Number(c),j=i+d;if(Number.isInteger(i)&&i>=0&&i<l.length&&[-1,1].includes(d)&&j>=0&&j<l.length){const next=l[t.rotationIndex%l.length];rotationSelected=l[i];[l[i],l[j]]=[l[j],l[i]];t.rotationIndex=l.indexOf(next);save();}}
+ else if(a==='starter'&&view==='rotation'){const t=user(),i=Number(b);if(Number.isInteger(i)&&i>=0&&i<t.rotation.length){t.rotationIndex=i;rotationSelected=t.rotation[i];save();}}
+ else if(a==='sub'&&view==='lineup'){const t=user(),p=player(t,Number(b));if(p&&t.lineup.some(id=>canReplaceBatter(t,p,player(t,id)))){lineupSelected=p.id;modal={sub:p};}}
+ else if(a==='replace'&&view==='lineup'&&modal?.sub){const t=user(),i=Number(b),p=player(t,Number(c));if(Number.isInteger(i)&&i>=0&&i<t.lineup.length&&p?.id===modal.sub.id&&canReplaceBatter(t,p,player(t,t.lineup[i]))){t.lineup[i]=p.id;lineupSelected=p.id;modal=null;save();}}
  else if(a==='save'){save();message=saveStatus;}
  else if(a==='reset'){if(save()){window.dispatchEvent(new Event('bd27:new-franchise'));return;}}
  else if(a==='export'){const url=URL.createObjectURL(new Blob([JSON.stringify(league)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='BD27-'+league.season+'-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message='백업 다운로드를 요청했습니다.';}
  render();
 });
-root.addEventListener('change',e=>{if(isOrientationBlocked())return;if(e.target.id==='rosterTeam'){rosterTeam=Number(e.target.value);render();}else if(e.target.id==='statSort'){statsSort=e.target.value;render();}});
+root.addEventListener('change',e=>{if(isOrientationBlocked())return;if(e.target.id==='rosterTeam'&&view==='roster'&&team(Number(e.target.value))){rosterTeam=Number(e.target.value);rosterSelected=null;render();}else if(e.target.id==='rosterSort'&&view==='roster'&&['ovr','pot','age','pos','name'].includes(e.target.value)){rosterSort=e.target.value;render();}else if(e.target.id==='statSort'){statsSort=e.target.value;render();}});
 
 
 root.addEventListener('keydown',e=>{
