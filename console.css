@@ -454,3 +454,24 @@
  #app .bd-player-attribute small{font-size:8px}
  #app .bd-player-footer{min-height:30px;padding-inline-end:calc(4vw + 112px);font-size:9px}
 }
+
+/* Compact pitch arsenal cards: actual average velocity and usage, kept legible in landscape. */
+#app .bd-player-repertoire{flex-direction:column;align-items:stretch;gap:4px;margin-top:clamp(4px,1.1dvh,12px)}
+#app .bd-player-repertoire>div.bd-pitch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,16vw),1fr));gap:4px}
+#app .bd-pitch-chip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 4px;padding:clamp(3px,.6dvh,7px) clamp(5px,.7vw,10px);background:#e3edf5;border-left:3px solid var(--player-team);color:#1b354b}
+#app .bd-pitch-chip strong{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(8px,1vw,13px);font-weight:800}
+#app .bd-player-repertoire .bd-pitch-chip b{padding:0;background:none;border:0;color:#152f47;font-size:clamp(13px,1.7vw,24px);line-height:1}
+#app .bd-pitch-chip b small{font-size:clamp(7px,.7vw,10px);font-family:inherit;font-weight:700}
+#app .bd-pitch-chip span{font-size:clamp(7px,.8vw,11px);font-weight:700;color:#557187}
+@media(orientation:landscape) and (max-height:500px){
+ #app .bd-player-attribute-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 6px}
+ #app .bd-player-attribute{grid-template-columns:minmax(38px,.72fr) minmax(12px,1fr) 27px;gap:3px;padding:2px}
+ #app .bd-player-attribute strong{font-size:clamp(9px,2.7dvh,13px)}
+ #app .bd-player-attribute small{font-size:7px}
+ #app .bd-player-attribute>b{font-size:clamp(12px,3.5dvh,16px)}
+ #app .bd-player-repertoire{gap:2px;margin-top:3px}
+ #app .bd-player-repertoire>div.bd-pitch-grid{grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:3px}
+ #app .bd-pitch-chip{padding:2px 3px}
+ #app .bd-pitch-chip strong{font-size:9px}
+ #app .bd-player-note{font-size:8px;margin:3px 0}
+}

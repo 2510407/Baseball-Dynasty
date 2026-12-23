@@ -1,3 +1,5 @@
+import {RATING_HISTORY} from './rating-history.mjs?v=1';
+import {buildPitchProfile} from './pitch-model.mjs?v=1';
 import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs?v=2';
 // Official MLB public player identities and season statistics; BD27 ratings are original estimates.
 export const MLB_SEASON=2026,MLB_DATE='2026-09-27';
@@ -44,23 +46,53 @@ const rawPlayer=(row,bio,stats)=>{const p={...row.person,...bio},id=Number(p.id)
 function outs(ip){const [a,b]=String(ip??'0').split('.');return Math.max(0,(Number(a)||0)*3+clamp(Number(b)||0,0,2));}
 const rate=(x,n,prior,weight)=>(x+prior*weight)/(n+weight);
 const r=x=>Math.round(clamp(Number.isFinite(x)?x:60,25,99));
-export function ratePlayer(p,role){
- const h=p.history.hitting,pit=p.history.pitching,field=p.history.fielding||[],age=p.age??27;
- let skills,ovr;
- if(role==='SP'||role==='RP'){
-  const ip=outs(pit?.inningsPitched)/3, k9=9*rate(get(pit,'strikeOuts'),ip,8.4/9,35),
-   bb9=9*rate(get(pit,'baseOnBalls'),ip,3.3/9,35),hr9=9*rate(get(pit,'homeRuns'),ip,1.1/9,35),era=9*rate(get(pit,'earnedRuns'),ip,4.25/9,35);
-  skills={stuff:r(66+(k9-8.4)*5.8+(4.25-era)*2.2),command:r(66+(3.3-bb9)*10),movement:r(65+(1.1-hr9)*23+(4.25-era)*3.5),stamina:r(role==='SP'?73+clamp(ip/Math.max(1,get(pit,'gamesStarted'))-4,-4,3)*6:38+clamp(ip/Math.max(1,get(pit,'gamesPlayed'))-1,-1,2)*11),velocity:92};
-  ovr=r(skills.stuff*.38+skills.command*.31+skills.movement*.31);
- }else{
-  const ab=get(h,'atBats'),pa=get(h,'plateAppearances',ab+get(h,'baseOnBalls')),avg=rate(get(h,'hits'),ab,.248,120),iso=rate(get(h,'doubles')+2*get(h,'triples')+3*get(h,'homeRuns'),ab,.160,120),bb=rate(get(h,'baseOnBalls'),pa,.083,120),k=rate(get(h,'strikeOuts'),pa,.225,120),sb=rate(get(h,'stolenBases'),pa,.022,150);
-  const fg=field.reduce((a,x)=>a+get(x,'assists')+get(x,'putOuts')+get(x,'errors'),0),err=field.reduce((a,x)=>a+get(x,'errors'),0),fieldRate=rate(err,fg,.018,100);
-  skills={contact:r(66+(avg-.248)*350+(.225-k)*65),power:r(65+(iso-.160)*205),discipline:r(65+(bb-.083)*260+(.225-k)*65),speed:r(61+(sb-.022)*380+(['CF','SS','2B'].includes(p.primaryPos)?5:0)),fielding:r(65+(.018-fieldRate)*650+(['C','CF','SS'].includes(p.primaryPos)?2:0))};
-  ovr=r(skills.contact*.28+skills.power*.29+skills.discipline*.18+skills.speed*.10+skills.fielding*.15);
- }
- const potential=clamp(ovr+Math.round(clamp((29-age)*1.6,1,19)),ovr,99);
- return {skills,ovr,potential};
+// Recent seasons are volume-weighted (2026/25/24 = 1/.65/.35) to avoid
+// overrating a hot week or underrating a proven player after an injury.
+function weighted(p,group,keys){
+ const prior=RATING_HISTORY[p.mlbId]?.[group]||{},parts=[[p.history?.[group],1],[prior[2025],.65],[prior[2024],.35]],tot={};
+ for(const [rec,weight] of parts){if(!rec)continue;for(const k of keys)tot[k]=(tot[k]||0)+weight*(k==='inningsPitched'?outs(rec[k])/3:get(rec,k));}
+ return tot;
 }
+const batKeys=['atBats','plateAppearances','hits','doubles','triples','homeRuns','baseOnBalls','strikeOuts','stolenBases'];
+const armKeys=['inningsPitched','gamesStarted','gamesPlayed','strikeOuts','baseOnBalls','homeRuns','earnedRuns'];
+const gameSkill=x=>r(65+(x-65)*1.24);
+function pitchingRatings(p,role){
+ const h=weighted(p,'pitching',armKeys),ip=h.inningsPitched||0,k9=9*rate(h.strikeOuts||0,ip,8.4/9,32),
+ bb9=9*rate(h.baseOnBalls||0,ip,3.3/9,32),hr9=9*rate(h.homeRuns||0,ip,1.1/9,32),era=9*rate(h.earnedRuns||0,ip,4.25/9,32);
+ const stuff=66+(k9-8.4)*5.8+(4.25-era)*2.2,command=66+(3.3-bb9)*10,movement=65+(1.1-hr9)*23+(4.25-era)*3.5;
+ const stamina=r(role==='SP'?73+clamp(ip/Math.max(1,h.gamesStarted||0)-4,-4,3)*6:38+clamp(ip/Math.max(1,h.gamesPlayed||0)-1,-1,2)*11);
+ const profile=buildPitchProfile(p,role);
+ const raw=stuff*.38+command*.31+movement*.31;
+ // Calibrated overall, independent of the unscaled engine baseline.
+ const quality=70+(raw-65)*1.72+(role==='SP'?clamp((stamina-76)*.12,-2,3):0);
+ return {skills:{stuff:gameSkill(stuff),command:gameSkill(command),movement:gameSkill(movement),stamina,velocity:profile.velocity},quality,ip,profile};
+}
+export function ratePlayer(p,role){
+ const h=weighted(p,'hitting',batKeys),field=p.history?.fielding||[],age=p.age??27;
+ let skills,ovr,profile,experience;
+ if(role==='SP'||role==='RP'){
+  const pitching=pitchingRatings(p,role);skills=pitching.skills;ovr=pitching.quality;profile=pitching.profile;experience=pitching.ip/90;
+ }else{
+  const ab=h.atBats||0,pa=h.plateAppearances||ab+(h.baseOnBalls||0),avg=rate(h.hits||0,ab,.248,100),iso=rate((h.doubles||0)+2*(h.triples||0)+3*(h.homeRuns||0),ab,.160,100),bb=rate(h.baseOnBalls||0,pa,.083,100),k=rate(h.strikeOuts||0,pa,.225,100),sb=rate(h.stolenBases||0,pa,.022,130);
+  const fg=field.reduce((a,x)=>a+get(x,'assists')+get(x,'putOuts')+get(x,'errors'),0),err=field.reduce((a,x)=>a+get(x,'errors'),0),fieldRate=rate(err,fg,.018,100);
+  const contact=66+(avg-.248)*350+(.225-k)*65,power=65+(iso-.160)*205,discipline=65+(bb-.083)*260+(.225-k)*65,speed=61+(sb-.022)*380+(['CF','SS','2B'].includes(p.primaryPos)?5:0),fielding=65+(.018-fieldRate)*650+(['C','CF','SS'].includes(p.primaryPos)?2:0);
+  skills={contact:gameSkill(contact),power:gameSkill(power),discipline:gameSkill(discipline),speed:gameSkill(speed),fielding:gameSkill(fielding)};
+  const raw=contact*.29+power*.32+discipline*.19+speed*.08+fielding*.12;
+  ovr=70+(raw-65)*2.1;
+  experience=pa/450;
+  if(p.originalPos==='TWP'){
+   const arm=pitchingRatings(p,'SP');
+   if(arm.ip>=25){ovr+=clamp((arm.quality-65)*.24,0,6);profile=arm.profile;}
+  }
+ }
+ // Limited major-league evidence carries modest uncertainty, not invented accomplishments.
+ if(experience<.35)ovr-=4*(1-experience/.35);
+ ovr=Math.round(clamp(ovr,48,99));
+ const potential=clamp(ovr+Math.round(clamp((29-age)*1.8,1,20)),ovr,99);
+ const extra=profile?{pitchArsenal:profile.pitchArsenal,pitchSource:profile.pitchSource,repertoire:profile.repertoire}: {};
+ return {skills,ovr,potential,...extra};
+}
+
 const pitchers=p=>p.primaryPos==='P'||(p.originalPos!=='TWP'&&p.primaryPos!=='DH'&&p.history.pitching&&get(p.history.pitching,'gamesPlayed')>0&&!p.history.hitting);
 const infield=['1B','2B','3B','SS','IF'],outfield=['LF','CF','RF','OF'];
 const fit=(p,slot)=>p.primaryPos===slot?1:p.positions.includes(slot)?.94:slot==='DH'?.86:slot==='UTIL'?.83:slot==='IF'&&infield.includes(p.primaryPos)?.95:slot==='OF'&&outfield.includes(p.primaryPos)?.95:infield.includes(slot)&&infield.includes(p.primaryPos)?.62:outfield.includes(slot)&&outfield.includes(p.primaryPos)?.69:slot==='C'?-.5:.14;

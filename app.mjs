@@ -1,14 +1,15 @@
-import {playerProfile,profileTabs} from './player-profile.mjs?v=0.4.2';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.2';
-import {isOrientationBlocked} from './orientation.mjs?v=0.4.2';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.2';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt} from './engine.mjs?v=0.4.2';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.4.2';
+import {playerProfile,profileTabs} from './player-profile.mjs?v=0.4.3';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.3';
+import {isOrientationBlocked} from './orientation.mjs?v=0.4.3';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.3';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.4.3';
+import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.4.3';
 const $=s=>document.querySelector(s), root=$('#app');
 let lastRenderKey='',pendingMotion=0;
 let league,slotId=null,view='hub',rosterFilter='all',statsFilter='bat',statsSort='OPS',rosterTeam=0,modal=null,message='',busy=false,saveStatus='자동 저장',gameTab='box',hubTab='home',hubSelected=null,plannedView='',viewHistory=[];
 export function openFranchise(id,preferredTeam=0){
   league=loadSave(id);slotId=id;
+  if(upgradeMLBLeague(league)){try{saveCareer(id,league);}catch{/* keep migrated league playable if local storage is full */}}
   root.style?.setProperty('--club',displayTeam({id:preferredTeam,color:clubs[preferredTeam]?.[3]||'#7eaef2'}).color);
   rosterTeam=league.userTeam;rosterFilter='all';statsFilter='bat';statsSort='OPS';gameTab='box';modal=null;message='';saveStatus='자동 저장';busy=false;
   view='hub';hubTab='home';hubSelected=null;plannedView='';viewHistory=[];lastRenderKey='';render();

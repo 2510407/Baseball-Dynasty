@@ -1,6 +1,7 @@
 // BD27 — deterministic, dependency-free simulation core.
-import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.2';
-export const VERSION = '0.4.2';
+import {pitchTypes,pickPitch} from './pitch-model.mjs?v=1';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.3';
+export const VERSION = '0.4.3';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -22,14 +23,6 @@ export const clubs=[
 const first=['Adrian','Mason','Elliot','Theo','Jasper','Dante','Nolan','Silas','Elias','Marcus','Jonah','Rowan','Mateo','Felix','Oscar','Rafael','Julian','Caleb','Isaac','Miles','Zane','Andre','Luca','Emmett','Tristan','Ronan','Hugo','Leon','Ezra','Seth','Clay','Joel','Tobias','Dorian','Ivan','Cole','Asher','Troy','Gavin','Reid'];
 const last=['Wexler','Hollis','Merrick','Sutter','Everhart','Kessler','Barlow','Delmar','Bishop','Serrano','Montiel','Solis','Varela','Rosales','Rivas','Huxley','Winslow','Keaton','Bennett','Blaine','Callahan','Frost','Sterling','Cortez','Marlow','Weston','Mercer','Hale','Fenn','Corwin','Briar','Conway','Sinclair','Hawthorne','Dalton','Hendrix','Carmichael','Lennox','Pierce','Vale'];
 export const positions=['C','1B','2B','3B','SS','LF','CF','RF','DH','C','IF','OF','UTIL','SP','SP','SP','SP','SP','RP','RP','RP','RP','RP','RP','RP','RP'];
-const pitchTypes=[
- {name:'4-Seam',speed:0,move:-4,whiff:0.015},
- {name:'Sinker',speed:-1,move:5,whiff:-0.025},
- {name:'Cutter',speed:-4,move:3,whiff:0.005},
- {name:'Slider',speed:-8,move:12,whiff:0.055},
- {name:'Changeup',speed:-10,move:9,whiff:0.045},
- {name:'Curveball',speed:-13,move:14,whiff:0.04},
- {name:'Splitter',speed:-8,move:12,whiff:0.065}];
 const emptyStats=()=>({PA:0,AB:0,H:0,D2:0,D3:0,HR:0,BB:0,K:0,HBP:0,R:0,RBI:0,IPouts:0,ER:0,HA:0,BBA:0,KA:0,HRA:0,Pitches:0,G:0,GS:0});
 const isPitcher=p=>['SP','RP'].includes(p.pos);
 export function generateSchedule(r) {
@@ -76,7 +69,7 @@ export function createLeague(seed=Date.now(), userTeam=0, mlbRoster=null){
       const {role,age,...bio}=p,ratings=ratePlayer(p,role),pitcher=['SP','RP'].includes(role);
       // MLB biographical fields and historical stats are never mixed with the simulation counters.
       return {...bio,id:p.mlbId,pos:role,age:age??27,ageKnown:age!==null,hand:(pitcher?p.throws:p.bats)||'R',...ratings,
-       repertoire:pitcher?[0,3,4,...(role==='SP'?[5]:[])]:[],stats:emptyStats(),fatigue:0};
+       repertoire:ratings.repertoire||[],stats:emptyStats(),fatigue:0};
     }):positions.map((pos,i)=>{
       let name;do{name=pick(first,r)+' '+pick(last,r);}while(names.has(name));names.add(name);
       const age=20+Math.floor(r()*17);
@@ -91,7 +84,18 @@ export function createLeague(seed=Date.now(), userTeam=0, mlbRoster=null){
     return {id,city,name,abbr,color,league:id<15?'American':'National',division:['East','Central','West'][Math.floor(id/5)%3],roster,lineup,rotation:roster.filter(p=>p.pos==='SP').map(p=>p.id),rotationIndex:0,W:0,L:0,RS:0,RA:0,streak:0,games:[]};
   });
   const schedule=generateSchedule(r);
-  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,teams,schedule,lastGame:null,...(mlbRoster?{rosterData:{type:"mlb",season:mlbRoster.season,asOf:mlbRoster.asOf,source:mlbRoster.source}}:{})};
+  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,teams,schedule,lastGame:null,...(mlbRoster?{rosterData:{type:"mlb",season:mlbRoster.season,asOf:mlbRoster.asOf,source:mlbRoster.source,ratingRevision:2}}:{})};
+}
+// Migrate only real-player ratings in a loaded career. Stats, team state, lineup,
+ // rotation, draft assignments and schedule are deliberately untouched.
+export function upgradeMLBLeague(league){
+ if(league?.rosterData?.type!=='mlb'||league.rosterData.ratingRevision>=2)return false;
+ for(const team of league.teams)for(const p of team.roster){
+  if(!Number.isInteger(p.mlbId)||!p.history)continue;
+  Object.assign(p,ratePlayer(p,p.pos));
+ }
+ league.rosterData.ratingRevision=2;
+ return true;
 }
 export function teamName(t){return t.city+' '+t.name;}
 export function player(team,id){return team.roster.find(p=>p.id===id);}
@@ -104,16 +108,17 @@ export {isPitcher,pitchTypes};
 // Count effects, handedness, velocity, pitch movement and in-game fatigue affect every pitch.
 function platePitch(r,b,p,bp,count,fielding){
   const s=b.skills,t=p.skills;
-  const pitch=pitchTypes[pick(p.repertoire,r)];
+  const {pitch,mph}=pickPitch(p,r);
   const fatigue=Math.max(0,bp.pitches-(p.pos==='SP'?55+t.stamina*.42:12+t.stamina*.25))*0.004+bp.startFatigue*.0025;
   const platoon=b.hand==='S'||b.hand!==p.hand?.035:-.025;
   const zone=r()<clamp(.50+(t.command-65)*.003+(count.balls===3?.105:0)-(count.strikes===2?.04:0)-fatigue*.18,.31,.72);
   const swing=r()<clamp((zone?.69:.30)+(65-s.discipline)*.005+(count.strikes===2?.095:0)-(count.balls===3?.15:0),.08,.94);
-  const velocity=t.velocity+pitch.speed+normal(r)*.8;
-  const detail={pitch:pitch.name,velocity:Math.round(velocity),zone};
+  const velocity=clamp(mph+normal(r)*.8,45,106);
+  const detail={pitch:pitch.name,velocity:p.pitchArsenal?.length?Math.round(velocity*10)/10:Math.round(velocity),zone};
+  const velocityEffect=p.pitchArsenal?.length?clamp(mph-pitch.speed,83,104):t.velocity;
   if(!zone&&!swing)return {...detail,type:r()<.003?'HBP':'ball'};
   if(!swing)return {...detail,type:'strike'};
-  const contact=clamp((zone?.86:.67)+(s.contact-65)*.005-(t.stuff-65)*.0035-(t.velocity-92)*.009-(t.movement-65)*.0018-pitch.whiff+fatigue+platoon,.28,.96);
+  const contact=clamp((zone?.86:.67)+(s.contact-65)*.005-(t.stuff-65)*.0035-(velocityEffect-92)*.009-(t.movement-65)*.0018-pitch.whiff+fatigue+platoon,.28,.96);
   if(r()>contact)return {...detail,type:'whiff'};
   if(r()<.47)return {...detail,type:'foul'};
   const hr=clamp(.046+(s.power-65)*.0017-(t.movement-65)*.0009+fatigue*.08+platoon*.08,.009,.14);

@@ -1,5 +1,5 @@
-import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.2';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.2';
+import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.3';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.3';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
@@ -10,16 +10,16 @@ const bioCell=(label,value)=>`<div class="bd-player-bio-cell"><small>${label}</s
 const metric=(name,val)=>`<div class="bd-player-metric"><span>${name}</span><b>${show(val)}</b></div>`;
 function statLine(title,items){return `<section class="bd-player-stat-section"><h3>${title}</h3><div class="bd-player-stat-grid">${items.map(([name,val])=>metric(name,val)).join('')}</div></section>`;}
 function statistical(p){
- const pit=isPitcher(p),s=p.stats,h=p.history?.hitting,ps=p.history?.pitching,season=p.history?.season;
+ const pit=isPitcher(p),s=p.stats;
  const simulated=pit?[['G',s.G],['GS',s.GS],['IP',innings(p)],['ERA',s.IPouts?decimal(era(p),2):'—'],['H',s.HA],['K',s.KA],['BB',s.BBA],['HR',s.HRA]]:[['G',s.G],['PA',s.PA],['AVG',s.AB?decimal(battingAverage(p)):'—'],['OPS',s.PA?decimal(ops(p)):'—'],['HR',s.HR],['RBI',s.RBI],['BB',s.BB],['SO',s.K]];
- return statLine('2027 FRANCHISE · 게임 기록',simulated)+
- (h?statLine(season+' MLB · 실제 타격 기록',[['G',h.gamesPlayed],['PA',h.plateAppearances],['AVG',h.avg],['OBP',h.obp],['SLG',h.slg],['OPS',h.ops],['HR',h.homeRuns],['RBI',h.rbi],['SB',h.stolenBases],['SO',h.strikeOuts]]):'')+
- (ps?statLine(season+' MLB · 실제 투구 기록',[['G',ps.gamesPlayed],['GS',ps.gamesStarted],['IP',ps.inningsPitched],['W',ps.wins],['L',ps.losses],['ERA',ps.era],['WHIP',ps.whip],['SO',ps.strikeOuts],['BB',ps.baseOnBalls],['SV',ps.saves]]):'')+
- (!h&&!ps?'<p class="bd-player-note">저장된 실제 MLB 시즌 기록이 없습니다.</p>':'');
+ return statLine('2027 FRANCHISE · 게임 기록',simulated);
 }
+
 function attributes(p){
  const rows=Object.entries(p.skills).map(([key,val])=>{const [en,ko]=abilityLabels[key]||[key,key];return `<div class="bd-player-attribute"><div><strong>${en}</strong><small>${ko}</small></div><div class="bd-player-rating-track" role="meter" aria-label="${ko}" aria-valuenow="${val}" aria-valuemin="0" aria-valuemax="${key==='velocity'?105:99}"><i style="width:${Math.max(0,Math.min(100,val/(key==='velocity'?105:99)*100))}%"></i></div><b>${val}${key==='velocity'?'<small>mph</small>':''}</b></div>`;}).join('');
- return `<div class="bd-player-attribute-grid">${rows}</div>${isPitcher(p)?'<div class="bd-player-repertoire"><span>SIMULATION PITCH MIX</span><div>'+p.repertoire.map(i=>'<b>'+esc(pitchTypes[i]?.name||'—')+'</b>').join('')+'</div></div>':''}<p class="bd-player-note">${p.mlbId?'BD27 자체 산정 능력치 · 실제 시즌 기록 기반 추정치. 구속·구종은 현재 시뮬레이션용 설정입니다.':'가상 선수 능력치 · BD27 시뮬레이션'}</p>`;
+ const arsenal=p.pitchArsenal?.length?p.pitchArsenal.map(x=>'<div class="bd-pitch-chip"><strong>'+esc(pitchTypes[x.type]?.name||'—')+'</strong><b>'+Number(x.mph).toFixed(1)+' <small>mph</small></b><span>'+Number(x.usage).toFixed(1)+'%</span></div>').join(''):isPitcher(p)?(p.repertoire||[]).map(i=>'<div class="bd-pitch-chip"><strong>'+esc(pitchTypes[i]?.name||'—')+'</strong><b>'+((p.skills.velocity||92)+(pitchTypes[i]?.speed||0))+' <small>mph</small></b></div>').join(''):'';
+ return `<div class="bd-player-attribute-grid">${rows}</div>${arsenal?`<section class="bd-player-repertoire"><span>PITCH ARSENAL ${p.pitchSource?.type==='estimated'?'· 추정':p.originalPos==='TWP'&&!isPitcher(p)?'· 투구 프로필 (겸업 미지원)':''}</span><div class="bd-pitch-grid">${arsenal}</div></section>`:''}<p class="bd-player-note">${p.mlbId?'BD27 자체 산정 능력치': '가상 선수 능력치 · BD27 시뮬레이션'}</p>`;
+
 }
 export function playerProfile({p,team,logo,tab='attributes'}){
  const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo" data-visual-image data-fallback="${esc(photo!==mlbHeadshot(p.mlbId)?mlbHeadshot(p.mlbId):'')}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="async" referrerpolicy="no-referrer">`:'';
@@ -41,5 +41,5 @@ export function playerProfile({p,team,logo,tab='attributes'}){
  </div>
  <nav class="bd-player-tabs" aria-label="선수 프로필 메뉴">${profileTabs.map(([id,en,ko])=>`<button data-action="profile-tab:${id}" type="button" aria-pressed="${id===tab}" class="${tab===id?'active':''}"><strong>${en}</strong><small>${ko}</small></button>`).join('')}</nav>
  <main class="bd-player-body" data-profile-tab="${tab}">${body}</main>
- <footer class="bd-player-footer"><span>${isReal?'MLB '+(p.history?.season||'')+' 기록 · BD27 ratings':'가상 로스터 · BD27 ratings'}</span><span>Q / E · 탭 이동　ESC · 뒤로</span></footer></section>`;
+ <footer class="bd-player-footer"><span>${isReal?'MLB 선수단 · BD27 RATINGS':'가상 로스터 · BD27 ratings'}</span><span>Q / E · 탭 이동　ESC · 뒤로</span></footer></section>`;
 }
