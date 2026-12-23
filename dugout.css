@@ -171,3 +171,12 @@
  .sc-table-title{padding:3px 5px}
  .sc-command-text{font-size:9px}
 }
+
+/* Fit the full starting order and bullpen into the remaining viewport height. */
+.sc-screen{--sc-min-row:clamp(24px,3.3dvh,32px)}
+.sc-bat-start .sc-rows,.sc-bat-bench .sc-rows{display:grid;grid-template-rows:repeat(9,minmax(var(--sc-min-row),1fr))}
+.sc-pitch-start .sc-rows,.sc-pitch-bench .sc-rows{display:grid;grid-template-rows:repeat(8,minmax(var(--sc-min-row),1fr))}
+.sc-tables .sc-row{min-height:0;height:100%}
+@media(orientation:landscape) and (max-height:520px){
+ .sc-screen{--sc-min-row:clamp(17px,4.1dvh,23px)}
+}
