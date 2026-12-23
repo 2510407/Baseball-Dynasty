@@ -207,3 +207,6 @@
  .sc-target-actions .sc-button{padding:2px 3px;font-size:8px}
  .sc-row-target .sc-name{padding-right:31px}.sc-row-target.with-defense .sc-name{padding-right:87px}
 }
+
+/* Leave the comparison and tables adjacent when no action or result is present. */
+.sc-commands:not(.has-notice){background:transparent;border:0;padding:0;justify-content:flex-end}
