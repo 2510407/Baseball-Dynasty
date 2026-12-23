@@ -105,7 +105,7 @@
 /* Franchise pages: the same selection palette comes from the profile, not career club. */
 .bd-franchise-hub{background:#203c56}
 .bd-franchise-hub:before{background:linear-gradient(154deg,#35536f,#1d374f 46%,#14263a);opacity:1}
-.bd-franchise-hub:after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:13.3vw;background:linear-gradient(180deg,#192f4600,#182e46b0),url('./assets/loading.webp');background-size:100% 100%,100% auto;background-position:center,center 79.2%;opacity:.5;pointer-events:none;mask-image:linear-gradient(180deg,transparent,#000 50%,#000)}
+.bd-franchise-hub:after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:13.3vw;background:linear-gradient(180deg,#192f4600,#182e46b0);background-size:100% 100%;background-position:center;opacity:.5;pointer-events:none;mask-image:linear-gradient(180deg,transparent,#000 50%,#000)}
 .bd-hub-heading p{color:#bfd4e8}.bd-hub-date span{color:#d0e0eb}
 .bd-hub-card:before{background:#648bad;width:21%;height:7px}
 .bd-hub-card .bd-mode-photoframe{opacity:.47;filter:saturate(.45) grayscale(.35);mask-image:linear-gradient(90deg,transparent,#000 37%,#000)}

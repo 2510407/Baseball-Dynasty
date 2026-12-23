@@ -124,7 +124,7 @@
 @media (prefers-reduced-motion:reduce){.bd-loader-ball{animation:none}}
 /* Independent Franchise Hub — original BD27 broadcast-style management console. */
 .bd-franchise-hub{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:#101e2b;position:relative;isolation:isolate;color:var(--bd-cream);font-family:Arial,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.bd-franchise-hub:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#0a1526e8,#101e2bd4 50%,#101e2bee),url('./assets/loading.webp') center 71%/100% auto;opacity:1}
+.bd-franchise-hub:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#0a1526e8,#101e2bd4 50%,#101e2bee);opacity:1}
 .bd-hub-header{display:grid;grid-template-columns:minmax(110px,1fr) auto minmax(110px,1fr);align-items:center;gap:12px;flex:none;padding:12px 3vw;border-bottom:1px solid #7f9db74d;background:#0b1724a6}
 .bd-hub-brand{border:0;padding:0;text-align:left;color:var(--bd-cream);font-size:clamp(15px,1.85vw,29px);line-height:.86;letter-spacing:-.07em;font-weight:1000;font-style:italic;background:none;justify-self:start}
 .bd-hub-brand em{color:var(--bd-blue);font-size:1.25em}

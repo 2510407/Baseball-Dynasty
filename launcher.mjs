@@ -1,8 +1,12 @@
-import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.1.8';
+import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.2.0';
+import {listSaves,createSave,careerOptions} from './franchise-saves.mjs?v=0.2.0';
+import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.2.0';
+import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.2.0';
 // Profile and franchise saves deliberately remain separate.
 const root=document.querySelector('#launcher'), app=document.querySelector('#app');
 const PROFILE='bd27-profile-v1';
 let engine,franchise,profile=null,screen='loading',tab='play',chosen=0,leagueFilter='AL',returnScreen='title',selectedMode='franchise',dialog=null,storageFailed=false;
+let careerStep='entry',careerTeam=0,careerLeague='AL',careerRules=careerOptions(),careerError='',draft=null,draftFilter='ALL',draftSort='OVR',draftPage=0,activeSlot=null;
 const tabs=[['play','PLAY'],['vault','VAULT'],['settings','OPTIONS']];
 const modes=[
 {id:'franchise',name:'FRANCHISE',ko:'프랜차이즈',desc:'라인업, 로테이션과 선수단을 관리하며 정규 시즌을 운영하세요.',art:'club',available:true},
@@ -33,8 +37,8 @@ function writeProfile(){try{localStorage.setItem(PROFILE,JSON.stringify(profile)
 function readProfile(){try{const p=JSON.parse(localStorage.getItem(PROFILE)||'null');if(p?.version===1&&Number.isInteger(p.favoriteTeam)&&p.favoriteTeam>=0&&p.favoriteTeam<engine.clubs.length)return p;}catch{storageFailed=true;}return null;}
 function setScreen(next,{focus=true}={}){
  screen=next;dialog=null;app.hidden=next!=='franchise';root.hidden=next==='franchise';document.documentElement?.classList.toggle('bd-locked',next!=='franchise');
- if(next==='franchise'){franchise.openFranchise(profile.favoriteTeam);window.scrollTo(0,0);return;}
- root.dataset.screen=next;root.style.setProperty('--club',club(next==='favorite'?chosen:profile?.favoriteTeam??0).color);render(focus);
+ if(next==='franchise'){franchise.openFranchise(activeSlot,profile?.favoriteTeam??0);window.scrollTo(0,0);return;}
+ root.dataset.screen=next;root.style.setProperty('--club',club(next==='favorite'?chosen:next==='career-setup'?careerTeam:profile?.favoriteTeam??0).color);render(focus);
 }
 function chooseFavorite(back='title'){chosen=profile?.favoriteTeam??0;leagueFilter=chosen<15?'AL':'NL';returnScreen=back;setScreen('favorite');}
 function title(){
@@ -64,11 +68,11 @@ function modeCard(m,t,status){
  const photo=t.portrait&&['franchise','career'].includes(m.id)?`<span class="bd-mode-photoframe bd-patch-card">${portraitMarkup(t,'bd-patch-card-player')}</span>`:`<span class="bd-mode-photoframe" aria-hidden="true"><span class="bd-mode-photocrop" style="--ratio:${w}/${h};--iw:${1536/w*100}%;--ix:${-x/w*100}%;--iy:${-y/h*100}%"><img src="./assets/home.webp" alt="" draggable="false"></span></span>`;
  return `<button type="button" class="bd-mode bd-mode-${m.id} ${hero?'bd-mode-hero':''} ${active?'is-selected':''}" data-bd-action="mode:${m.id}" data-mode="${m.id}" aria-pressed="${active}" ${active?'data-bd-default':''} aria-label="${esc(m.name+' '+m.ko+(m.available?'':' 개발 예정'))}">
  ${photo}<span class="bd-photo-stripe" aria-hidden="true"></span>
- <div class="bd-mode-main"><h2>${m.name}</h2>${hero?`<span class="bd-mode-ribbon">${status?'CONTINUE FRANCHISE':'START FRANCHISE'}</span><span class="bd-card-record">${record}</span>`:`<span class="bd-mode-ko">${m.available?(visualState().usingDefault?'기본 MLB 테마':'사용자 지정 테마'):'개발 예정'}</span>`}</div></button>`;
+ <div class="bd-mode-main"><h2>${m.name}</h2>${hero?`<span class="bd-mode-ribbon">${status?'MANAGE CAREERS':'START FRANCHISE'}</span><span class="bd-card-record">${record}</span>`:`<span class="bd-mode-ko">${m.available?(visualState().usingDefault?'기본 MLB 테마':'사용자 지정 테마'):'개발 예정'}</span>`}</div></button>`;
 }
 function detail(){
  const m=mode(selectedMode),status=franchise.franchiseStatus();if(!m)return '';
- return `<div class="bd-mode-detail-main"><span class="bd-detail-title">${esc(m.ko)}</span><p>${esc(m.desc)}</p></div><button class="bd-detail-action" data-bd-action="mode:${m.id}" type="button">${m.id==='visuals'?'관리하기':m.available?(status?'이어하기':'시작하기'):'자세히 보기'} <span>→</span></button>`;
+ return `<div class="bd-mode-detail-main"><span class="bd-detail-title">${esc(m.ko)}</span><p>${esc(m.desc)}</p></div><button class="bd-detail-action" data-bd-action="mode:${m.id}" type="button">${m.id==='visuals'?'관리하기':m.available?'프랜차이즈 선택':'자세히 보기'} <span>→</span></button>`;
 }
 function menu(){
  const t=club(),status=franchise.franchiseStatus();
@@ -95,9 +99,9 @@ function overlay(){
  return `<div class="bd-dialog-shade"><section class="bd-dialog" role="dialog" aria-modal="true" aria-labelledby="bd-dialog-title"><div class="bd-dialog-inner"><div class="bd-context">${dialog.kicker}</div><h2 id="bd-dialog-title">${esc(dialog.title)}</h2><p>${esc(dialog.text)}</p>${action('확인','close-dialog','bd-primary','data-bd-default')}</div></section></div>`;
 }
 function render(focus=true){
- root.dataset.screen=screen;root.dataset.visual=activeVisualPack()?'on':'off';root.style.setProperty('--club',club(screen==='favorite'?chosen:profile?.favoriteTeam??0).color);
+ root.dataset.screen=screen;root.dataset.visual=activeVisualPack()?'on':'off';root.style.setProperty('--club',club(screen==='favorite'?chosen:screen==='career-setup'?careerTeam:profile?.favoriteTeam??0).color);
  const currentFocus=root.querySelector(':focus')?.dataset?.bdAction;
- root.innerHTML=ambient()+(screen==='title'?title():screen==='favorite'?favorite():menu())+(storageFailed?'<div role="status" class="bd-storage-warning">브라우저 저장소 접근 불가 · 설정이 유지되지 않을 수 있습니다.</div>':'')+overlay();
+ root.innerHTML=ambient()+(screen==='title'?title():screen==='favorite'?favorite():screen==='career-setup'?careerScreen({step:careerStep,teamId:careerTeam,leagueFilter:careerLeague,options:careerRules,saves:listSaves(),draft,filter:draftFilter,sort:draftSort,page:draftPage,error:careerError,club,badge,action,wordmark,dateAt:engine.dateAt}):menu())+(storageFailed?'<div role="status" class="bd-storage-warning">브라우저 저장소 접근 불가 · 설정이 유지되지 않을 수 있습니다.</div>':'')+overlay();
  if(focus){const all=[...root.querySelectorAll('[data-bd-action]')],prev=!dialog&&currentFocus&&all.find(el=>el.dataset.bdAction===currentFocus);const target=dialog?root.querySelector('.bd-dialog [data-bd-default]'):(prev||root.querySelector('[data-bd-default]')||all[0]);target?.focus({preventScroll:true});}
 }
 function updateMode(id){
@@ -107,10 +111,58 @@ function updateMode(id){
 }
 function goTab(id){if(!tabs.some(t=>t[0]===id))return;tab=id;selectedMode=id==='vault'?'visuals':'franchise';render();}
 function showDialog(kicker,title,text){dialog={kicker,title,text};render();}
+function openCareerSetup(step='entry'){
+ careerStep=step;careerTeam=profile?.favoriteTeam??0;careerLeague=careerTeam<15?'AL':'NL';careerRules=careerOptions();careerError='';draft=null;setScreen('career-setup');
+}
+function careerBack(){
+ careerError='';
+ if(careerStep==='entry'){setScreen('menu');return;}
+ if(careerStep==='draft'){
+  if(draft&&!draft.finished&&draft.pick>0&&!globalThis.confirm?.('진행 중인 드래프트를 취소할까요? 완료 전 지명은 저장되지 않습니다.'))return;
+  draft=null;careerStep='options';
+ }else if(careerStep==='options')careerStep='teams';
+ else careerStep='entry';
+ render();
+}
+function enterCareer(id){
+ activeSlot=id;
+ try{setScreen('franchise');}catch(e){careerError=e.message||'저장 데이터를 읽을 수 없습니다.';setScreen('career-setup');}
+}
+function persistNewCareer(data){try{const slot=createSave(data);enterCareer(slot);}catch(e){careerError='신규 커리어 저장 실패 · 브라우저 저장 공간을 확인하세요.';render();}}
+function careerAction(a,b){
+ careerError='';
+ try{
+  if(a==='career-back'){careerBack();return;}
+  if(a==='career-continue'){if(listSaves().length)careerStep='saves';}
+  else if(a==='career-new'){careerStep='teams';careerRules=careerOptions();draft=null;}
+  else if(a==='career-load'&&careerStep==='saves'){enterCareer(b);return;}
+  else if(a==='career-league'&&careerStep==='teams'){if(['AL','NL'].includes(b)){careerLeague=b;if(club(careerTeam).league!==b)careerTeam=b==='AL'?0:15;}}
+  else if(a==='career-team'&&careerStep==='teams'){const id=Number(b);if(Number.isInteger(id)&&id>=0&&id<30&&club(id).league===careerLeague)careerTeam=id;}
+  else if(a==='career-confirm-team'&&careerStep==='teams'){careerStep='options';}
+  else if(a==='career-toggle'&&careerStep==='options'&&['fantasyDraft','unlimitedBudget'].includes(b)){careerRules={...careerRules,[b]:!careerRules[b]};}
+  else if(a==='career-start'&&careerStep==='options'){
+   const seed=Date.now()>>>0;
+   if(careerRules.fantasyDraft){draft=createDraft(seed,careerTeam,careerRules);draftFilter='ALL';draftSort='OVR';draftPage=0;careerStep='draft';}
+   else{const data=engine.createLeague(seed,careerTeam);data.options=careerOptions(careerRules);persistNewCareer(data);return;}
+  }else if(careerStep==='draft'&&draft){
+   if(a==='draft-filter'&&(b==='ALL'||remainingSlots(draft)[b]>0)){draftFilter=b;draftPage=0;}
+   else if(a==='draft-sort'&&['OVR','POT'].includes(b)){draftSort=b;draftPage=0;}
+   else if(a==='draft-page'){draftPage=Math.max(0,Math.min(Math.ceil(availablePlayers(draft,draftFilter,draftSort).length/DRAFT_PAGE)-1,draftPage+Number(b)));}
+   else if(a==='draft-pick'||a==='draft-auto'||a==='draft-complete'){
+    if(a==='draft-pick')pickPlayer(draft,Number(b));else if(a==='draft-auto')autoPick(draft);else autoComplete(draft);
+    if(draft.finished){persistNewCareer(draft.league);return;}
+    if(draftFilter!=='ALL'&&remainingSlots(draft)[draftFilter]===0)draftFilter='ALL';draftPage=0;
+   }else if(a==='draft-save'&&draft.finished){persistNewCareer(draft.league);return;}
+  }
+ }catch(e){careerError=e.message||'처리할 수 없습니다.';}
+ render();
+}
+
 function activate(id){
  const [a,b]=id.split(':');
  if(screen==='loading'||screen==='franchise')return;
  if(dialog&&a!=='close-dialog'&&!(dialog.kind==='visuals'&&a.startsWith('patch-')))return;
+ if(screen==='career-setup'){careerAction(a,b);return;}
  if(a==='start'){tab='play';selectedMode='franchise';setScreen('menu');}
  else if(a==='title'){setScreen('title');}
  else if(a==='favorite'){chooseFavorite(b);}
@@ -119,14 +171,14 @@ function activate(id){
  else if(a==='choose'){chosen=Number(b);render();}
  else if(a==='confirm-favorite'){profile={version:1,favoriteTeam:chosen};writeProfile();setScreen(returnScreen);}
  else if(a==='tab'){goTab(b);}
- else if(a==='mode'){const m=mode(b);if(!m)return;updateMode(b);if(m.id==='visuals'){dialog={kind:'visuals'};render();}else if(m.available)setScreen('franchise');else showDialog('IN DEVELOPMENT',m.name,m.desc+' 현재 버전에서는 플레이할 수 없습니다.');}
+ else if(a==='mode'){const m=mode(b);if(!m)return;updateMode(b);if(m.id==='visuals'){dialog={kind:'visuals'};render();}else if(m.available)openCareerSetup();else showDialog('IN DEVELOPMENT',m.name,m.desc+' 현재 버전에서는 플레이할 수 없습니다.');}
  else if(a==='patch-import'){root.querySelector('#bd-patch-file')?.click();}
  else if(a==='patch-toggle'){toggleVisualPack();dialog.notice='사용자 테마 상태를 변경했습니다.';render();}
  else if(a==='patch-remove'){removeVisualPack();dialog.notice='기본 MLB 테마로 복원했습니다. 세이브는 그대로입니다.';render();}
  else if(a==='storage'){showDialog('LOCAL PROFILE','브라우저 저장',storageFailed?'현재 브라우저 저장소에 접근할 수 없습니다.':'선호 구단과 프랜차이즈 진행 상황은 이 브라우저에 각각 저장됩니다. 계정 연동은 아직 지원하지 않습니다.');}
  else if(a==='close-dialog'){dialog=null;render();}
 }
-function back(){if(dialog){dialog=null;render();return;}if(screen==='menu')setScreen('title');else if(screen==='favorite'&&profile)setScreen(returnScreen);}
+function back(){if(screen==='career-setup'){careerBack();return;}if(dialog){dialog=null;render();return;}if(screen==='menu')setScreen('title');else if(screen==='favorite'&&profile)setScreen(returnScreen);}
 function focusables(){const scope=dialog?root.querySelector('.bd-dialog'):root;return [...scope.querySelectorAll('button[data-bd-action]:not([disabled])')].filter(el=>el.getClientRects().length);}
 function moveFocus(dx,dy){
  const els=focusables(),current=document.activeElement;if(!els.length)return;if(!els.includes(current)){els[0].focus();return;}
@@ -143,7 +195,7 @@ root.addEventListener('change',async e=>{
  catch(err){if(dialog?.kind==='visuals')dialog.notice='테마 적용 실패: '+err.message;}
  if(screen==='menu')render();
 });
-root.addEventListener('click',e=>{const el=e.target.closest('[data-bd-action]');if(el)activate(el.dataset.bdAction);});
+root.addEventListener('click',e=>{const el=e.target.closest('[data-bd-action]');if(el&&!el.disabled)activate(el.dataset.bdAction);});
 root.addEventListener('focusin',e=>{const el=e.target.closest('[data-mode]');if(el)updateMode(el.dataset.mode);});
 root.addEventListener('pointerover',e=>{const el=e.target.closest('[data-mode]');if(el&&e.pointerType!=='touch')updateMode(el.dataset.mode);});
 document.addEventListener('keydown',e=>{
@@ -156,6 +208,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key.toLowerCase()==='e'){e.preventDefault();cycleTab(1);}
 });
 window.addEventListener('bd27:menu',()=>{tab='play';selectedMode='franchise';setScreen('menu');});
+window.addEventListener('bd27:new-franchise',()=>{openCareerSetup('teams');});
 const pressed=new Set();
 function gamepadLoop(){
  if(screen!=='loading'&&screen!=='franchise'){
@@ -169,9 +222,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.1.8');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
- progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;const t=club(chosen),poster=document.querySelector('.bd-loading-poster');if(t.portrait&&poster){poster.classList.add('bd-loading-patched');poster.innerHTML=cover(t,'loading')+wordmark('bd-loading-wordmark');}await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.1.8');
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.2.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await delay(130);
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.2.0');
  progress(100,'준비 완료');await delay(650);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
