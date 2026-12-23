@@ -81,9 +81,17 @@ export function swapPitchers(t,a,b){
  return true;
 }
 export function preferredReliefRole(inning,lead){return inning>=9&&lead>=1&&lead<=3?'CP':inning>=7&&Math.abs(lead)<=3?'SU':inning<=5?'LRP':'MRP';}
-export function chooseReliever(t,used,inning,lead){
- const preferred=preferredReliefRole(inning,lead);
+export function chooseReliever(t,used,inning,lead,r=()=>.5){
+ const preferred=preferredReliefRole(inning,lead),tight=Math.abs(lead)<=3,low=lead<=-4||lead>=5;
  const pool=t.bullpen.map(slot=>({role:slot.role,p:find(t,slot.id)})).filter(x=>x.p&&!used.has(x.p.id));
- const score=x=>x.p.ovr-(x.p.fatigue||0)*.65+(x.role===preferred?18:0)-(x.role==='CP'&&preferred!=='CP'?17:0)-(x.role==='SU'&&inning<7?10:0)+(x.role==='LRP'&&inning<=5?(x.p.skills.stamina||0)*.12:0);
- return pool.sort((a,b)=>score(b)-score(a)||a.p.id-b.p.id)[0]?.p;
+ const avgG=pool.length?pool.reduce((n,x)=>n+Math.max(0,x.p.stats.G-x.p.stats.GS),0)/pool.length:0;
+ const score=x=>{
+  const fatigue=x.p.fatigue||0,appearances=Math.max(0,x.p.stats.G-x.p.stats.GS);
+  const balance=Math.max(-12,Math.min(14,(avgG-appearances)*.85));
+  const heavy=Math.max(0,appearances-Math.max(10,t.games.length*.47))*1.45;
+  return (x.p.ovr-70)*(low?-.30:tight?.85:.30)-fatigue*.90+(x.role===preferred?(preferred==='CP'?32:16):0)
+  -(x.role==='CP'&&preferred!=='CP'?25:0)-(x.role==='SU'&&(!tight||inning<7)?16:0)
+  +(x.role==='LRP'&&inning<=5?(x.p.skills.stamina||0)*.10:0)+(low&&x.role==='MRP'?8:0)+balance*(low?1.4:tight?.45:1)-Math.min(30,heavy)+r()*13;
+ };
+ return pool.map(x=>({...x,value:score(x)})).sort((a,b)=>b.value-a.value||a.p.id-b.p.id)[0]?.p;
 }

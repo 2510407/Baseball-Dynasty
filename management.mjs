@@ -1,5 +1,5 @@
-import {assignment} from './club-management.mjs?v=0.4.9';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.4.9';
+import {assignment} from './club-management.mjs?v=0.5.0';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.5.0';
 import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.4.9';
 import {visualImage} from './visual-pack.mjs?v=0.4.9';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

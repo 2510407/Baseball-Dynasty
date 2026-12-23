@@ -1,9 +1,9 @@
 // Game-only counting stats, decisions, and a transparent BD27 replacement-level value estimate.
 const pit=p=>['SP','RP'].includes(p.pos);
 const num=n=>Number.isFinite(n)?n:0;
-export const extraStats=()=>({W:0,L:0,SV:0,HLD:0,RA:0});
+export const extraStats=()=>({W:0,L:0,SV:0,HLD:0,RA:0,SB:0,CS:0});
 export function upgradeGameRecords(league){
- let changed=false;
+ let changed=league.recordVersion!==2;league.recordVersion=2;
  if(!Number.isInteger(league.recordingSinceDay)){league.recordingSinceDay=league.day;changed=true;}
  for(const t of league.teams)for(const p of t.roster){
   for(const [key,v] of Object.entries(extraStats()))if(!Number.isFinite(p.stats[key])){p.stats[key]=v;changed=true;}
@@ -24,6 +24,10 @@ export const ipText=outs=>Number.isFinite(outs)?Math.floor(outs/3)+'.'+outs%3:'â
 export function gameRecorder(teams,starts,score){
  const batting=teams.map(t=>t.lineup.map(id=>{const p=t.roster.find(x=>x.id===id);return {id,name:p.name,teamId:t.id,team:t.abbr,pos:t.lineupPositions[t.lineup.indexOf(id)],pa:0,ab:0,r:0,h:0,hr:0,rbi:0,bb:0,k:0};}));
  const bats=new Map(batting.flat().map(p=>[p.id,p]));
+ const enterBatter=(side,p,pos,slot)=>{
+  const row={id:p.id,name:p.name,teamId:teams[side].id,team:teams[side].abbr,pos,slot,sub:true,pa:0,ab:0,r:0,h:0,hr:0,rbi:0,bb:0,k:0};
+  batting[side].push(row);bats.set(p.id,row);
+ };
  const pitching=[[],[]],arms=new Map(),walks=[0,0],errors=[0,0];
  let goAhead=null;
  const enter=(side,p,starter=false,baseCount=0)=>{
@@ -59,5 +63,5 @@ export function gameRecorder(teams,starts,score){
   }
   return {bats:batting,arms:pitching,walks,errors,decisions:{win:{id:w.id,name:w.name,teamId:w.teamId},loss:{id:l.id,name:l.name,teamId:l.teamId},save:fin.decision.includes('SV')?{id:fin.id,name:fin.name,teamId:fin.teamId}:null}};
  };
- return {bats,arms,walks,errors,enter,run,finish};
+ return {bats,arms,walks,errors,enter,enterBatter,run,finish};
 }

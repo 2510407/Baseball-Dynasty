@@ -1,5 +1,5 @@
-import {isPitcher,battingAverage,era,innings,standings} from './engine.mjs?v=0.4.9';
-import {assignment,fitsPosition} from './club-management.mjs?v=0.4.9';
+import {isPitcher,battingAverage,era,innings,standings} from './engine.mjs?v=0.5.0';
+import {assignment,fitsPosition} from './club-management.mjs?v=0.5.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const find=(t,id)=>t.roster.find(p=>p.id===id);
 const valid=v=>typeof v==='number'&&Number.isFinite(v);
@@ -30,7 +30,11 @@ function attributes(p){
  return s.contactR===undefined?[['CONTACT',s.contact],['POWER',s.power],['DISC',s.discipline],['SPEED',s.speed],['FIELD',s.fielding]]:[['CON R',s.contactR],['CON L',s.contactL],['PWR R',s.powerR],['PWR L',s.powerL],['VISION',s.vision],['DISC',s.discipline],['SPEED',s.speed],['FIELD',s.fielding]];
 }
 function chart(metrics,rank=false){
- return '<div class="sc-chart">'+radar(metrics)+'<div class="sc-chart-legend">'+metrics.map(([l,v])=>'<div><small>'+esc(l)+'</small><b>'+esc(valid(v)?(rank?'#'+v:v):'—')+'</b></div>').join('')+'</div></div>';
+ const labels=metrics.map(([l,v],i)=>{
+  const a=-Math.PI/2+2*Math.PI*i/metrics.length,x=50+Math.cos(a)*40,y=50+Math.sin(a)*39;
+  return '<div class="sc-axis-label" style="--x:'+x.toFixed(2)+'%;--y:'+y.toFixed(2)+'%"><small>'+esc(l)+'</small><b>'+esc(valid(v)?(rank?'#'+v:v):'—')+'</b></div>';
+ }).join('');
+ return '<div class="sc-chart sc-labeled-chart" role="img" aria-label="'+esc(metrics.map(([l,v])=>l+' '+v).join(', '))+'">'+radar(metrics)+labels+'</div>';
 }
 function playerCard(t,p,caption,armed){
  if(!p)return '<section class="sc-player-card"><p>선수 없음</p></section>';
@@ -40,34 +44,39 @@ function playerCard(t,p,caption,armed){
 }
 const colHead=labels=>'<div class="sc-column-head">'+labels.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
 function table(title,count,labels,rows,kind){return '<section class="sc-table '+kind+'"><header class="sc-table-title"><h2>'+esc(title)+'</h2><span>'+esc(count)+'</span></header>'+colHead(labels)+'<div class="sc-rows" data-scroll-key="'+kind+'">'+rows+'</div></section>';}
-function row(action,p,selected,cells,cl=''){
- return '<button type="button" data-action="'+action+':'+p.id+'" aria-pressed="'+(selected===p.id)+'" class="sc-row '+(selected===p.id?'armed ':'')+cl+'">'+cells.join('')+'</button>';
+function row(action,p,selected,cells,cl='',target=null,defense=false){
+ const active=target===p.id,html='<button type="button" data-action="'+action+':'+p.id+'" aria-pressed="'+(selected===p.id||active)+'" class="sc-row '+(selected===p.id?'armed ':active?'targeted ':'')+cl+'">'+cells.join('')+'</button>';
+ if(!active)return html;
+ return '<div class="sc-row-target '+(defense?'with-defense':'')+'">'+html+'<div class="sc-target-actions">'+btn('교체','swap-confirm:'+p.id,'sc-confirm')+(defense?btn('수비 위치 교체','defense-confirm:'+p.id,'sc-defense-confirm'):'')+'</div></div>';
 }
 const cell=(v,cl='')=>'<span class="'+cl+'">'+esc(v)+'</span>';
 const nameCell=p=>'<span class="sc-name" title="'+esc(p.name)+'">'+esc(p.name)+'</span>';
 const positionCell=(t,p,starting=false)=>{const pos=assignment(t,p),bad=starting&&!fitsPosition(p,pos);return '<span class="sc-position '+(bad?'sc-out-of-position':'')+'" '+(bad?'title="등록 포지션 외 기용"':'')+'>'+esc(pos)+(bad?'*':'')+'</span>';};
-function comparison(t,starters,bench,selected,compare){
+function comparison(t,starters,bench,selected,compare,target){
+ if(selected!==null&&target!==null)return [find(t,selected),find(t,target)];
  const p=find(t,selected),a=starters.find(x=>x.id===compare?.left)||starters[0],b=bench.find(x=>x.id===compare?.right)||bench[0];
  return [starters.includes(p)?p:a,bench.includes(p)?p:b];
 }
-function commands(selected,mode='swap',extra='',notice=''){
- const text=notice||(selected!==null?'교체할 선수를 선택하세요. 같은 선수를 다시 누르면 취소됩니다.':mode==='defense'?'수비 위치를 바꿀 선발 선수 2명을 선택하세요.':'선수 2명을 차례로 선택해 교체하세요.');
+function commands(selected,target,extra='',notice=''){
+ const text=notice||(target!==null?'교체 버튼을 눌러 확정하세요.':selected!==null?'교체할 대상 선수를 선택하세요.':'선수를 선택한 뒤 교체할 대상을 선택하세요.');
  return '<div class="sc-commands"><span class="sc-command-text" role="status" title="'+esc(text)+'">'+(selected!==null?'<b class="sc-lock">선택됨</b> ':'')+esc(text)+'</span><div class="sc-command-actions">'+extra+(selected!==null?btn('취소','swap-cancel','sc-cancel'):'')+'</div></div>';
 }
-export function dugoutLineup({t,selected,compare,defense=false,notice=''}){
+export function dugoutLineup({t,selected,target=null,compare,notice=''}){
  const starters=t.lineup.map(id=>find(t,id)).filter(Boolean),bench=t.roster.filter(p=>!isPitcher(p)&&!t.lineup.includes(p.id));
- const [a,b]=comparison(t,starters,bench,selected,compare);
- const left=starters.map((p,i)=>row('lineup-select',p,selected,[cell(i+1,'sc-index'),positionCell(t,p,true),cell(p.hand),nameCell(p),cell(p.ovr,'sc-rating')])).join('');
- const right=bench.map(p=>row('lineup-select',p,selected,[cell(p.primaryPos||p.pos,'sc-position'),cell(p.hand),nameCell(p),cell(p.ovr,'sc-rating')],defense?'sc-inactive':'')).join('');
- return '<div class="bd-management sc-screen sc-lineup"><div class="sc-compare">'+playerCard(t,a,'STARTING LINEUP',selected)+playerCard(t,b,'BENCH',selected)+'</div>'+commands(selected,defense?'defense':'swap',btn(defense?'수비 위치 교환 중':'수비 위치 교환','defense-mode',defense?'sc-mode active':'sc-mode'),notice)+'<div class="sc-tables">'+table('선발 타순','DH · ALL MATCHUPS',['#','POS','BATS','PLAYER','OVR'],left,'sc-starters sc-bat-start')+table('벤치',bench.length+'명',['POS','BATS','PLAYER','OVR'],right,'sc-bench sc-bat-bench')+'</div></div>';
+ const [a,b]=comparison(t,starters,bench,selected,compare,target);
+ const left=starters.map((p,i)=>row('lineup-select',p,selected,[cell(i+1,'sc-index'),positionCell(t,p,true),cell(p.hand),nameCell(p),cell(p.ovr,'sc-rating')],'',target,t.lineup.includes(selected))).join('');
+ const right=bench.map(p=>row('lineup-select',p,selected,[cell(p.primaryPos||p.pos,'sc-position'),cell(p.hand),nameCell(p),cell(p.ovr,'sc-rating')],'',target)).join('');
+ const caption=p=>starters.includes(p)?'STARTING LINEUP':'BENCH';
+ return '<div class="bd-management sc-screen sc-lineup"><div class="sc-compare">'+playerCard(t,a,caption(a),selected)+playerCard(t,b,caption(b),target)+'</div>'+commands(selected,target,'',notice)+'<div class="sc-tables">'+table('선발 타순','DH · ALL MATCHUPS',['#','POS','BATS','PLAYER','OVR'],left,'sc-starters sc-bat-start')+table('벤치',bench.length+'명',['POS','BATS','PLAYER','OVR'],right,'sc-bench sc-bat-bench')+'</div></div>';
 }
-export function dugoutRotation({t,selected,compare,notice=''}){
+export function dugoutRotation({t,selected,target=null,compare,notice=''}){
  const starters=t.rotation.map(id=>find(t,id)).filter(Boolean),bullpen=t.bullpen.map(slot=>find(t,slot.id)).filter(Boolean);
- const next=t.rotation[t.rotationIndex%t.rotation.length], [a,b]=comparison(t,starters,bullpen,selected,{left:compare?.left??next,right:compare?.right});
- const left=starters.map((p,i)=>row('rotation-select',p,selected,[cell(i+1,'sc-index'),cell(p.id===next?'NEXT':'—','sc-next-label'),cell(p.hand),nameCell(p),cell(p.ovr,'sc-rating'),cell(energy(p)+'%','sc-energy')],p.id===next?'next-starter':'')).join('');
- const right=t.bullpen.map(slot=>{const p=find(t,slot.id);return p?row('rotation-select',p,selected,[cell(slot.role,'sc-position sc-role-'+slot.role),cell(p.hand),nameCell(p),cell(p.ovr,'sc-rating'),cell(energy(p)+'%','sc-energy')]):'';}).join('');
- const target=selected!==null&&starters.some(p=>p.id===selected)?selected:a?.id;
- return '<div class="bd-management sc-screen sc-rotation"><div class="sc-compare">'+playerCard(t,a,'STARTING ROTATION',selected)+playerCard(t,b,'BULLPEN',selected)+'</div>'+commands(selected,'swap',btn('다음 선발 지정','starter:'+t.rotation.indexOf(target),'sc-mode',target===next||!starters.some(p=>p.id===target)),notice)+'<div class="sc-tables">'+table('5인 선발 로테이션','STARTERS',['#','NEXT','HAND','PLAYER','OVR','체력'],left,'sc-starters sc-pitch-start')+table('불펜','LRP · MRP · SU · CP',['ROLE','HAND','PLAYER','OVR','체력'],right,'sc-bench sc-pitch-bench')+'</div></div>';
+ const next=t.rotation[t.rotationIndex%t.rotation.length], [a,b]=comparison(t,starters,bullpen,selected,{left:compare?.left??next,right:compare?.right},target);
+ const left=starters.map((p,i)=>row('rotation-select',p,selected,[cell(i+1,'sc-index'),cell(p.id===next?'NEXT':'—','sc-next-label'),cell(p.hand),nameCell(p),cell(p.ovr,'sc-rating'),cell(energy(p)+'%','sc-energy')],p.id===next?'next-starter':'',target)).join('');
+ const right=t.bullpen.map(slot=>{const p=find(t,slot.id);return p?row('rotation-select',p,selected,[cell(slot.role,'sc-position sc-role-'+slot.role),cell(p.hand),nameCell(p),cell(p.ovr,'sc-rating'),cell(energy(p)+'%','sc-energy')],'',target):'';}).join('');
+ const chosen=selected!==null&&starters.some(p=>p.id===selected)?selected:starters.includes(a)?a?.id:next;
+ const caption=p=>starters.includes(p)?'STARTING ROTATION':'BULLPEN';
+ return '<div class="bd-management sc-screen sc-rotation"><div class="sc-compare">'+playerCard(t,a,caption(a),selected)+playerCard(t,b,caption(b),target)+'</div>'+commands(selected,target,btn('다음 선발 지정','starter:'+t.rotation.indexOf(chosen),'sc-mode',chosen===next||!starters.some(p=>p.id===chosen)),notice)+'<div class="sc-tables">'+table('5인 선발 로테이션','STARTERS',['#','NEXT','HAND','PLAYER','OVR','체력'],left,'sc-starters sc-pitch-start')+table('불펜','LRP · MRP · SU · CP',['ROLE','HAND','PLAYER','OVR','체력'],right,'sc-bench sc-pitch-bench')+'</div></div>';
 }
 const totals=(ps,keys)=>Object.fromEntries(keys.map(k=>[k,ps.reduce((n,p)=>n+(Number(p.stats?.[k])||0),0)]));
 export function teamSummary(t){

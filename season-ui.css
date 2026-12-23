@@ -1,0 +1,66 @@
+/* One-screen franchise calendar and category leaderboards. */
+#app .bd-detail:is([data-view="schedule"],[data-view="stats"]) .bd-detail-content{overflow:hidden}
+#app .bd-detail:is([data-view="schedule"],[data-view="stats"]) .content{height:100%;display:flex;flex-direction:column;min-height:0;max-width:1740px;padding:clamp(6px,1.5dvh,17px) 3vw}
+.bd-season-calendar,.bd-leaders{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,1dvh,10px);color:#edf5fb;font-variant-numeric:tabular-nums}
+.bd-season-head{display:flex;align-items:center;justify-content:space-between;flex:none;gap:8px}
+.bd-season-head small{font:800 clamp(8px,.82vw,12px)/1.2 system-ui;letter-spacing:.11em;color:#a7c4d6}
+.bd-season-head h2{font:850 italic clamp(19px,4.1dvh,42px)/1.05 var(--bd-display),Arial;margin:0;color:#f4f8fc;text-transform:uppercase}
+.bd-season-head h2 span{font-size:.6em;color:#9cc2dc;margin-left:6px}
+.bd-season-head nav,.bd-leader-type{display:flex;gap:4px}
+.bd-season-head button,.bd-leader-tabs button{border:1px solid #83a0b4;background:#1b374c;color:#e6f2fa;padding:clamp(4px,.8dvh,10px) clamp(7px,1.2vw,18px);font-size:clamp(10px,1.1vw,16px);font-weight:850;white-space:nowrap;line-height:1.05}
+.bd-season-head button:disabled{opacity:.45}.bd-season-head button.active,.bd-leader-tabs button.active{background:linear-gradient(100deg,var(--club-fill,#245679),var(--club-shadow,#163c56));border-color:var(--club-edge,#b6d9eb);box-shadow:inset 0 -3px var(--club-edge,#a3d2ed)}
+.bd-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(var(--weeks),minmax(0,1fr));flex:1;min-height:0;gap:2px;background:#7798ab;border:1px solid #8aa5b7;overflow:hidden}
+.bd-cal-weekday{text-align:center;background:#16364b;font:850 clamp(9px,1vw,14px)/1 var(--bd-display),Arial;padding:5px;color:#d6e9f4;letter-spacing:.08em}
+.bd-cal-cell{min-width:0;min-height:0;background:linear-gradient(130deg,#e2eef4,#c7dce9);color:#173349;padding:clamp(3px,.75dvh,9px);display:flex;flex-direction:column;justify-content:space-between;gap:1px;overflow:hidden}
+.bd-cal-cell.other{background:#162f43}.bd-cal-cell.off{background:#b4c8d5;color:#5c778a}.bd-cal-cell.today{box-shadow:inset 0 0 0 2px var(--club-edge,#86d2f4);background:linear-gradient(130deg,var(--club-fill,#286486),var(--club-shadow,#14354c));color:#fff}
+.bd-cal-date{display:flex;justify-content:space-between;align-items:center;gap:3px;line-height:1}
+.bd-cal-date b,.bd-cal-day{font:850 clamp(12px,2.2dvh,25px)/1 var(--bd-display),Arial}
+.bd-cal-date small{font-weight:800;letter-spacing:.06em;font-size:clamp(7px,.75vw,11px)}
+.bd-cal-opp{display:flex;gap:clamp(3px,.5vw,8px);min-width:0;align-items:center;line-height:1;font-size:clamp(10px,1.2vw,17px)}
+.bd-cal-opp .teammark{width:clamp(16px,3.5dvh,34px)!important;height:clamp(16px,3.5dvh,34px)!important;flex:none;border-radius:2px}
+.bd-cal-result{margin-left:auto;font-family:var(--bd-display);font-size:clamp(11px,1.55vw,20px);white-space:nowrap}
+.bd-cal-cell.won .bd-cal-result{color:#176044}.bd-cal-cell.lost .bd-cal-result{color:#9b303a}
+.bd-cal-starter{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:clamp(8px,.84vw,13px);line-height:1.1;font-weight:750;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bd-cal-starter i{font-style:normal;background:#123d57;color:#fff;padding:1px 3px;font-size:.8em;flex:none}
+.bd-cal-off{margin:auto;font-weight:800;font-size:clamp(7px,.9vw,12px)}
+.bd-cal-forecast{flex:none;min-width:0;background:#102b3ee6;padding:4px 7px;border-top:1px solid #7798ad;display:flex;flex-direction:column;gap:4px}
+.bd-cal-forecast>b{font-size:clamp(8px,.9vw,13px);color:#b8d1e0}
+.bd-cal-preds{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+.bd-cal-pred{min-width:0;display:flex;flex-wrap:wrap;gap:2px 4px;border-left:2px solid #79a6c0;padding-left:4px;font-size:clamp(8px,.78vw,12px);line-height:1.05}.bd-cal-pred span{color:#8ebcda}.bd-cal-pred strong{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-leaders{touch-action:pan-y}.bd-leader-tabs{display:flex;gap:3px;flex:none;align-items:stretch}.bd-leader-tabs>button:not(:first-child):not(:nth-last-child(2)){flex:1;min-width:0}.bd-leader-type{margin-left:auto}
+.bd-leader-table{flex:1;min-height:0;background:#ccdeea;color:#142f45;border:1px solid #a5becf;display:flex;flex-direction:column}
+.bd-leader-row{width:100%;display:grid;grid-template-columns:minmax(35px,.6fr) minmax(60px,1fr) minmax(33px,.6fr) minmax(0,3.7fr) minmax(65px,1fr);align-items:center;gap:7px;padding:clamp(3px,.75dvh,8px) 1.1vw;text-align:left;font-size:clamp(11px,1.5vw,21px);border:0;border-bottom:1px solid #a4bbca;line-height:1.1;color:#17374e;background:#e2edf4}
+.bd-leader-row:nth-child(even){background:#cedeeb}.bd-leader-row.mine{box-shadow:inset 4px 0 var(--club-edge,#91c3ed);background:#b2cfe0}.bd-leader-row:hover,.bd-leader-row:focus-visible{background:#315e7c;color:#fff}
+.bd-leader-row>span:nth-child(2){display:flex;align-items:center;gap:5px;font-weight:750}.bd-leader-row .teammark{width:clamp(18px,3.5dvh,36px)!important;height:clamp(18px,3.5dvh,36px)!important;flex:none}
+.bd-leader-row>strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bd-leader-row>b:last-child{text-align:right;font-family:var(--bd-display);font-size:1.2em}
+.bd-leader-col{color:#d7e9f1;background:#193c53!important;font-size:clamp(8px,.92vw,13px);font-weight:850;flex:none}.bd-leader-col>span:last-child{text-align:right}
+.bd-leader-scroll{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}.bd-leader-foot{flex:none;text-align:right;color:#bed6e6;font-size:clamp(9px,.9vw,13px);min-height:1em}.bd-leader-empty{padding:30px;text-align:center;color:#44637b}
+#app .bd-player-hero{grid-template-columns:minmax(0,.25fr) minmax(0,1fr);align-items:stretch}
+#app .bd-player-hero.pitcher-hero{grid-template-columns:minmax(0,.29fr) minmax(0,.94fr) minmax(0,.56fr)}
+#app .bd-player-art{height:100%;width:100%;max-width:clamp(110px,27dvh,250px);justify-self:center;border:2px solid #93b1c9;border-radius:5px;isolation:isolate}
+#app .bd-player-art.tier-diamond{border-color:#bde9ee;background:linear-gradient(150deg,#132b44,#41677d 45%,#212e55 75%,#5b6f92)}
+#app .bd-player-art.tier-gold{border-color:#cdb472;background:linear-gradient(150deg,#584a2a,#947846,#2f3541)}
+#app .bd-player-art.tier-silver{border-color:#c9d9e5;background:linear-gradient(150deg,#4f6271,#879dab,#243947)}
+#app .bd-player-art.tier-bronze{border-color:#ba9277;background:linear-gradient(150deg,#604536,#ad8260,#302f3a)}
+#app .bd-player-art.tier-black{border-color:#596578;background:linear-gradient(150deg,#161e2a,#39414e,#0d1621)}
+.bd-card-tier{position:absolute;z-index:4;right:5px;top:5px;width:clamp(32px,6.8dvh,64px);height:clamp(32px,6.8dvh,64px);display:grid;place-items:center;clip-path:polygon(50% 0,94% 24%,94% 76%,50% 100%,6% 76%,6% 24%);background:#1a2230;color:white;filter:drop-shadow(0 2px 3px #06131c80)}
+.bd-card-tier b{font:900 italic clamp(18px,4.3dvh,40px)/1 var(--bd-display);text-shadow:0 1px 2px #06131c80}
+.bd-card-tier.tier-diamond{background:linear-gradient(138deg,#f3fcff 0%,#88c8df 19%,#d9d3f3 35%,#6689a7 47%,#ecf6f7 61%,#9abce1 77%,#cbb7dd 100%);color:#102d49}.bd-card-tier.tier-diamond b{text-shadow:0 1px #f2faff}
+.bd-card-tier.tier-gold{background:linear-gradient(135deg,#fff1b7,#bd9444 51%,#f9d994);color:#382813}.bd-card-tier.tier-silver{background:linear-gradient(135deg,#fff,#8297a9 50%,#e4eaf0);color:#192e41}.bd-card-tier.tier-bronze{background:linear-gradient(135deg,#f6c7a5,#a16d4d 55%,#dba37e);color:#35251b}
+#app .bd-player-portrait{padding-top:5px}#app .bd-player-photo{object-fit:contain;object-position:center bottom;mask-image:linear-gradient(to bottom,#000 82%,transparent 100%)}
+.bd-velocity-panel{align-self:center;min-width:0;padding:clamp(5px,1vw,15px);background:#162e43;color:#edf6ff;border:1px solid #7f9aad;box-shadow:0 4px 12px #10283b40}
+.bd-velocity-panel h2{font:850 italic clamp(12px,2.15vw,26px)/1 var(--bd-display);margin:0 0 clamp(5px,1.4dvh,14px);color:#eef7ff}
+.bd-velocity-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(20px,.9fr) minmax(40px,.68fr);align-items:center;gap:4px;margin:clamp(3px,1dvh,10px) 0;font-size:clamp(9px,.9vw,14px);line-height:1.05}
+.bd-velocity-row>strong{font-weight:750}.bd-velocity-row>b{text-align:right;font-family:var(--bd-display);font-size:clamp(11px,1.35vw,20px);white-space:nowrap}.bd-velocity-row small{font-size:.65em}
+.bd-velocity-track{height:clamp(5px,1.2dvh,10px);border:1px solid #92aec2;background:#091a2a;overflow:hidden}.bd-velocity-track i{height:100%;display:block;background:linear-gradient(90deg,#568bb5,#98d5e9 55%,#dfb77f 88%,#e87864)}
+.gc-sub{font-size:.7em;color:#5a7b91;font-weight:850}
+@media(orientation:landscape) and (max-height:600px){
+ .bd-season-head small{font-size:8px}.bd-season-head h2{font-size:clamp(17px,4.5dvh,28px)}.bd-season-head button,.bd-leader-tabs button{padding:3px 7px;font-size:clamp(8px,1.2vw,12px)}
+ .bd-cal-grid{gap:1px}.bd-cal-weekday{padding:3px;font-size:8px}.bd-cal-cell{padding:2px 3px}.bd-cal-date b,.bd-cal-day{font-size:11px}.bd-cal-date small{font-size:6.5px}.bd-cal-opp{font-size:9px}.bd-cal-opp .teammark{width:15px!important;height:15px!important}.bd-cal-starter{font-size:7px}.bd-cal-result{font-size:10px}.bd-cal-forecast{padding:3px 4px;gap:2px}.bd-cal-forecast>b{font-size:8px}.bd-cal-pred{font-size:7px}
+ #app .bd-player-art{max-width:clamp(74px,25dvh,145px)}#app .bd-player-hero.pitcher-hero{grid-template-columns:minmax(0,.28fr) minmax(0,1fr) minmax(0,.64fr);gap:6px}
+ .bd-card-tier{width:clamp(25px,7dvh,40px);height:clamp(25px,7dvh,40px);top:3px;right:3px}.bd-card-tier b{font-size:clamp(15px,4.7dvh,24px)}
+ .bd-velocity-panel{padding:5px}.bd-velocity-panel h2{font-size:clamp(10px,1.5vw,16px);margin-bottom:4px}.bd-velocity-row{font-size:clamp(7px,1vw,10px);margin:3px 0;gap:3px}.bd-velocity-row>b{font-size:clamp(9px,1.2vw,13px)}
+}
+.bd-cal-pred strong{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
+#app .bd-match-team-info>strong{overflow-wrap:normal;word-break:normal;font-size:clamp(10px,min(6.6cqi,15cqh),37px)}
+@media(orientation:landscape) and (max-height:600px){#app .bd-match-team-info>strong{font-size:clamp(9px,min(6.6cqi,15cqh),17px)}}

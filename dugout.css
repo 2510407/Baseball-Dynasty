@@ -180,3 +180,30 @@
 @media(orientation:landscape) and (max-height:520px){
  .sc-screen{--sc-min-row:clamp(17px,4.1dvh,23px)}
 }
+
+/* Axis labels live at the corresponding radar vertices, never in a detached legend. */
+.sc-player-data{grid-template-columns:minmax(0,.52fr) minmax(0,1fr)}
+.sc-chart.sc-labeled-chart{position:relative;display:block;isolation:isolate;width:100%;height:clamp(124px,24dvh,230px);max-width:390px;justify-self:center}
+.sc-labeled-chart .sc-radar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(57%,clamp(70px,14.5dvh,155px));max-width:none}
+.sc-axis-label{position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;line-height:1;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #091b2c}
+.sc-axis-label small{font-size:clamp(8px,1vw,12px);color:#b9d4e3;font-weight:850}
+.sc-axis-label b{color:#f9df9b;font-family:var(--bd-display);font-size:clamp(13px,2.5dvh,25px);font-weight:850}
+.sc-axis-label:nth-last-child(-n+3) b{color:#9fdef2}
+.sc-team-summary .sc-labeled-chart{height:clamp(100px,22dvh,200px)}
+.sc-row-target{min-height:0;position:relative;display:block}
+.sc-row-target>.sc-row{height:100%;background:#b4d2e6!important;box-shadow:inset 3px 0 #5485ad}
+.sc-target-actions{position:absolute;right:clamp(36px,5.1vw,73px);top:50%;transform:translateY(-50%);display:flex;gap:3px;align-items:center}
+.sc-rotation .sc-target-actions{right:clamp(68px,10vw,137px)}
+.sc-target-actions .sc-button{background:#173d56;color:#fff;border:1px solid #6d97b4;padding:3px 6px;font-size:clamp(8px,.86vw,12px);line-height:1.15;white-space:nowrap}
+.sc-target-actions .sc-defense-confirm{background:#e3ebf3;color:#18364d;border-color:#8da9ba}
+.sc-row-target .sc-name{padding-right:48px}.sc-row-target.with-defense .sc-name{padding-right:132px}
+@media(orientation:landscape) and (max-height:600px){
+ .sc-player-data{grid-template-columns:minmax(0,.57fr) minmax(0,1fr)}
+ .sc-player-card .sc-chart.sc-labeled-chart{height:clamp(74px,24dvh,140px);max-width:250px}
+ .sc-labeled-chart .sc-radar,.sc-player-card .sc-labeled-chart .sc-radar{width:min(49%,clamp(36px,14dvh,84px));max-width:none}
+ .sc-axis-label small{font-size:clamp(6.5px,1vw,10px)}.sc-axis-label b{font-size:clamp(9px,2.8dvh,16px)}
+ .sc-team-summary .sc-labeled-chart{height:clamp(75px,23dvh,130px)}
+ .sc-target-actions{right:36px}.sc-rotation .sc-target-actions{right:69px}
+ .sc-target-actions .sc-button{padding:2px 3px;font-size:8px}
+ .sc-row-target .sc-name{padding-right:31px}.sc-row-target.with-defense .sc-name{padding-right:87px}
+}

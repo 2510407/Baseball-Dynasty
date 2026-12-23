@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague,simulateGame,random,advanceDay,isPitcher} from './engine.mjs?v=0.4.9';
-import {swapPitchers} from './club-management.mjs?v=0.4.9';
-import {extraStats,estimatedWAR,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.4.9';
+import {createLeague,simulateGame,random,advanceDay,isPitcher} from './engine.mjs?v=0.5.0';
+import {swapPitchers} from './club-management.mjs?v=0.5.0';
+import {extraStats,estimatedWAR,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.5.0';
 const data=JSON.parse(gunzipSync(readFileSync(new URL('./data/mlb-roster-2026.json.gz',import.meta.url))));
 const league=createLeague(2027,25,data),home=league.teams[25],away=league.teams[24];
 const r=random(777),sum=(xs,k)=>xs.reduce((v,x)=>v+x[k],0);
@@ -17,7 +17,7 @@ for(let i=0;i<30;i++){
  assert.equal(g.arms[1][0].id,expected);assert.equal(home.rotationIndex,(cursor+1)%5);
  for(let side=0;side<2;side++){
   const b=g.bats[side],p=g.arms[side],op=g.arms[1-side];
-  assert.equal(b.length,9);assert.equal(sum(b,'r'),g.score[side]);assert.equal(sum(b,'h'),g.hits[side]);assert.equal(sum(b,'bb'),g.walks[side]);
+  assert(b.length>=9&&b.length<=11);assert.equal(new Set(b.map(x=>x.id)).size,b.length);assert.equal(sum(b,'r'),g.score[side]);assert.equal(sum(b,'h'),g.hits[side]);assert.equal(sum(b,'bb'),g.walks[side]);
   assert.equal(sum(op,'r'),g.score[side]);assert.equal(sum(op,'h'),g.hits[side]);assert.equal(sum(op,'bb'),g.walks[side]);assert.equal(sum(op,'k'),sum(b,'k'));assert(sum(b,'rbi')<=g.score[side]);
   assert(p.every(x=>x.er<=x.r&&x.ip>=0));assert.equal(sum(p,'pitches'),g.playByPlay.filter(x=>x.half===(side?'Top':'Bot')).length);
   assert.equal(p.filter(x=>x.starter).length,1);assert.equal(new Set(p.map(x=>x.id)).size,p.length);

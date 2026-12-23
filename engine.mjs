@@ -1,9 +1,9 @@
 // BD27 — deterministic, dependency-free simulation core.
-import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.4.9';
-import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.4.9';
+import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.5.0';
+import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.5.0';
 import {pitchTypes,pickPitch} from './pitch-model.mjs?v=3';
 import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.4.9';
-export const VERSION = '0.4.9';
+export const VERSION = '0.5.0';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -87,7 +87,7 @@ export function createLeague(seed=Date.now(), userTeam=0, mlbRoster=null){
     ensureClubManagement(team);return team;
   });
   const schedule=generateSchedule(r);
-  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,recordingSinceDay:0,teams,schedule,lastGame:null,...(mlbRoster?{rosterData:{type:"mlb",season:mlbRoster.season,asOf:mlbRoster.asOf,source:mlbRoster.source,ratingRevision:3}}:{})};
+  return {schema:SCHEMA,season:2027,seed:seed>>>0,rng:r.state(),userTeam,day:0,recordingSinceDay:0,recordVersion:2,teams,schedule,lastGame:null,...(mlbRoster?{rosterData:{type:"mlb",season:mlbRoster.season,asOf:mlbRoster.asOf,source:mlbRoster.source,ratingRevision:3}}:{})};
 }
 // Migrate only real-player ratings in a loaded career. Stats, team state, lineup,
  // rotation, draft assignments and schedule are deliberately untouched.
@@ -120,7 +120,7 @@ function platePitch(r,b,p,bp,count,fielding,risp=false){
   const stuff=t.k9===undefined?t.stuff:.78*t.stuff+.22*kSkill;
   const clutch=risp?((s.clutch??65)-(t.pitchClutch??65)):0;
   const vision=(s.vision??65)-65;
-  const fatigue=Math.max(0,bp.pitches-(bp.starter?55+t.stamina*.42:12+t.stamina*.25))*0.004+bp.startFatigue*.0025;
+  const fatigue=Math.max(0,bp.pitches-(bp.starter?42+t.stamina*.36:9+t.stamina*.22))*0.005+bp.startFatigue*.0025;
   const platoon=s.contactL!==undefined&&s.contactR!==undefined?0:(b.hand==='S'||b.hand!==p.hand?.035:-.025);
   const zone=r()<clamp(.50+(command-65)*.003+(count.balls===3?.105:0)-(count.strikes===2?.04:0)-fatigue*.18,.31,.72);
   const swing=r()<clamp((zone?.69:.30)+(65-s.discipline)*.005+(count.strikes===2?.095:0)-(count.balls===3?.15:0),.08,.94);
@@ -129,7 +129,7 @@ function platePitch(r,b,p,bp,count,fielding,risp=false){
   const velocityEffect=p.pitchArsenal?.length?clamp(mph-pitch.speed,83,104):t.velocity;
   if(!zone&&!swing)return {...detail,type:r()<.003?'HBP':'ball'};
   if(!swing)return {...detail,type:'strike'};
-  const contact=clamp((zone?.86:.67)+(batContact-65)*.005-(stuff-65)*.0035+vision*.00065+clutch*.00065-(velocityEffect-92)*.009-(movement-65)*.0018-pitch.whiff+fatigue+platoon,.28,.96);
+  const contact=clamp((zone?.88:.70)+(batContact-65)*.005-(stuff-65)*.0030+vision*.00065+clutch*.00065-(velocityEffect-92)*.0065-(movement-65)*.0018-pitch.whiff+fatigue+platoon,.28,.96);
   if(r()>contact)return {...detail,type:'whiff'};
   if(r()<.47)return {...detail,type:'foul'};
   const hr=clamp(.046+(batPower-65)*.0017-(movement-65)*.0007-(t.hr9===undefined?(t.movement-65)*.0002:(t.hr9-65)*.0002)+fatigue*.08+platoon*.08,.009,.14);
@@ -138,26 +138,47 @@ function platePitch(r,b,p,bp,count,fielding,risp=false){
   if(r()<hit){const n=r();return {...detail,type:n<.018+(s.speed-65)*.00065?'3B':n<.23+(batPower-65)*.002?'2B':'1B'};}
   return {...detail,type:r()<.48?'groundout':'flyout'};
 }
-function activePitcher(team,starter){return {player:starter,starter:true,pitches:0,startFatigue:starter.fatigue,used:new Set([starter.id])};}
-function changePitcher(team,bp,inning,lead){
-  const p=bp.player,role=assignment(team,p);
-  const limit=bp.starter?65+p.skills.stamina*.42:role==='LRP'?22+p.skills.stamina*.55:12+p.skills.stamina*.43;
-  // A fresh closer can take over at the beginning of a save situation.
-  const closer=team.bullpen.find(x=>x.role==='CP'),cp=closer&&player(team,closer.id);
-  const saveChance=!bp.starter&&preferredReliefRole(inning,lead)==='CP'&&cp&&!bp.used.has(cp.id)&&cp.fatigue<45;
-  if(!saveChance&&bp.pitches<limit&&!(bp.pitches>20&&bp.startFatigue>55))return;
-  const next=saveChance?cp:chooseReliever(team,bp.used,inning,lead);
-  if(!next)return;
-  p.fatigue=clamp(p.fatigue+bp.pitches*(bp.starter?.66:1.45),0,100);
-  bp.used.add(next.id);next.stats.G++;bp.player=next;bp.starter=false;bp.pitches=0;bp.startFatigue=next.fatigue;return next;
+function activePitcher(team,starter){return {player:starter,starter:true,pitches:0,outs:0,batters:0,runs:0,startFatigue:starter.fatigue,used:new Set([starter.id])};}
+function changePitcher(team,bp,inning,lead,r,baseCount,inningOuts){
+ const p=bp.player,role=assignment(team,p),stamina=p.skills.stamina||65;
+ const limit=bp.starter?Math.max(60,68+stamina*.28-bp.startFatigue*.22):role==='LRP'?31+stamina*.33:22+stamina*.28;
+ const closer=team.bullpen.find(x=>x.role==='CP'),cp=closer&&player(team,closer.id);
+ const saveChance=inningOuts===0&&!bp.starter&&preferredReliefRole(inning,lead)==='CP'&&cp&&!bp.used.has(cp.id)&&cp.fatigue<48&&(cp.stats.G-cp.stats.GS)<Math.max(10,team.games.length*.53);
+ // Quick hook when struggling, third-time-through protection, and role-based workload.
+ const trouble=bp.starter&&(bp.runs>=5&&bp.pitches>=43||bp.runs>=4&&bp.pitches>=60||bp.runs>=3&&baseCount>=2&&bp.pitches>=68);
+ const longStart=bp.starter&&bp.outs>=(p.ovr>=88&&bp.runs<=1?21:18)&&bp.batters>=22;
+ const reliefDone=!bp.starter&&bp.batters>=3&&(role==='LRP'?bp.outs>=7:role==='MRP'?bp.outs>=4&&inningOuts===0:bp.outs>=3&&inningOuts===0);
+ const tiring=bp.pitches>=limit||(bp.startFatigue>58&&bp.pitches>=18);
+ if(!saveChance&&!trouble&&!longStart&&!reliefDone&&!tiring)return;
+ if(!bp.starter&&bp.batters<3&&inningOuts!==0)return; // three-batter minimum, unless the prior half ended
+ const next=saveChance?cp:chooseReliever(team,bp.used,inning,lead,r);
+ if(!next)return;
+ p.fatigue=clamp(p.fatigue+bp.pitches*(bp.starter?.84:1.85),0,100);
+ bp.used.add(next.id);next.stats.G++;bp.player=next;bp.starter=false;bp.pitches=0;bp.outs=0;bp.batters=0;bp.runs=0;bp.startFatigue=next.fatigue;return next;
+}
+function pinchHit(team,order,slot,used,inning,lead,pitcher,r){
+ if(inning<6||used.size>=2)return null;
+ const current=player(team,order[slot]);if(!team.lineup.includes(current.id))return null;
+ const pos=team.lineupPositions[slot],side=pitcher.hand==='L'?'L':'R';
+ const ability=p=>.65*(p.skills['contact'+side]??p.skills.contact)+.35*(p.skills['power'+side]??p.skills.power);
+ const pool=team.roster.filter(p=>!isPitcher(p)&&!team.lineup.includes(p.id)&&!used.has(p.id)&&fitsPosition(p,pos));
+ if(!pool.length)return null;
+ const close=Math.abs(lead)<=3;
+ const underuse=p=>clamp((team.games.length*.24-(p.stats.PA||0))*.8,0,22);
+ const candidates=pool.map(p=>({p,delta:ability(p)-ability(current),value:(ability(p)-ability(current))*(close?1:.55)+Math.max(-12,12-(p.stats.PA||0)*.14)+underuse(p)*(close?.2:1)+r()*18})).sort((a,b)=>b.value-a.value);
+ const best=candidates[0];
+ if(close&&best.delta<-5)return null;
+ const chance=close?clamp(.035+best.delta*.009,.015,.21):clamp(.15+best.delta*.003+underuse(best.p)*.005,.07,.29);
+ return r()<chance?best.p:null;
 }
 export function simulateGame(league,fixture,r,record=false){
-  if(!Number.isInteger(league.recordingSinceDay))upgradeGameRecords(league);
+  if(!Number.isInteger(league.recordingSinceDay)||league.recordVersion!==2)upgradeGameRecords(league);
   const away=league.teams[fixture.away],home=league.teams[fixture.home],teams=[away,home];
   const starts=teams.map(t=>{ensureClubManagement(t);const index=((Number.isInteger(t.rotationIndex)?t.rotationIndex:0)%t.rotation.length+t.rotation.length)%t.rotation.length;const p=player(t,t.rotation[index]);t.rotationIndex=(index+1)%t.rotation.length;p.stats.G++;p.stats.GS++;return p;});
   const now=teams.map((t,i)=>activePitcher(t,starts[i]));
   const order=[0,0],score=[0,0],hits=[0,0],line=[[],[]],log=[],playByPlay=[];
   const records=gameRecorder(teams,starts,score);
+  const battingOrders=teams.map(t=>t.lineup.slice()),subs=[new Set(),new Set()];
   const fielding=teams.map(t=>avg(t.lineup.map((id,i)=>({p:player(t,id),pos:t.lineupPositions[i]})).filter(x=>x.pos!=='DH').map(({p,pos})=>Math.max(0,p.skills.fielding-(fitsPosition(p,pos)?0:12)))));
   for(const t of teams)for(const id of t.lineup)player(t,id).stats.G++;
   let inn=1;
@@ -168,19 +189,32 @@ export function simulateGame(league,fixture,r,record=false){
       const batTeam=teams[side],defTeam=teams[1-side],bp=now[1-side];
       const before=score[side];
       let outs=0,virtualOuts=0,bases=[null,null,null],pa=0;
-      if(inn>=10){const prev=(order[side]+8)%9;bases[1]={p:player(batTeam,batTeam.lineup[prev]),pitcher:null,earned:false};}
+      if(inn>=10){const prev=(order[side]+8)%9;bases[1]={p:player(batTeam,battingOrders[side][prev]),pitcher:null,earned:false};}
       const run=(runner,batter,rbi=true,homeRun=false)=>{
         if(!runner||(!homeRun&&side===1&&inn>=9&&score[1]>score[0]))return;
         const responsible=runner.pitcher||bp.player,earned=runner.earned!==false&&virtualOuts<3;
-        score[side]++;runner.p.stats.R++;responsible.stats.RA=(responsible.stats.RA||0)+1;
+        score[side]++;if(responsible.id===bp.player.id)bp.runs++;runner.p.stats.R++;responsible.stats.RA=(responsible.stats.RA||0)+1;
         if(earned)responsible.stats.ER++;if(rbi)batter.stats.RBI++;
         records.run(side,runner.p,batter,rbi,earned,responsible,now[side].player);
       };
       while(outs<3&&pa++<100){
-        const replacement=changePitcher(defTeam,bp,inn,score[1-side]-score[side]);
+        const replacement=changePitcher(defTeam,bp,inn,score[1-side]-score[side],r,bases.filter(Boolean).length,outs);
         if(replacement)records.enter(1-side,replacement,false,bases.filter(Boolean).length);
         if(pa===1&&inn>=10&&bases[1]&&!bases[1].pitcher)bases[1].pitcher=bp.player;
-        const batter=player(batTeam,batTeam.lineup[order[side]]),pitcher=bp.player;
+        const pitcher=bp.player;
+        const sub=pinchHit(batTeam,battingOrders[side],order[side],subs[side],inn,score[side]-score[1-side],pitcher,r);
+        if(sub){battingOrders[side][order[side]]=sub.id;subs[side].add(sub.id);sub.stats.G++;records.enterBatter(side,sub,batTeam.lineupPositions[order[side]],order[side]);fielding[side]=avg(battingOrders[side].map((id,i)=>({p:player(batTeam,id),pos:batTeam.lineupPositions[i]})).filter(x=>x.pos!=='DH').map(({p,pos})=>Math.max(0,p.skills.fielding-(fitsPosition(p,pos)?0:12))));note('대타 · '+sub.name);}
+        const batter=player(batTeam,battingOrders[side][order[side]]);
+        // Steal attempts between plate appearances; count successful steals and outs.
+        if(bases[0]&&!bases[1]&&outs<3){
+          const runner=bases[0],speed=runner.p.skills.speed||50,catcher=player(defTeam,battingOrders[1-side][defTeam.lineupPositions.indexOf('C')]);
+          if(r()<clamp(.048+(speed-60)*.003,.005,.16)){
+            if(r()<clamp(.75+(speed-65)*.003-(catcher?.skills.fielding-65||0)*.0015,.51,.91)){
+              bases[1]=runner;bases[0]=null;runner.p.stats.SB=(runner.p.stats.SB||0)+1;note('도루 · '+runner.p.name);
+            }else{bases[0]=null;runner.p.stats.CS=(runner.p.stats.CS||0)+1;outs++;virtualOuts++;pitcher.stats.IPouts++;records.arms.get(pitcher.id).ip++;bp.outs++;note('도루 실패 · '+runner.p.name);if(outs===3)break;}
+          }
+        }
+        const outsBefore=outs;bp.batters++;
         const bs=batter.stats,ps=pitcher.stats;
         const runner={p:batter,pitcher,earned:true};
         const row=records.bats.get(batter.id),pr=records.arms.get(pitcher.id);
@@ -232,6 +266,7 @@ export function simulateGame(league,fixture,r,record=false){
             }
           }
           }
+        bp.outs+=outs-outsBefore;
         note(inn+(side===0?'초':'말')+' · '+batter.name+' '+type+' · '+outs+' OUT · '+score[0]+'–'+score[1]);
         if(side===1&&inn>=9&&score[1]>score[0])break;
       }
@@ -242,7 +277,7 @@ export function simulateGame(league,fixture,r,record=false){
   if(score[0]===score[1])throw new Error('Game exceeded 30 innings');
   const gameStats=records.finish();
   for(let i=0;i<2;i++){
-    const t=teams[i],bp=now[i];bp.player.fatigue=clamp(bp.player.fatigue+bp.pitches*(bp.starter?.66:1.45),0,100);
+    const t=teams[i],bp=now[i];bp.player.fatigue=clamp(bp.player.fatigue+bp.pitches*(bp.starter?.84:1.85),0,100);
     const won=score[i]>score[1-i];t[won?'W':'L']++;t.RS+=score[i];t.RA+=score[1-i];t.streak=won?Math.max(0,t.streak)+1:Math.min(0,t.streak)-1;
     t.games.push({day:league.day,opponent:teams[1-i].id,home:i===1,rs:score[i],ra:score[1-i]});
   }
@@ -250,9 +285,9 @@ export function simulateGame(league,fixture,r,record=false){
 }
 export function advanceDay(league){
   if(league.day>=league.schedule.length)return false;
-  if(!Number.isInteger(league.recordingSinceDay))upgradeGameRecords(league);
+  if(!Number.isInteger(league.recordingSinceDay)||league.recordVersion!==2)upgradeGameRecords(league);
   const r=random(league.rng);
-  for(const t of league.teams)for(const p of t.roster)p.fatigue=Math.max(0,p.fatigue-(t.rotation.includes(p.id)?20:32));
+  for(const t of league.teams)for(const p of t.roster)p.fatigue=Math.max(0,p.fatigue-(t.rotation.includes(p.id)?22:24));
   for(const fixture of league.schedule[league.day]){
     const watched=fixture.home===league.userTeam||fixture.away===league.userTeam;
     const game=simulateGame(league,fixture,r,watched);
