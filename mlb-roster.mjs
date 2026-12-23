@@ -112,6 +112,12 @@ async function cachePut(data){let db;try{db=await idb();if(!db)return;await new 
 let memory=null;
 export async function loadMLBRoster(onProgress=()=>{}){
  if(memory)return memory;
+ try{
+  const r=await fetch('./data/mlb-roster-2026.json.gz?v=1',{cache:'force-cache'});
+  if(r.ok){const buffer=await r.arrayBuffer();const bytes=new Uint8Array(buffer);
+   const payload=bytes[0]===0x1f&&bytes[1]===0x8b?await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(new TextDecoder().decode(buffer));
+   memory=validateRoster(payload);onProgress('기본 MLB 로스터 준비 완료',100);return memory;}
+ }catch{}
  try{const r=await fetch('./data/mlb-roster-2026.json?v=1',{cache:'force-cache'});if(r.ok){memory=validateRoster(await r.json());onProgress('기본 MLB 로스터 준비 완료',100);return memory;}}catch{}
  try{const cached=await cacheGet();if(cached){memory=validateRoster(cached);onProgress('저장된 MLB 로스터 준비 완료',100);return memory;}}catch{}
  memory=await fetchMLBRoster({onProgress});await cachePut(memory);return memory;
