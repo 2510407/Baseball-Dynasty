@@ -1,0 +1,22 @@
+name: Build player photo map
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dev/build-player-photos.mjs'
+      - '.github/workflows/player-photos.yml'
+permissions:
+  contents: read
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: node dev/build-player-photos.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-photo-map
+          path: player-photo-map.mjs
+          retention-days: 7
