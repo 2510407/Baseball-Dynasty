@@ -40,3 +40,29 @@ tables and the international amateur signing process are not modeled in full.
 `node transactions-smoke.mjs` checks contract identity, assets, roster limits,
 FA negotiation, postseason/season advance, draft, three seasons, save
 round-trip and compression. Existing JSON saves are automatically migrated.
+
+## Farm system (0.7.0)
+
+The 2026 active affiliate roster snapshot was retrieved on 2026-12-24 from
+MLB Stats API `/api/v1/teams?sportIds=11,12,13,14,16&season=2026` and
+`/api/v1/teams/{id}/roster?rosterType=active&season=2026&hydrate=person`.
+It contains all 201 affiliates (30 each at AAA, AA, High-A and Single-A;
+81 Rookie clubs) and 6,536 distinct MLB player IDs. 5,511 player records
+include 2026 level-appropriate hitting/pitching inputs via the Stats API
+season stats endpoint. Scouting ratings and undocumented pitch types/speeds
+are independent game estimates, not actual measured data or another game's
+ratings. No actual historical stats are seeded into the simulation.
+The snapshot represents 2026 season roster membership, not a confirmed
+2027 Opening Day roster.
+
+The farm engine simulates separate minor-league games, standings, season stats
+and assignments; the real affiliate names and leagues are used, with a
+generated regular-season schedule and simplified simulation. Minor stats
+remain separate from MLB stats and are archived on season rollover.
+Existing MLB careers migrate once without resetting MLB results.
+The save codec stores deltas against the versioned affiliate snapshot.
+Portraits are prepared using official public MLB CDN URLs in bounded
+parallel batches, using browser Cache Storage. A continue option keeps
+preloading in the background on slow connections. Missing images have
+fallbacks. `reserve-photo-ids.json` matches publicly listed 2024–26 MLB
+player IDs to unambiguous existing 40-man/FA names.

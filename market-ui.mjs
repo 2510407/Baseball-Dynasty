@@ -1,6 +1,6 @@
-import {allPlayers,count40,payroll,taxPayroll,taxEstimate,CBT,dollars,MIN,contractInfo,contractLabel,tradeOpen,assetValue,emptyTrade,evaluateTrade,offerDemand,signFA,extendPlayer,executeTrade,placeWaiver,claimWaiver,nonTender,moveRoster,finishSeason,enterOffseason,advanceMarket,nextSeason,startDraft,draftPick,autoDraft,qualifyingOffer,qualifyingAmount,decideOption,arbitrate,rule5Candidates,rule5Pick} from './transactions.mjs?v=0.6.0.1';
+import {allPlayers,count40,payroll,taxPayroll,taxEstimate,CBT,dollars,MIN,contractInfo,contractLabel,tradeOpen,assetValue,emptyTrade,evaluateTrade,offerDemand,signFA,extendPlayer,executeTrade,placeWaiver,claimWaiver,nonTender,moveRoster,finishSeason,enterOffseason,advanceMarket,nextSeason,startDraft,draftPick,autoDraft,qualifyingOffer,qualifyingAmount,decideOption,arbitrate,rule5Candidates,rule5Pick} from './transactions.mjs?v=0.7.0';
 import {displayTeam} from './visual-pack.mjs?v=0.4.9';
-import {dateAt,isPitcher} from './engine.mjs?v=0.6.0.1';
+import {dateAt,isPitcher} from './engine.mjs?v=0.7.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(label,action,cl='',disabled=false)=>'<button class="mk-button '+cl+'" data-action="mk:'+esc(action)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
 const profile=(p,label=p.name)=>'<button class="mk-player-link" data-action="player:'+p.id+'">'+esc(label)+'</button>';

@@ -1,7 +1,8 @@
+import {ensureMinorAssignments,resetMinorSeason} from './farm.mjs?v=0.7.0';
 // BD27 franchise economy. 2022–26 rules carried forward until the next CBA is known.
 // All financial amounts are integer USD; no hard league salary cap.
 import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.6.0.1';
-import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.6.0.1';
+import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.7.0';
 import {MLB_VISUALS} from './mlb-visuals.mjs';
 import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.5.0';
 export const MIN=780000, CBT=244000000; // 2026 CBA baseline
@@ -106,6 +107,7 @@ export function evaluateTrade(l,offer,from=l.userTeam,ai=true){
 function remove(t,p){for(const key of ['roster','reserve','farm'])t[key]=t[key].filter(x=>x.id!==p.id);}
 function add(t,p){(isMinor(p)?t.farm:t.reserve).push(p);}
 function reconcile(t){
+ ensureMinorAssignments(t);
  // Keep incumbents where possible; fill vacancies by ability and natural role.
  const previous=t.roster.slice(),available=[...previous,...t.reserve];const active=[];
  for(const pit of [false,true]){
@@ -118,7 +120,7 @@ function reconcile(t){
  for(let i=0;i<9&&bat.length;i++){const pos=oldFields[i]||fieldPositions[i],p=bat.find(p=>p.id===old[i]&&!used.has(p.id))||bat.filter(p=>!used.has(p.id)).sort((a,b)=>Number(fitsPosition(b,pos))-Number(fitsPosition(a,pos))||b.ovr-a.ovr)[0];if(!p)break;used.add(p.id);newOrder.push(p.id);fields.push(pos);}
  t.lineup=newOrder;t.lineupPositions=fields;
  const prev=(t.rotation||[]).filter(id=>arms.some(p=>p.id===id));const fill=arms.filter(p=>!prev.includes(p.id)).sort((a,b)=>Number(b.pos==='SP')-Number(a.pos==='SP')||b.skills.stamina-a.skills.stamina||b.ovr-a.ovr);
- t.rotation=prev.concat(fill.map(p=>p.id)).slice(0,5);t.rotationIndex=(t.rotationIndex||0)%Math.max(1,t.rotation.length);ensureClubManagement(t);
+ t.rotation=prev.concat(fill.map(p=>p.id)).slice(0,5);t.rotationIndex=(t.rotationIndex||0)%Math.max(1,t.rotation.length);ensureClubManagement(t);ensureMinorAssignments(t);
 }
 export function executeTrade(l,o,from=l.userTeam,ai=true){
  const v=evaluateTrade(l,o,from,ai);if(!v.ok)return v;const {a,b,x,y}=v;
@@ -275,7 +277,7 @@ export function nextSeason(l){
  for(const t of l.teams){for(const p of allPlayers(t)){delete p.contract.arbPending;p.age++;const delta=p.age<27?Math.min(3,Math.max(0,p.potential-p.ovr),Math.floor(r()*4)):p.age>34?-Math.floor(r()*4):Math.floor(r()*3)-1;p.ovr=cap(p.ovr+delta,35,99);for(const k in p.skills)if(k!=='velocity')p.skills[k]=cap(p.skills[k]+delta,20,99);p.stats=emptyStats();p.fatigue=0;p.serviceThisSeason=0;}
   t.farm=t.farm.filter(p=>!p.draftYear||next-p.draftYear<7||p.ovr>=65||p.potential>=78);t.W=t.L=t.RS=t.RA=t.streak=0;t.games=[];t.rotationIndex=0;}
  l.market.freeAgents=l.market.freeAgents.filter(p=>p.age<44&&(p.age<37||p.ovr>=62));for(const p of l.market.freeAgents){p.age++;p.stats=emptyStats();p.fatigue=0;p.serviceThisSeason=0;}
- l.season=next;l.day=0;l.schedule=seasonSchedule(r);l.lastGame=null;l.recordingSinceDay=0;l.rng=r.state();l.market.phase='regular';l.market.offseasonDay=0;l.market.postseason=null;l.market.draft=null;return {ok:true,reason:next+' 시즌 개막'};
+ resetMinorSeason(l);l.season=next;l.day=0;l.schedule=seasonSchedule(r);l.lastGame=null;l.recordingSinceDay=0;l.rng=r.state();l.market.phase='regular';l.market.offseasonDay=0;l.market.postseason=null;l.market.draft=null;return {ok:true,reason:next+' 시즌 개막'};
 }
 // 20-round amateur draft. All CPU picks advance automatically to the user's next turn.
 export function startDraft(l){

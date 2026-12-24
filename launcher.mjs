@@ -1,8 +1,11 @@
-import {loadMLBRoster} from './mlb-roster.mjs?v=0.4.9';
+import {loadFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.7.0';
+import {preloadPhotos} from './photo-cache.mjs?v=0.7.0';
+import {upgradeTransactions} from './transactions.mjs?v=0.7.0';
+import {loadMLBRoster} from './mlb-roster.mjs?v=0.7.0';
 import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.9';
 import {isOrientationBlocked} from './orientation.mjs?v=0.4.9';
 import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.9';
-import {listSaves,createSave,careerOptions,deleteSave} from './franchise-saves.mjs?v=0.6.0.1';
+import {listSaves,createSave,careerOptions,deleteSave} from './franchise-saves.mjs?v=0.7.0';
 import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.5.0';
 import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.5.0';
 // Profile and franchise saves deliberately remain separate.
@@ -142,7 +145,7 @@ function enterCareer(id){
  activeSlot=id;
  try{setScreen('franchise');}catch(e){careerError=e.message||'저장 데이터를 읽을 수 없습니다.';setScreen('career-setup');}
 }
-function persistNewCareer(data){try{const slot=createSave(data);enterCareer(slot);}catch(e){careerError='신규 커리어 저장 실패 · 브라우저 저장 공간을 확인하세요.';render();}}
+function persistNewCareer(data){try{upgradeTransactions(data);upgradeFarm(data);const slot=createSave(data);enterCareer(slot);}catch(e){careerError='신규 커리어 저장 실패 · 브라우저 저장 공간을 확인하세요.';render();}}
 function startCareer(dataset){
  if(!dataset)throw Error("MLB 로스터가 필요합니다.");
  const seed=Date.now()>>>0;
@@ -298,10 +301,20 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.6.0.1');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.7.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.6.0.1');
- progress(100,'준비 완료');await delay(650);
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.7.0');
+ progress(74,'메이저 · 마이너리그 로스터 로드 중');
+ const [major,farm]=await Promise.all([loadMLBRoster(),loadFarmSnapshot()]);
+ const ids=[...major.teams.flatMap(t=>t.players.map(p=>p.mlbId)),...farm.teams.flatMap(t=>t.players.map(p=>p[0])),...Object.values(farm.registry||{}).map(p=>p[0])];
+ progress(78,'선수 사진 준비 중');
+ const preload=preloadPhotos(ids,(done,total,ok)=>progress(Math.min(99,78+Math.floor(21*done/Math.max(1,total))), '선수 사진 '+done.toLocaleString()+' / '+total.toLocaleString()+' · 완료 '+ok.toLocaleString()));
+ // A continue button lets slow mobile connections proceed while the same queue continues.
+ if(typeof globalThis.caches!=='undefined'&&typeof document.createElement==='function'){
+  const skip=document.createElement('button');skip.type='button';skip.className='bd-button bd-photo-skip';skip.textContent='사진은 백그라운드에서 준비';root.querySelector('.bd-loading')?.appendChild(skip);
+  await Promise.race([preload,new Promise(resolve=>skip.addEventListener('click',resolve,{once:true}))]);skip.remove();
+ }else await preload;
+ progress(100,'준비 완료');await delay(350);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
  }catch(e){console.error(e);root.innerHTML=`<div class="bd-loading">${wordmark()}<p>게임을 불러오지 못했습니다.</p><button class="bd-button" onclick="location.reload()">다시 시도</button></div>`;}

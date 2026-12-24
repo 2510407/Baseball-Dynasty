@@ -1,0 +1,16 @@
+{
+  "season": 2026,
+  "asOf": "2026-12-24",
+  "source": "MLB Stats API • 2026 active affiliate roster and season statistics",
+  "parts": [
+    "farm-2026-1.json.gz",
+    "farm-2026-2.json.gz",
+    "farm-2026-3.json.gz",
+    "farm-2026-4.json.gz",
+    "farm-2026-5.json.gz",
+    "farm-2026-6.json.gz"
+  ],
+  "teamsCount": 201,
+  "playersCount": 6536,
+  "statsCount": 5511
+}
