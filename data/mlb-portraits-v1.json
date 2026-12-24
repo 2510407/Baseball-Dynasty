@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "source": "ESPN public MLB headshots; matched player identities and unique image payloads; resized WebP",
+  "count": 762,
+  "total": 780,
+  "parts": [
+    {
+      "file": "portraits/club-01.bdp",
+      "count": 26,
+      "sha256": "6ad14c7dfcbe7906f13cded7095e3944d59ccecfce9acfccf567ee6b4d236e07"
+    },
+    {
+      "file": "portraits/club-02.bdp",
+      "count": 26,
+      "sha256": "2ef6101641b76d759566671ac191b9a12366740b8618de96640842cdd109ba46"
+    },
+    {
+      "file": "portraits/club-03.bdp",
+      "count": 26,
+      "sha256": "1fd565d283bbca41206e65e2715d52b7eedffce0fd17f74914684528c225b6aa"
+    },
+    {
+      "file": "portraits/club-04.bdp",
+      "count": 26,
+      "sha256": "2af98073b41dd5e97d57901b3be4af4dcc22fe9f56fe397c89afa57d5a3903d0"
+    },
+    {
+      "file": "portraits/club-05.bdp",
+      "count": 24,
+      "sha256": "514db160962ab18e89d11384bc5f3721c88dba9c4629f8a44427e251c6aacd17"
+    },
+    {
+      "file": "portraits/club-06.bdp",
+      "count": 26,
+      "sha256": "19e086e6c8fb3f22160e1d5f77dbf6c5dfbdf0c049007f3b3f2ca33a78f51159"
+    },
+    {
+      "file": "portraits/club-07.bdp",
+      "count": 26,
+      "sha256": "f93301e547e50a74ac54767456e55abec162172febe36d79586f70287499abec"
+    },
+    {
+      "file": "portraits/club-08.bdp",
+      "count": 26,
+      "sha256": "3e1a4896af740b14873af10d4e770b1dbcec56d65d1f8a89a9d71ed22f668f31"
+    },
+    {
+      "file": "portraits/club-09.bdp",
+      "count": 26,
+      "sha256": "783f32552e5d2090b9e79d7e7ba3d98096383337690546d408bc1cd78fa984a5"
+    },
+    {
+      "file": "portraits/club-10.bdp",
+      "count": 26,
+      "sha256": "887c50ebc221d995ed4f7396d8a26f87cef02bf7b89a29f2c64486628ee3745c"
+    },
+    {
+      "file": "portraits/club-11.bdp",
+      "count": 26,
+      "sha256": "80adbb3b746de2e8d151702c83a5d1e291d12c0f8daf418fa13236dc2e6e17c4"
+    },
+    {
+      "file": "portraits/club-12.bdp",
+      "count": 26,
+      "sha256": "96def219864c5009818eb5a08b74d99b9a51177bc7dca77a6f4c5b7183650027"
+    },
+    {
+      "file": "portraits/club-13.bdp",
+      "count": 25,
+      "sha256": "7b54a64548a535ae9c82d6904de2389a88400dd2a607a46648245cfd8f20b0f0"
+    },
+    {
+      "file": "portraits/club-14.bdp",
+      "count": 25,
+      "sha256": "5433b6452f0dfbf2383f41759c491630589798c04c136f92e8e38043ffc1dfe5"
+    },
+    {
+      "file": "portraits/club-15.bdp",
+      "count": 26,
+      "sha256": "48a4ca2a169d2caa550a92c6b3beac9a84c22698c889e5485bdc47fcfe7393be"
+    },
+    {
+      "file": "portraits/club-16.bdp",
+      "count": 26,
+      "sha256": "e83a35b479b0fcb8568086374ef680b43cf9f4e49ef862519a2a8cd282012e5d"
+    },
+    {
+      "file": "portraits/club-17.bdp",
+      "count": 25,
+      "sha256": "d5a2190fe13824070acaeae7f34adf6aa54cbfaee6862c6ca21d8ab35c7d69cd"
+    },
+    {
+      "file": "portraits/club-18.bdp",
+      "count": 26,
+      "sha256": "dd3195c3e3d1acb8fcf3a1ea375e6aa6266a5783e0b2817f5091fed5d3d068ed"
+    },
+    {
+      "file": "portraits/club-19.bdp",
+      "count": 26,
+      "sha256": "139148e3c4d342736685aa2262afe038f3e0087fcda552b728dfc25e140008f9"
+    },
+    {
+      "file": "portraits/club-20.bdp",
+      "count": 25,
+      "sha256": "d5a4bde7705065cf6f89fff0708536ae5c5fa0c02a7a56912af5166d96904914"
+    },
+    {
+      "file": "portraits/club-21.bdp",
+      "count": 23,
+      "sha256": "16d400ec10e283205db350e651b53be92ef2a4cb67607e79783eb330f13a335a"
+    },
+    {
+      "file": "portraits/club-22.bdp",
+      "count": 26,
+      "sha256": "7fb7114104d621fd8af333118fdeb4e2f0ec0fed4e57c7d8afd920db7bd4f796"
+    },
+    {
+      "file": "portraits/club-23.bdp",
+      "count": 26,
+      "sha256": "feeaeacaf0be0ff9e1292b5a3e278fc5eb783f8954af3639ca9ae90b2b412b04"
+    },
+    {
+      "file": "portraits/club-24.bdp",
+      "count": 26,
+      "sha256": "f76aec759025f4938870807f98f0a13190fd70f5072360ab34f0544a4938460e"
+    },
+    {
+      "file": "portraits/club-25.bdp",
+      "count": 25,
+      "sha256": "5edf6792d6f9028175a0a77ab8b46b038658baa83d54354d9b645694d02442c4"
+    },
+    {
+      "file": "portraits/club-26.bdp",
+      "count": 26,
+      "sha256": "9c03483047b17b6bcdd79dcf633252ee6a2854944be1c3a55b5728e5f51f2afa"
+    },
+    {
+      "file": "portraits/club-27.bdp",
+      "count": 26,
+      "sha256": "3f905372669ced2445776e7523f4cc0c45b0dce7308e35fce5e97e0f1d005183"
+    },
+    {
+      "file": "portraits/club-28.bdp",
+      "count": 23,
+      "sha256": "39a1f765098f62bf0d43793fc7d97dacef2627a16f799042bd682233ec193896"
+    },
+    {
+      "file": "portraits/club-29.bdp",
+      "count": 24,
+      "sha256": "3e7e6b45be5ef22214592fa4cc7297320c0002d4a22a3d608a623fc421b2aed1"
+    },
+    {
+      "file": "portraits/club-30.bdp",
+      "count": 23,
+      "sha256": "9b298d1f259f5d88c7a8f319727f8a5f27143c587088ef9d34fd73e4b1ee68f1"
+    }
+  ]
+}

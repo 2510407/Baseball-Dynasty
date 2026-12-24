@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
+import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs';
+const reverseESPN=new Map(Object.entries(PLAYER_PHOTO_IDS).map(([mlb,espn])=>[espn,Number(mlb)]));
 const snapshot=readFileSync(new URL('./data/mlb-roster-2026.json.gz',import.meta.url));
 const photoRequests=[];
 const activeIDs=new Set(JSON.parse(gunzipSync(snapshot)).teams.flatMap(t=>t.players.map(p=>p.mlbId)));
 const reserveIDs=new Set(Object.values(JSON.parse(readFileSync(new URL('./data/reserve-photo-ids.json',import.meta.url)))).map(p=>p[0]).filter(id=>!activeIDs.has(id)));
-globalThis.fetch=async url=>{const portrait=String(url).match(/people\/(\d+)\/headshot/);if(portrait){photoRequests.push(Number(portrait[1]));return new Response(new Uint8Array([1]),{headers:{'content-type':'image/png'}});}if(String(url).includes('mlb-roster-2026.json.gz'))return new Response(snapshot);const path=String(url).match(/data\/([^?]+)(?:\?|$)/)?.[1];if(path&&/^(farm-2026|reserve-photo-ids)/.test(path))return new Response(readFileSync(new URL('./data/'+path,import.meta.url)));throw Error('Unexpected URL '+url);};
+globalThis.fetch=async url=>{const portrait=String(url).match(/people\/(\d+)\/headshot/),espn=String(url).match(/headshots\/mlb\/players\/full\/(\d+)\.png/);if(portrait||espn){photoRequests.push(portrait?Number(portrait[1]):reverseESPN.get(Number(espn[1])));return new Response(new Uint8Array([1]),{headers:{'content-type':'image/png'}});}if(String(url).includes('mlb-roster-2026.json.gz'))return new Response(snapshot);const path=String(url).match(/data\/([^?]+)(?:\?|$)/)?.[1];if(path&&/^(farm-2026|reserve-photo-ids)/.test(path))return new Response(readFileSync(new URL('./data/'+path,import.meta.url)));throw Error('Unexpected URL '+url);};
 const until=async test=>{for(let i=0;i<200&&!test();i++)await new Promise(r=>setTimeout(r,10));assert(test());};
 
 const launchEvents={},appEvents={},docEvents={},winEvents={},storage=new Map();

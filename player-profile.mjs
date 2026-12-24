@@ -1,6 +1,6 @@
 import {contractInfo,dollars} from './transactions.mjs?v=0.7.0';
 import {estimatedWAR} from './game-records.mjs?v=0.5.0';
-import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.7.0';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.0.3';
 import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.7.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
@@ -31,7 +31,7 @@ function velocityPanel(p){
 }
 
 export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recordingSince='',season=2027}){
- const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo" data-visual-image data-fallback="${esc(photo!==mlbHeadshot(p.mlbId)?mlbHeadshot(p.mlbId):'')}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="async" referrerpolicy="no-referrer">`:'';
+ const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo" data-visual-image data-fallback="${esc(headshotFallback(p.mlbId))}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`:'';
  const displayPos=p.originalPos==='TWP'?'TWP':p.primaryPos==='P'?p.pos:p.primaryPos||p.pos;
  const tier=p.ovr>=90?'diamond':p.ovr>=80?'gold':p.ovr>=70?'silver':p.ovr>=60?'bronze':'black';
  const secondary=(p.positions||[]).filter(x=>x!==p.primaryPos&&x!=='P').join(', ');

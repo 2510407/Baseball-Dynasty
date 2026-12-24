@@ -17,6 +17,10 @@ export function listSaves(){
   return ids.map(id=>read(id,false)).filter(Boolean).map(summary).sort((a,b)=>b.updatedAt-a.updatedAt||b.createdAt-a.createdAt||a.id.localeCompare(b.id));
  }catch{return [];}
 }
+// Read only active players, including prospects promoted in an existing career.
+export function savedActivePhotoIds(){
+ const out=[],seen=new Set();try{for(const slot of listSaves()){const l=read(slot.id,false)?.league;if(!l)continue;const teams=[l.teams[l.userTeam],...l.teams.filter(t=>t.id!==l.userTeam)];for(const t of teams)for(const p of t?.roster||[])if(Number.isInteger(p.mlbId)&&p.mlbId>0&&!seen.has(p.mlbId)){out.push(p.mlbId);seen.add(p.mlbId);}}}catch{}return out;
+}
 export function loadSave(id){const slot=read(id);if(!slot)throw Error('저장 데이터를 읽을 수 없습니다.');slot.league.options=careerOptions(slot.league.options);return slot.league;}
 function writeCareer(id,league,{create=false}={}){
  if(!validId(id)||!validLeague(league))throw Error('올바르지 않은 저장 데이터입니다.');

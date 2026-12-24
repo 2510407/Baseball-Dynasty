@@ -6,11 +6,11 @@ import {marketView,marketAction,newMarketState,setMarketField,marketLabels} from
 import {calendarView,monthForDay,leaders,leaderCategories} from './season-ui.mjs?v=0.6.0.1';
 import {renderGameCenter} from './game-center.mjs?v=0.5.0';
 import {upgradeGameRecords,estimatedWAR} from './game-records.mjs?v=0.5.0';
-import {headshot,mlbHeadshot} from './mlb-roster.mjs?v=0.7.0';
-import {managementRoster} from './management.mjs?v=0.5.0';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.0.3';
+import {managementRoster} from './management.mjs?v=0.7.0.3';
 import {dugoutLineup,dugoutRotation,divisionStandings,divisions} from './dugout.mjs?v=0.5.0.2';
-import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.5.0';
-import {playerProfile,profileTabs} from './player-profile.mjs?v=0.7.0';
+import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.7.0.3';
+import {playerProfile,profileTabs} from './player-profile.mjs?v=0.7.0.3';
 import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.9';
 import {isOrientationBlocked} from './orientation.mjs?v=0.4.9';
 import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,visualImage,bindVisualImages} from './visual-pack.mjs?v=0.4.9';
@@ -150,8 +150,7 @@ function planned(){
 }
 function matchupSide(t,location){
  const d=displayTeam(t),starter=player(t,t.rotation[t.rotationIndex%t.rotation.length]);
- const profilePhoto=starter&&headshot(starter.mlbId),mlbPhoto=starter?.mlbId?mlbHeadshot(starter.mlbId).replace('/silo/current.png','/67/current'):'';
- const photo=profilePhoto===mlbHeadshot(starter?.mlbId)?mlbPhoto:profilePhoto,fallback=photo!==mlbPhoto?mlbPhoto:'';
+ const photo=starter&&headshot(starter.mlbId),fallback=headshotFallback(starter?.mlbId);
  return `<div class="bd-match-side" data-location="${location.toLowerCase()}" style="--match-color:${esc(d.color)}"><div class="bd-match-identity"><div class="bd-match-team-info"><span class="bd-match-location">${location}</span>${mark(t)}<strong>${name(t)}</strong><span class="bd-match-record">${t.W}W · ${t.L}L</span></div><span class="bd-match-photo-frame bd-starter-portrait">${photo?visualImage(photo,starter.name,'bd-match-photo bd-starting-pitcher',fallback!==photo?fallback:''):''}<span class="bd-starter-initials" aria-hidden="true">${esc(starter?.name?.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'')}</span></span></div><div class="bd-match-starter"><span>예정 선발</span><b>${esc(starter?.name||'—')}</b><small>${starter?starter.hand+'HP · '+starter.ovr+' OVR · '+(starter.stats.IPouts?era(starter).toFixed(2)+' ERA':'— ERA'):''}</small></div></div>`;
 }
 function matchupHero(next,preview=false){
