@@ -210,3 +210,27 @@
 
 /* Leave the comparison and tables adjacent when no action or result is present. */
 .sc-commands:not(.has-notice){background:transparent;border:0;padding:0;justify-content:flex-end}
+
+/* Lineup focus uses a stable grid: selection never inserts a toolbar. */
+.sc-lineup .sc-compare,.sc-lineup .sc-tables{grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);align-items:stretch}
+.sc-lineup[data-focus="bench"] .sc-compare,.sc-lineup[data-focus="bench"] .sc-tables{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
+.sc-lineup .sc-compare>*,.sc-lineup .sc-tables>*{transform-origin:top center;min-width:0}
+.sc-lineup[data-focus="starter"] .sc-compare>:nth-child(2),.sc-lineup[data-focus="starter"] .sc-tables>:nth-child(2),
+.sc-lineup[data-focus="bench"] .sc-compare>:nth-child(1),.sc-lineup[data-focus="bench"] .sc-tables>:nth-child(1){filter:brightness(.78) saturate(.85);opacity:.88;transform:scale(.964)}
+.sc-lineup .sc-focus-heading{width:100%;border:0;border-left:3px solid var(--club-edge,#8bb8db);border-radius:0;text-align:left;cursor:pointer}
+.sc-lineup[data-focus="starter"] .sc-bat-start,.sc-lineup[data-focus="bench"] .sc-bat-bench{border-color:var(--club-edge,#9abbd4)}
+.sc-lineup .sc-row-target.with-defense .sc-name{padding-right:clamp(81px,9vw,132px)}
+#app .bd-detail-left{display:flex;align-items:center;gap:clamp(5px,.8vw,12px);min-width:0;justify-self:start}
+#app .bd-detail-left .bd-detail-back{flex:none}
+#app .bd-detail-left .sc-header-cancel{background:var(--club-fill,#24465e);border-color:var(--club-edge,#9abbd4)}
+#app .bd-detail-left .sc-header-cancel[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+#app .bd-detail-footer .sc-footer-notice{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d2e8f5}
+@media(orientation:landscape) and (max-width:880px){
+ .sc-lineup .sc-player-header{gap:3px}
+ .sc-lineup .sc-player-label h2{font-size:clamp(11px,2vw,18px)}
+ .sc-lineup .sc-profile{padding:3px}
+ .sc-lineup .sc-column-head,.sc-lineup .sc-row{gap:3px;padding-inline:4px}
+ .sc-lineup .sc-bat-start .sc-column-head,.sc-lineup .sc-bat-start .sc-row{grid-template-columns:13px 23px 23px minmax(0,1fr) 25px}
+ .sc-lineup .sc-bat-bench .sc-column-head,.sc-lineup .sc-bat-bench .sc-row{grid-template-columns:23px 23px minmax(0,1fr) 25px}
+ .sc-lineup .sc-table-title>span{max-width:42%;overflow:hidden;text-overflow:ellipsis}
+}

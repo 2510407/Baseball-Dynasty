@@ -76,3 +76,22 @@
 @media (prefers-reduced-motion:reduce){.bd-picker-shade,.bd-wheel-shade,.bd-wheel-dialog{animation:none}}
 /* Seven management cards now fill the existing landscape grid without a farm tile. */
 @media (orientation:landscape){#app .bd-franchise-hub[data-page=manage] .bd-hub-grid>.bd-hub-card:last-child{grid-column:span 2}}
+
+/* Organization-wide roster: league membership is a column, not a filter. */
+.bd-org-counts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;flex:none;background:#132b40c9;border:1px solid #6e879b65;padding:3px;color:#d8e8f4}
+.bd-org-counts>span{display:flex;align-items:center;justify-content:center;gap:clamp(3px,.65vw,10px);padding:3px 2px;border-right:1px solid #7a9bb350;white-space:nowrap}
+.bd-org-counts>span:last-child{border:0}.bd-org-counts small{font-size:clamp(7px,.9vw,12px);font-weight:800;letter-spacing:.025em}.bd-org-counts b{font:850 italic clamp(13px,1.65vw,22px)/1 var(--bd-display),Arial,sans-serif;color:#f0f7fc}
+.bd-org-roster .mg-roster-cols,.bd-org-roster .mg-roster-panel .mg-select-row{grid-template-columns:minmax(24px,.46fr) minmax(0,2.6fr) minmax(42px,.9fr) minmax(22px,.44fr) minmax(27px,.55fr) minmax(24px,.5fr) minmax(31px,.64fr)}
+.bd-org-roster .mg-roster-cols>span:first-child{text-align:center}.bd-org-roster .mg-roster-cols>span:nth-child(2){text-align:left}
+.bd-org-roster .mg-list-head{letter-spacing:0}
+.bd-org-league{font-size:.83em;font-weight:850;letter-spacing:-.025em;justify-self:center;white-space:nowrap;color:#416378}
+.bd-org-league.major{color:#1c547e}
+.bd-org-forty{font-size:.8em;font-weight:750;color:#5c7183}
+.bd-org-forty.yes{color:#1e6550}
+.mg-select-row.selected .bd-org-league,.mg-select-row.selected .bd-org-forty{color:#edf5fb}
+@media(orientation:landscape) and (max-height:520px){
+ .bd-org-counts{padding:2px;gap:2px}.bd-org-counts>span{padding:1px 2px;gap:3px}
+ .bd-org-counts small{font-size:7px}.bd-org-counts b{font-size:12px}
+ .bd-org-roster .mg-roster-panel .mg-select-row,.bd-org-roster .mg-roster-cols{grid-template-columns:23px minmax(0,2.4fr) minmax(39px,.85fr) 22px 25px 24px 29px;gap:3px}
+ .bd-org-league{font-size:.82em}.bd-org-forty{font-size:.77em}
+}
