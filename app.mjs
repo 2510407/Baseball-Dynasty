@@ -1,5 +1,5 @@
 import {upgradeFarm,affiliates,affiliateFor,moveAffiliate,minorSwap,blankMinorStats} from './farm.mjs?v=0.7.0';
-import {farmView,newFarmState} from './farm-ui.mjs?v=0.7.0';
+import {farmView,newFarmState} from './farm-ui.mjs?v=0.7.0.1';
 import {moveRoster} from './transactions.mjs?v=0.7.0';
 import {upgradeTransactions,allPlayers,marketTick,tradeOpen} from './transactions.mjs?v=0.7.0';
 import {marketView,marketAction,newMarketState,setMarketField,marketLabels} from './market-ui.mjs?v=0.7.0';
@@ -15,7 +15,7 @@ import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4
 import {isOrientationBlocked} from './orientation.mjs?v=0.4.9';
 import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,visualImage,bindVisualImages} from './visual-pack.mjs?v=0.4.9';
 import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.7.0';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.7.0';
+import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.7.0.1';
 const $=s=>document.querySelector(s), root=$('#app');
 let marketState=newMarketState(),farmState=newFarmState();
 let lastRenderKey='',pendingMotion=0;
@@ -24,9 +24,9 @@ export function openFranchise(id,preferredTeam=0){
   league=loadSave(id);slotId=id;
   const ratingsChanged=upgradeMLBLeague(league),assignmentsChanged=upgradeClubManagement(league),recordsChanged=upgradeGameRecords(league);
   const marketChanged=upgradeTransactions(league),farmChanged=upgradeFarm(league);marketState=newMarketState();farmState=newFarmState();
-  if(ratingsChanged||assignmentsChanged||recordsChanged||marketChanged||farmChanged){try{saveCareer(id,league);}catch{/* keep migrated league playable if local storage is full */}}
+  let migrationSaved=true;if(ratingsChanged||assignmentsChanged||recordsChanged||marketChanged||farmChanged){try{saveCareer(id,league);}catch{migrationSaved=false;}}
   root.style?.setProperty('--club',displayTeam({id:preferredTeam,color:clubs[preferredTeam]?.[3]||'#7eaef2'}).color);
-  rosterTeam=league.userTeam;rosterFilter='all';rosterSort='ovr';rosterSelected=lineupSelected=rotationSelected=null;lineupCompare=rotationCompare=null;lineupTarget=rotationTarget=null;calendarMonth=currentMonth(league.day);statsGroup=user().league;swapNotice='';divisionIndex=Math.floor(league.userTeam/5);standingsSelected=league.userTeam;statsFilter='bat';statsSort='AVG';gameTab='box';gameTeam=league.lastGame?.home===league.userTeam?1:0;modal=null;message='';saveStatus='자동 저장';busy=false;
+  rosterTeam=league.userTeam;rosterFilter='all';rosterSort='ovr';rosterSelected=lineupSelected=rotationSelected=null;lineupCompare=rotationCompare=null;lineupTarget=rotationTarget=null;calendarMonth=currentMonth(league.day);statsGroup=user().league;swapNotice='';divisionIndex=Math.floor(league.userTeam/5);standingsSelected=league.userTeam;statsFilter='bat';statsSort='AVG';gameTab='box';gameTeam=league.lastGame?.home===league.userTeam?1:0;modal=null;message=migrationSaved?'':'변환된 세이브 저장 공간이 부족합니다. 게임 관리에서 백업을 사용할 수 있습니다.';saveStatus=migrationSaved?'자동 저장':'저장 공간 부족';busy=false;
   view='hub';hubTab='home';hubSelected=null;plannedView='';viewHistory=[];lastRenderKey='';render();
 }
 export function franchiseStatus(){

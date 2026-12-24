@@ -26,7 +26,12 @@ function writeCareer(id,league,{create=false}={}){
  const compact=compactFarmSave(league);const raw=JSON.stringify(id==='legacy'?{...compact,savedAt:now}:{createdAt:old?.createdAt||now,updatedAt:now,league:compact});
  const key=id==='legacy'?LEGACY:PREFIX+id;
  const packed=raw.length>=2500000||league.farmVersion?encodeSave(raw):raw;
- try{localStorage.setItem(key,packed);}catch(e){if(packed!==raw)throw e;localStorage.setItem(key,encodeSave(raw));}
+ try{localStorage.setItem(key,packed);}catch(e){
+  // Reclaim space from older uncompressed slots, preserving their full JSON.
+  const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k!==key&&(k===LEGACY||k?.startsWith(PREFIX)));
+  for(const k of keys){const oldRaw=localStorage.getItem(k);if(oldRaw?.startsWith('{')&&oldRaw.length>100000)try{localStorage.setItem(k,encodeSave(oldRaw));}catch{}}
+  localStorage.setItem(key,packed===raw?encodeSave(raw):packed);
+ }
  return id;
 }
 export function saveCareer(id,league){return writeCareer(id,league);}

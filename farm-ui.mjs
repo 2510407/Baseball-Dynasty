@@ -10,7 +10,7 @@ export function farmView(l,state){
  const a=clubs.find(x=>x.id===state.affiliate)||clubs[0];state.affiliate=a.id;
  const depth=minorDepth(t,a),selected=depth.roster.find(p=>p.id===state.selected),dest=clubs.find(x=>x.id===state.destination&&x!==a)||clubs.find(x=>x!==a);
  state.destination=dest?.id??null;
- const logo=x=>`<img class="fm-logo" src="https://www.mlbstatic.com/team-logos/${x.id}.svg" alt="" onerror="this.style.visibility='hidden'">`;
+ const logo=x=>`<span class="fm-logo"><b>${esc((x.abbr||x.name.split(/\s+/).map(v=>v[0]).join('')).toUpperCase().slice(0,5))}</b><img src="https://www.mlbstatic.com/team-logos/${x.id}.svg" alt="" onload="this.classList.add('ready')" onerror="this.remove()"></span>`;
  const tabs=[['roster','ROSTER'],['lineup','LINEUP'],['rotation','PITCHING'],['standings','STANDINGS']];
  const count=x=>minorPlayers(t).filter(p=>p.minorTeamId===x.id).length;
  const control=selected?`<section class="fm-control"><div><span class="fm-label">${esc(selected.pos)} · ${selected.age}세</span><strong>${esc(selected.name)}</strong><span>OVR ${selected.ovr} · POT ${selected.potential}</span></div><div class="fm-actions">${button('프로필','farm-profile:'+selected.id)}<select data-farm-destination aria-label="이동할 산하 구단">${clubs.filter(x=>x!==a).map(x=>`<option value="${x.id}" ${dest===x?'selected':''}>${LEVELS[x.level]} · ${esc(x.name)}</option>`).join('')}</select>${button('산하 팀 이동','farm-move',false,!dest)}${button('MLB 콜업','farm-callup')}${state.target?button('선수 교체','farm-swap'):''}${button('취소','farm-cancel')}</div></section>`:'';
