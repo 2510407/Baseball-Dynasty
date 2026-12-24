@@ -76,7 +76,7 @@ assert(launcher.innerHTML.includes('FANTASY DRAFT'));const playerId=launcher.inn
 assert(launcher.hidden&&!app.hidden);const all=saves.listSaves();assert.equal(all.length,3);
 const drafted=all.find(s=>s.options.fantasyDraft);assert.equal(drafted.teamId,25);assert.equal(drafted.options.unlimitedBudget,true);assert.equal(saves.loadSave(drafted.id).rosterData.type,'mlb');assert(saves.loadSave(drafted.id).teams[25].roster.some(p=>p.id===Number(playerId)));
 franchiseClick('mainmenu');click('mode:franchise');click('career-continue');click('career-load:'+normal.id);assert(app.innerHTML.includes('New York Yankees'));assert.equal(saves.loadSave(normal.id).day,1);
-swipe(appEvents,-180);assert(app.innerHTML.includes('data-page="manage"'));swipe(appEvents,180);assert(app.innerHTML.includes('data-page="home"'));franchiseClick('section:manage');franchiseClick('nav:farm');assert(app.innerHTML.includes('FARM SYSTEM'));franchiseClick('back');
+swipe(appEvents,-180);assert(app.innerHTML.includes('data-page="manage"'));swipe(appEvents,180);assert(app.innerHTML.includes('data-page="home"'));franchiseClick('section:manage');assert(!app.innerHTML.includes('FARM SYSTEM'));franchiseClick('nav:roster');assert(app.innerHTML.includes('ROOKIE'));franchiseClick('roster-level:11');assert(app.innerHTML.includes('AFFILIATE ROSTER'));franchiseClick('roster-mode:lineup');assert(app.innerHTML.includes('STARTING LINEUP'));franchiseClick('roster-level:MLB');assert(app.innerHTML.includes('ACTIVE ROSTER'));franchiseClick('back');
 franchiseClick('mainmenu');assert.equal(JSON.parse(storage.get('bd27-profile-v1')).favoriteTeam,12);
 // The delete button is separate from load and cannot erase a save without the
 // exact Korean confirmation. Cancel, ESC and IME composition preserve up to

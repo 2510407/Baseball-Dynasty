@@ -303,7 +303,7 @@ async function boot(){
  try{
  progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.7.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.7.0.3');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.7.1');
  progress(74,'메이저 · 마이너리그 로스터 로드 중');
  const [major,farm]=await Promise.all([loadMLBRoster(),loadFarmSnapshot()]);
  // Prioritize active MLB players completely before even starting the farm queue.
