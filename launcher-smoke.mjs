@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 const snapshot=readFileSync(new URL('./data/mlb-roster-2026.json.gz',import.meta.url));
-globalThis.fetch=async url=>{if(String(url).includes('mlb-roster-2026.json.gz'))return new Response(snapshot);const path=String(url).match(/data\/([^?]+)(?:\?|$)/)?.[1];if(path&&/^(farm-2026|reserve-photo-ids)/.test(path))return new Response(readFileSync(new URL('./data/'+path,import.meta.url)));throw Error('Unexpected URL '+url);};
+const photoRequests=[];
+const activeIDs=new Set(JSON.parse(gunzipSync(snapshot)).teams.flatMap(t=>t.players.map(p=>p.mlbId)));
+const reserveIDs=new Set(Object.values(JSON.parse(readFileSync(new URL('./data/reserve-photo-ids.json',import.meta.url)))).map(p=>p[0]).filter(id=>!activeIDs.has(id)));
+globalThis.fetch=async url=>{const portrait=String(url).match(/people\/(\d+)\/headshot/);if(portrait){photoRequests.push(Number(portrait[1]));return new Response(new Uint8Array([1]),{headers:{'content-type':'image/png'}});}if(String(url).includes('mlb-roster-2026.json.gz'))return new Response(snapshot);const path=String(url).match(/data\/([^?]+)(?:\?|$)/)?.[1];if(path&&/^(farm-2026|reserve-photo-ids)/.test(path))return new Response(readFileSync(new URL('./data/'+path,import.meta.url)));throw Error('Unexpected URL '+url);};
 const until=async test=>{for(let i=0;i<200&&!test();i++)await new Promise(r=>setTimeout(r,10));assert(test());};
 
 const launchEvents={},appEvents={},docEvents={},winEvents={},storage=new Map();
 const theme={launcher:{},app:{}};
 const launcher={innerHTML:'',hidden:false,dataset:{},style:{setProperty(k,v){theme.launcher[k]=v;}},querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(name,fn)=>launchEvents[name]=fn};
 const app={innerHTML:'',hidden:true,style:{setProperty(k,v){theme.app[k]=v;}},addEventListener:(name,fn)=>appEvents[name]=fn};
-globalThis.document={querySelector:s=>s==='#launcher'?launcher:s==='#app'?app:null,addEventListener:(name,fn)=>docEvents[name]=fn};
+globalThis.document={createElement:()=>({}),querySelector:s=>s==='#launcher'?launcher:s==='#app'?app:null,addEventListener:(name,fn)=>docEvents[name]=fn};
 globalThis.window={scrollTo(){},addEventListener:(name,fn)=>winEvents[name]=fn,dispatchEvent:e=>winEvents[e.type]?.(e)};
 globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
 const click=id=>launchEvents.click({target:{closest:()=>({dataset:{bdAction:id}})}});
@@ -21,6 +25,11 @@ const swipe=(events,dx,dy=0)=>{
  events.click({detail:1,target:{closest:()=>{throw new Error('Ghost click was not blocked')}}});
 };
 const {ready}=await import('./launcher.mjs');await ready;
+assert.equal(new Set(photoRequests).size,photoRequests.length);
+assert.deepEqual(new Set(photoRequests.slice(0,activeIDs.size)),activeIDs);
+assert.deepEqual(new Set(photoRequests.slice(activeIDs.size,activeIDs.size+reserveIDs.size)),reserveIDs);
+assert(photoRequests.length>activeIDs.size+reserveIDs.size);
+console.log('Verified actual portrait request order: MLB active',activeIDs.size,'40-man/FA',reserveIDs.size,'minor',photoRequests.length-activeIDs.size-reserveIDs.size);
 assert.equal(launcher.dataset.screen,'favorite');
 assert(launcher.innerHTML.includes('FAVORITE CLUB'));
 assert(launcher.innerHTML.includes('Red Sox'));

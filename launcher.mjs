@@ -306,14 +306,26 @@ async function boot(){
  progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.7.0.1');
  progress(74,'메이저 · 마이너리그 로스터 로드 중');
  const [major,farm]=await Promise.all([loadMLBRoster(),loadFarmSnapshot()]);
- const ids=[...major.teams.flatMap(t=>t.players.map(p=>p.mlbId)),...farm.teams.flatMap(t=>t.players.map(p=>p[0])),...Object.values(farm.registry||{}).map(p=>p[0])];
- progress(78,'선수 사진 준비 중');
- const preload=preloadPhotos(ids,(done,total,ok)=>progress(Math.min(99,78+Math.floor(21*done/Math.max(1,total))), '선수 사진 '+done.toLocaleString()+' / '+total.toLocaleString()+' · 완료 '+ok.toLocaleString()));
- // A continue button lets slow mobile connections proceed while the same queue continues.
+ // Prioritize active MLB players completely before even starting the farm queue.
+ // The current favorite club is first inside the MLB group.
+ const unique=ids=>[...new Set(ids.filter(id=>Number.isInteger(id)&&id>0))];
+ const order=[...major.teams].sort((a,b)=>Number(b===major.teams[chosen])-Number(a===major.teams[chosen]));
+ const mlbIds=unique(order.flatMap(t=>t.players.map(p=>p.mlbId)));
+ const mlbSet=new Set(mlbIds);
+ const reserveIds=unique(Object.values(farm.registry||{}).map(p=>p[0])).filter(id=>!mlbSet.has(id));
+ const prioritySet=new Set([...mlbIds,...reserveIds]);
+ const minorIds=unique(farm.teams.flatMap(t=>t.players.map(p=>p[0]))).filter(id=>!prioritySet.has(id));
+ let showPhotoProgress=true;
+ const phase=(label,ids,from,to)=>{if(showPhotoProgress)progress(from,label+' · 0 / '+ids.length.toLocaleString());return preloadPhotos(ids,(done,total,ok)=>{if(showPhotoProgress)progress(Math.min(to,from+Math.floor((to-from)*done/Math.max(1,total))),label+' · '+done.toLocaleString()+' / '+total.toLocaleString()+' · 완료 '+ok.toLocaleString());});};
+ await phase('MLB 선수 사진',mlbIds,78,90);
+ // All active MLB portrait attempts have finished; reserve/FA players get
+ // the next priority, then minor-league-only IDs. Continue keeps both in the background.
+ const remaining=(async()=>{await phase('MLB 40인 · FA 선수 사진',reserveIds,90,93);await phase('마이너리그 선수 사진',minorIds,93,99);})();
  if(typeof globalThis.caches!=='undefined'&&typeof document.createElement==='function'){
-  const skip=document.createElement('button');skip.type='button';skip.className='bd-button bd-photo-skip';skip.textContent='사진은 백그라운드에서 준비';root.querySelector('.bd-loading')?.appendChild(skip);
-  await Promise.race([preload,new Promise(resolve=>skip.addEventListener('click',resolve,{once:true}))]);skip.remove();
- }else await preload;
+  const skip=document.createElement('button');skip.type='button';skip.className='bd-button bd-photo-skip';skip.textContent='나머지 사진은 백그라운드에서 준비';root.querySelector('.bd-loading')?.appendChild(skip);
+  await Promise.race([remaining,new Promise(resolve=>skip.addEventListener('click',resolve,{once:true}))]);skip.remove();
+ }else await remaining;
+ showPhotoProgress=false;
  progress(100,'준비 완료');await delay(350);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
