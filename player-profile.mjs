@@ -1,4 +1,4 @@
-import {contractInfo,dollars} from './transactions.mjs?v=0.7.0';
+import {contractInfo,dollars} from './transactions.mjs?v=0.7.3';
 import {estimatedWAR} from './game-records.mjs?v=0.5.0';
 import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.0.3';
 import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.7.0';
