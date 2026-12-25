@@ -1,4 +1,4 @@
-import {PITCH_DATA} from './pitch-data.mjs?v=0.9.1';
+import {PITCH_DATA} from './pitch-data.mjs?v=0.9.2';
 // Keep the original seven indexes stable for old and fictional careers.
 export const pitchTypes=[
  {code:'FF',name:'4-Seam',speed:0,move:-4,whiff:.015},

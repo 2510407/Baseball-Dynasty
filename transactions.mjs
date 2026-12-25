@@ -1,13 +1,13 @@
-import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.9.1';
-import {worldTick} from './world-leagues.mjs?v=0.9.1';
-import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.9.1';
-import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.9.1';
+import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.9.2';
+import {worldTick,worldPostingCandidates,WORLD_RULES} from './world-leagues.mjs?v=0.9.2';
+import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.9.2';
+import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.9.2';
 // BD27 franchise economy. 2022–26 rules carried forward until the next CBA is known.
 // All financial amounts are integer USD; no hard league salary cap.
-import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.9.1';
-import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.9.1';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.1';
-import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.9.1';
+import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.9.2';
+import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.9.2';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.2';
+import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.9.2';
 export const MIN=780000, CBT=244000000; // 2026 CBA baseline
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n)), integer=n=>Number.isSafeInteger(n)&&n>=0;
 const round=n=>Math.round(n/50000)*50000;
@@ -163,6 +163,19 @@ export function signFA(l,id,years,salary,option='',teamId=l.userTeam,allowUpgrad
  if(contractQuality(p,years,salary,option)<.92||years>d.years+5)return fail('선수가 계약 조건을 거절했습니다.');
  if(drop)free(l,t,drop,'RELEASE');
  l.market.freeAgents=l.market.freeAgents.filter(x=>x!==p);compensation(l,p,t.id,years,salary);deal(p,contractYear(l),years,salary,option);p.teamSince=contractYear(l);add(t,p);reconcile(t);log(l,'FA SIGN',p.name+' → '+clubCode(t)+' · '+years+'Y / '+dollars(years*salary));return {ok:true,reason:'계약 체결'};
+}
+// Direct posting contract from the fictional overseas scouting market.
+// The posting fee is charged separately from the guaranteed annual salary.
+export function signWorldPosting(l,key,id){
+ if(l.market.phase!=='offseason')return fail('오프시즌에만 포스팅 계약이 가능합니다.');
+ const x=worldPostingCandidates(l,key).find(p=>p.id===id),t=l.teams[l.userTeam];
+ if(!x||x.signed)return fail('이미 계약되었거나 유효하지 않은 후보입니다.');
+ if(count40(t)>=40)return fail('40인 로스터 공간이 필요합니다.');
+ if(!affordable(l,t,x.annual+x.fee))return fail('연봉 및 포스팅 비용 예산이 부족합니다.');
+ const p=newPlayer(l,x.pos,x.ovr,x.potential,x.age,x.name);p.ageKnown=true;p.originLeague=key;p.worldPosting={id:x.id,league:key,club:WORLD_RULES[key].clubs[x.club][0],fee:x.fee,year:l.season+1};
+ deal(p,l.season+1,x.years,x.annual,'');p.teamSince=l.season+1;t.cashBalance=(t.cashBalance||0)-x.fee;add(t,p);reconcile(t);
+ l.market.worldPosting??=[];l.market.worldPosting.push({...p.worldPosting,name:p.name,team:t.id,playerId:p.id});l.market.worldPosting=l.market.worldPosting.slice(-250);
+ log(l,'POSTING SIGN',p.name+' · '+key+' → '+clubCode(t)+' · '+x.years+'Y / '+dollars(x.years*x.annual)+' · FEE '+dollars(x.fee));return {ok:true,reason:'포스팅 계약 완료 · 이적료 '+dollars(x.fee),player:p};
 }
 export function extendPlayer(l,id,years,salary,option=''){
  const t=l.teams[l.userTeam],p=allPlayers(t).find(p=>p.id===id);if(!p||isMinor(p))return fail('계약 대상이 아닙니다.');

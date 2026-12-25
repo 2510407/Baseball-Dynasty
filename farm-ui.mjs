@@ -1,5 +1,5 @@
-import {gamePicker} from './game-picker.mjs?v=0.9.1';
-import {LEVELS,affiliates,minorPlayers,minorDepth,blankMinorStats} from './farm.mjs?v=0.9.1';
+import {gamePicker} from './game-picker.mjs?v=0.9.2';
+import {LEVELS,affiliates,minorPlayers,minorDepth,blankMinorStats} from './farm.mjs?v=0.9.2';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(x,n=3)=>Number(x).toFixed(n).replace(/^0(?=\.)/,'');
 const ip=s=>Math.floor(s.IPouts/3)+'.'+s.IPouts%3;
