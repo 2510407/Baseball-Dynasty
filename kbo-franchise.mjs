@@ -1,15 +1,15 @@
-import {applyGlobalKboRatings,KBO_RATING_REVISION} from './kbo-global-ratings.mjs?v=0.9.4';
-import {applyKboPortraits} from './kbo-portraits.mjs?v=0.9.4';
-import {random,emptyStats,simulateGame,battingAverage,ops,era} from './engine.mjs?v=0.9.4';
-import {ensureClubManagement,fieldPositions,fitsPosition,swapBatters,swapPitchers} from './club-management.mjs?v=0.9.4';
-import {WORLD_RULES} from './world-leagues.mjs?v=0.9.4';
-import {freeAgentSnapshot} from './contracts-data.mjs?v=0.9.4';
-import {KBO_DATA,KNOWN_BIRTH,POSITION_OVERRIDES} from './kbo-data.mjs?v=0.9.4';
-import {encodeSave,decodeSave} from './save-codec.mjs?v=0.9.4';
-import {officialRecord,applyKboRecord,KBO_OFFICIAL_RECORDS,KBO_LOGOS} from './kbo-ratings.mjs?v=0.9.4';
-import {WINTER_DATE,DOMESTIC_DEALS,WINTER_MOVES,UNSIGNED_FA,FOREIGN_DEALS} from './kbo-winter-data.mjs?v=0.9.4';
-import {ensureFutures,advanceFutures,archiveFutures,makeFutures,futuresDevelopment,archiveFuturesPlayer} from './kbo-futures.mjs?v=0.9.4';
-import {ensureOffice,creditService,prepareFA,compensationQuote,settleFA,canPay,recordOffice,rolloverAbroad,postPlayer,acceptPosting,cancelPosting} from './kbo-office.mjs?v=0.9.4';
+import {applyGlobalKboRatings,KBO_RATING_REVISION} from './kbo-global-ratings.mjs?v=0.9.5';
+import {applyKboPortraits} from './kbo-portraits.mjs?v=0.9.5';
+import {random,emptyStats,simulateGame,battingAverage,ops,era} from './engine.mjs?v=0.9.5';
+import {ensureClubManagement,fieldPositions,fitsPosition,swapBatters,swapPitchers} from './club-management.mjs?v=0.9.5';
+import {WORLD_RULES} from './world-leagues.mjs?v=0.9.5';
+import {freeAgentSnapshot} from './contracts-data.mjs?v=0.9.5';
+import {KBO_DATA,KNOWN_BIRTH,POSITION_OVERRIDES} from './kbo-data.mjs?v=0.9.5';
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.9.5';
+import {officialRecord,applyKboRecord,KBO_OFFICIAL_RECORDS,KBO_LOGOS} from './kbo-ratings.mjs?v=0.9.5';
+import {WINTER_DATE,DOMESTIC_DEALS,WINTER_MOVES,UNSIGNED_FA,FOREIGN_DEALS} from './kbo-winter-data.mjs?v=0.9.5';
+import {ensureFutures,advanceFutures,archiveFutures,makeFutures,futuresDevelopment,archiveFuturesPlayer} from './kbo-futures.mjs?v=0.9.5';
+import {ensureOffice,creditService,prepareFA,compensationQuote,settleFA,canPay,recordOffice,rolloverAbroad,postPlayer,acceptPosting,cancelPosting} from './kbo-office.mjs?v=0.9.5';
 export {KBO_LOGOS,compensationQuote,cancelPosting};
 export const KBO_RULES=Object.freeze({maxInnings:11,ghostRunner:false,allowTie:true,active:29,gameRoster:27,organization:68,foreign:3,asia:1,minSalary:30,usdToKrw:1400}); // salary unit: million KRW
 export const KBO_CLUBS=WORLD_RULES.KBO.clubs.map(([abbr,name,city,color],id)=>({id,abbr,name,city,color}));
@@ -109,7 +109,7 @@ function importMarket(l){
  // Reuse the existing game's projected MLB free agents; independent career, not live MLB movement.
  for(const [name,positions,age,war,ask,,origin] of freeAgentSnapshot.filter(x=>x[4]<=1500000&&x[6]!=='KBO'&&x[6]!=='NPB').slice(0,65)){
   if(existing.has(name))continue;
-  const ovr=Math.round(clamp(72+(war||0)*4+r()*8,65,88)),pos=positions.split('/')[0];
+  const ovr=Math.round(clamp(58+(war||0)*3+r()*6,52,76)),pos=positions.split('/')[0];
   l.freeAgents.push(playerProfile(l.nextId++,name,pos,age,ovr,ovr,'foreign',r,{originLeague:'MLB',realName:true,ageEstimated:false,salary:Math.min(1400,Math.round(ask/1000000*1400)),years:1}));existing.add(name);
  }
  for(let i=0;i<12;i++){const name=['사토','나카무라','모리','야마모토','이시카와','왕','린','천','장','리','앤더슨','밀러'][i]+' '+['하루','렌','소타','유키','카이','웨이','하오','쥔','위','밍','루크','잭'][i];if(existing.has(name))continue;const pos=i%3===0?'SP':i%3===1?'RP':'OF';l.freeAgents.push(playerProfile(l.nextId++,name,pos,24+Math.floor(r()*8),53+Math.floor(r()*12),70,'asia',r,{realName:false,originLeague:i<5?'NPB (가상)':'아시아 스카우팅 (가상)',salary:200,years:1}));}
@@ -174,7 +174,7 @@ export function completeKboPlayoffs(l){
 }
 const surnames=['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송','전','홍'];
 const given1=['민','준','현','지','태','성','도','유','재','우','하','건','승','영','진','동','시'],given2=['수','훈','호','민','우','혁','빈','진','성','원','현','영','준','찬','율','석'];
-function prospect(l,r,year,i){const pos=pick(['SP','SP','RP','RP','C','1B','2B','3B','SS','LF','CF','RF'],r),name=pick(surnames,r)+pick(given1,r)+pick(given2,r),ovr=44+Math.floor(r()*17);return playerProfile(l.nextId++,name,pos,18+Math.floor(r()*3),ovr,clamp(ovr+12+r()*21,ovr,92),'domestic',r,{realName:false,ageEstimated:false,service:0,salary:30,years:3,draftYear:year,draftRank:i});}
+function prospect(l,r,year,i){const pos=pick(['SP','SP','RP','RP','C','1B','2B','3B','SS','LF','CF','RF'],r),name=pick(surnames,r)+pick(given1,r)+pick(given2,r),ovr=35+Math.floor((r()+r())*.5*16);return playerProfile(l.nextId++,name,pos,18+Math.floor(r()*3),ovr,clamp(ovr+12+r()*22,ovr,83),'domestic',r,{realName:false,ageEstimated:false,service:0,salary:30,years:3,draftYear:year,draftRank:i,kboCalibration:2});}
 export function openKboDraft(l){
  if(l.phase!=='offseason')throw Error('오프시즌에만 가능합니다.');if(l.draft)return;
  const r=random(l.rng);l.draft={order:kboStandings(l).reverse().map(t=>t.id),round:0,pick:0,pool:Array.from({length:135},(_,i)=>prospect(l,r,l.season+1,i)).sort((a,b)=>b.potential+b.ovr*.6-a.potential-a.ovr*.6),picks:[],done:false};l.rng=r.state();autoDraftUntilUser(l);
@@ -196,8 +196,8 @@ function refreshInternational(l,r){
   for(let i=0;i<count;i++){
    let name,tries=0;do{name=q==='foreign'?pick(first,r)+' '+pick(last,r):pick(af,r)+' '+pick(al,r);}while(seen.has(name)&&++tries<80);
    if(seen.has(name))continue;seen.add(name);
-   const pos=pick(['SP','SP','RP','1B','CF','RF','3B'],r),ovr=(q==='foreign'?61:52)+Math.floor(r()*14),age=24+Math.floor(r()*8);
-   l.freeAgents.push(playerProfile(l.nextId++,name,pos,age,ovr,Math.min(91,ovr+5),q,r,{realName:false,originLeague:q==='asia'?'NPB/아시아 (가상)':'MLB/해외 (가상)',ageEstimated:false,salary:q==='asia'?200:Math.min(1400,460+Math.round((ovr-65)*36))}));
+   const pos=pick(['SP','SP','RP','1B','CF','RF','3B'],r),ovr=(q==='foreign'?54:48)+Math.floor((r()+r())*.5*17),age=24+Math.floor(r()*8);
+   l.freeAgents.push(playerProfile(l.nextId++,name,pos,age,ovr,Math.min(85,ovr+5),q,r,{realName:false,originLeague:q==='asia'?'NPB/아시아 (가상)':'MLB/해외 (가상)',ageEstimated:false,salary:q==='asia'?200:Math.min(1400,460+Math.round((ovr-65)*36))}));
   }
  }
 }
@@ -207,7 +207,7 @@ function aiKboMarket(l){
    const limit=kind==='foreign'?3:1;
    for(let i=0;i<limit;i++){
     if(kind==='foreign'&&quota(t).foreign>=3||kind==='asia'&&quota(t).asia>=1)break;
-    const p=l.freeAgents.filter(p=>p.quota===kind&&(kind!=='domestic'||p.ovr>=65)&&!quoteKbo(l,p.id,t.id).error).sort(valueSort)[0];
+    const p=l.freeAgents.filter(p=>p.quota===kind&&(kind!=='domestic'||p.ovr>=56)&&!quoteKbo(l,p.id,t.id).error).sort(valueSort)[0];
     if(!p)break;signKbo(l,p.id,t.id);
    }
   }autoKboRoster(t);
@@ -220,14 +220,14 @@ export function nextKboSeason(l){
   const roster=all(t);t.roster=[];t.reserve=[];
   for(const p of roster){
    for(const k of Object.keys(p.stats))if(typeof p.stats[k]==='number')p.career[k]=(p.career[k]||0)+p.stats[k];
-   const development=futuresDevelopment(p);archiveFuturesPlayer(p);p.age++;p.stats=emptyStats();p.fatigue=0;p.registeredDays=0;
-   if(p.age>=43||(p.age>=36&&p.ovr<62&&r()<.4)){l.retired.push({id:p.id,name:p.name,age:p.age,year:l.season,career:p.career,futuresCareer:p.futuresCareer||emptyStats(),outsideHistory:p.outsideHistory||[]});continue;}
-   const change=p.age<=25?Math.min(3,(p.potential-p.ovr)*.17)*(r()*.8+.4):p.age>=32?-(.7+(p.age-32)*.28+r()*1.2):(r()-.5)*2;
-   const old=p.ovr;p.ovr=Math.round(clamp(p.ovr+change+development,35,Math.min(97,p.potential)));for(const k of Object.keys(p.skills))if(k!=='velocity'&&k!=='stamina')p.skills[k]=clamp(p.skills[k]+p.ovr-old,25,99);
-   if(p.draftYear===l.season+1){p.age--;p.years=3;t.reserve.push(p);continue;}
+   const development=futuresDevelopment(p);archiveFuturesPlayer(p);p.stats=emptyStats();p.fatigue=0;p.registeredDays=0;
+   if(p.draftYear===l.season+1){p.years=3;t.reserve.push(p);continue;}p.age++;
+   if(p.age>=43||(p.age>=36&&p.ovr<54&&r()<.4)){l.retired.push({id:p.id,name:p.name,age:p.age,year:l.season,career:p.career,futuresCareer:p.futuresCareer||emptyStats(),outsideHistory:p.outsideHistory||[]});continue;}
+   const ceiling=Math.max(0,p.potential-p.ovr),change=p.age<=24?Math.min(1.65,ceiling*.09)*(.45+r()*.9)+(p.potential>=77&&r()<.12?1.25:0):p.age<=27?Math.min(.65,ceiling*.055)*(.25+r()*.85)-.30:p.age>=31?-(.65+(p.age-31)*.26+r()*1.1):(r()-.5)*1.65-.10;
+   const old=p.ovr;p.ovr=Math.round(clamp(p.ovr+change+development*.35,35,Math.min(97,p.potential)));for(const k of Object.keys(p.skills))if(k!=='velocity'&&k!=='stamina')p.skills[k]=clamp(p.skills[k]+p.ovr-old,25,99);
    if(p.signedSeason!==l.season+1)p.years--;p.salaryHistory??=[];p.salaryHistory.push(p.salary);p.salaryHistory=p.salaryHistory.slice(-3);
-   if(p.years<=0&&p.quota!=='domestic'&&(p.age>=36&&p.ovr<74||r()<.08)){l.freeAgents.push(p);continue;}
-   if(p.years<=0){p.years=p.quota==='domestic'?2:1;if(p.quota==='domestic')p.salary=salary(p.ovr);}
+   if(p.years<=0&&p.quota!=='domestic'&&(p.age>=36&&p.ovr<65||r()<.08)){l.freeAgents.push(p);continue;}
+   if(p.years<=0){p.years=p.quota==='domestic'?2:1;if(p.quota==='domestic')p.salary=salary(p.ovr+7);}
    t.reserve.push(p);
   }
   // Keep balanced viable organizations after retirement/FA, and respect 68 cap.

@@ -1,7 +1,7 @@
-import {KBO_LOGO_FALLBACKS} from './kbo-official.mjs?v=0.9.4';
-import {KBO_CLUBS,KBO_RULES,createKboLeague,kboSaves,saveKbo,loadKbo,deleteKbo,kboDate,kboStandings,advanceKbo,completeKboPlayoffs,openKboDraft,pickKboDraft,autoKboDraft,nextKboSeason,payroll,quota,swapKbo,autoKboRoster,signKbo,quoteKbo,postKbo,acceptKboPosting,cancelPosting,KBO_LOGOS,releaseKbo,tradeKbo,isArm,battingAverage,ops,era} from './kbo-franchise.mjs?v=0.9.4';
-import {futuresStandings} from './kbo-futures.mjs?v=0.9.4';
-import {postingEligible} from './kbo-office.mjs?v=0.9.4';
+import {KBO_LOGO_FALLBACKS} from './kbo-official.mjs?v=0.9.5';
+import {KBO_CLUBS,KBO_RULES,createKboLeague,kboSaves,saveKbo,loadKbo,deleteKbo,kboDate,kboStandings,advanceKbo,completeKboPlayoffs,openKboDraft,pickKboDraft,autoKboDraft,nextKboSeason,payroll,quota,swapKbo,autoKboRoster,signKbo,quoteKbo,postKbo,acceptKboPosting,cancelPosting,KBO_LOGOS,releaseKbo,tradeKbo,isArm,battingAverage,ops,era} from './kbo-franchise.mjs?v=0.9.5';
+import {futuresStandings} from './kbo-futures.mjs?v=0.9.5';
+import {postingEligible} from './kbo-office.mjs?v=0.9.5';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(text,id,cls='',disabled=false)=>'<button type="button" class="kb-btn '+cls+'" data-bd-action="kb:'+id+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
 const team=id=>KBO_CLUBS[id],money=n=>(n/100).toFixed(2)+'억',fmt=n=>Number(n).toFixed(3).replace(/^0\./,'.'),tag=p=>p.quota==='foreign'?'외국인':p.quota==='asia'?'아시아':p.realName===false?'가상':'국내';

@@ -1,8 +1,8 @@
 // The OVR scale is shared with MLB. KBO statistics are translated *before*
 // applying MLB-style tools/quality weights; league-local ranks are not OVRs.
-import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.9.4';
-import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.9.4';
-export const KBO_RATING_REVISION=1;
+import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.9.5';
+import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.9.5';
+export const KBO_RATING_REVISION=2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),round=(x,a=25,b=99)=>Math.round(clamp(x,a,b)),arm=p=>['SP','RP'].includes(p.pos);
 const skills=x=>round(65+(x-65)*1.24),norm=x=>round(65+(x-65)*1.08);
 const prior=(v,n,base,w)=>(v+base*w)/(n+w);
@@ -66,21 +66,56 @@ function evaluate(p,d){
  const delta=p.quota==='foreign'?8:p.quota==='asia'?13:12,ovr=round(p.ovr-delta,43,p.quota==='foreign'?77:70);
  return {ovr,skills:Object.fromEntries(Object.entries(p.skills).map(([k,v])=>[k,k==='velocity'||k==='stamina'?v:round(v-(p.ovr-ovr))])),source:'scouting estimate / limited record'};
 }
+// Re-anchor to the actual in-game farm grade distributions. AA averages about
+// 56 OVR, AAA about 60. KBO's established starters can exceed AA, but the
+// ordinary bench is below that level and only elite talent reaches the 70s.
+const aaOverall=(ovr,pitch)=>pitch?round(56+(ovr-60)*.85,35,84):round(52+(ovr-61)*.83,35,84);
+const hitterAdjustment={contact:6,contactL:6,contactR:6,power:3,powerL:3,powerR:3,discipline:6,vision:5,clutch:5,fielding:3,speed:2};
+const pitcherAdjustment={stuff:2,command:3,movement:3,h9:2,h9L:2,h9R:2,k9:2,k9L:2,k9R:2,bb9:3,hr9:3,pitchClutch:3};
+function aaSkills(s,pitch){const adjustments=pitch?pitcherAdjustment:hitterAdjustment;return Object.fromEntries(Object.entries(s).map(([key,v])=>{const compress=key==='speed'||key==='fielding'?0:pitch?.12:.28;return [key,typeof v==='number'&&adjustments[key]?round(v-adjustments[key]-Math.max(0,v-60)*compress):v];}));}
+export function rebaseKboAARating(p){
+ if(p.kboCalibration===2)return;
+ const old=p.ovr,newOvr=aaOverall(old,arm(p));
+ p.ovr=newOvr;p.skills=aaSkills(p.skills,arm(p));p.potential=round(newOvr+Math.max(0,p.potential-old,Math.min(18,(29-p.age)*1.8)),newOvr,Math.max(newOvr,90));
+ p.ratingScale='global-mlb';p.kboCalibration=2;
+}
 export function applyGlobalKboRatings(l,{initial=false}={}){
  if(l.ratingRevision===KBO_RATING_REVISION)return false;
- const migrated=!initial&&(l.season!==2027||l.day>0);
- const seen=new Set();
+ const previous=l.ratingRevision||0,migrated=!initial&&(l.season!==2027||l.day>0),seen=new Set();
  const apply=(p,t)=>{
-  if(!p.realName||p.universeTransfer||p.fromMLBId||p.mlbSourceId||seen.has(p.id))return;seen.add(p.id);
-  const d=verifiedKboPlayer(p,t);attach(p,d,!migrated);
-  if(p.originLeague==='MLB'&&!d)return; // existing MLB free agents already use global-scale scouting
-  fieldPosition(p,d,t);const old=p.ovr,oldPot=p.potential,oldPos=p.pos,result=evaluate(p,d);if(migrated&&arm(p)){p.pos=oldPos;p.primaryPos=oldPos;p.positions=[oldPos];}
-  if(migrated){const delta=clamp(result.ovr-old,-16,0);p.ovr=round(old+delta,35,99);p.skills=Object.fromEntries(Object.entries(p.skills).map(([k,v])=>[k,k==='velocity'||k==='stamina'?v:round(v+delta)]));p.potential=round(oldPot+delta,p.ovr,99);}
-  else{p.ovr=result.ovr;p.skills=result.skills;p.potential=round(p.ovr+clamp((29-p.age)*1.8,1,20),p.ovr,Math.max(p.ovr,90));}
+  if(seen.has(p.id))return;seen.add(p.id);
+  // MLB arrivals are already measured on the same global scale.
+  if(p.universeTransfer||p.fromMLBId||p.mlbSourceId)return;
+  if(!p.realName){
+   // Existing fictional domestic prospects were generated at a higher
+   // baseline. Preserve their simulated growth and reduce the old baseline once.
+   if(previous===1&&p.originLeague==='KBO'&&p.quota==='domestic'&&p.kboCalibration!==2){
+    const delta=arm(p)?-3:-5;p.ovr=round(p.ovr+delta,35,99);p.potential=round(p.potential+delta,p.ovr,99);
+    p.skills=Object.fromEntries(Object.entries(p.skills).map(([key,v])=>[key,['velocity','stamina'].includes(key)?v:round(v+delta)]));p.kboCalibration=2;
+   }
+   return;
+  }
+  const d=verifiedKboPlayer(p,t);
+  if(p.originLeague==='MLB'&&!d)return;
+  // v0.9.5 saves already contain translated tools and corrected positions.
+  // Apply the new curve directly to current ratings, without rerunning legacy
+  // estimates, replacing historical stats, or resetting development.
+  if(previous===1&&p.ratingScale==='global-mlb'){rebaseKboAARating(p);return;}
+  attach(p,d,!migrated);fieldPosition(p,d,t);
+  const old=p.ovr,oldPot=p.potential,oldPos=p.pos,result=evaluate(p,d);if(migrated&&arm(p)){p.pos=oldPos;p.primaryPos=oldPos;p.positions=[oldPos];}
+  if(migrated){
+   const target=aaOverall(result.ovr,arm(p)),delta=clamp(target-old,-26,0);
+   p.ovr=round(old+delta,35,99);p.skills=Object.fromEntries(Object.entries(p.skills).map(([key,v])=>[key,['velocity','stamina'].includes(key)?v:round(v+delta*(['speed','fielding'].includes(key)?.25:.65))]));
+   p.potential=round(oldPot+delta,p.ovr,99);p.kboCalibration=2;
+  }else{
+   p.ovr=result.ovr;p.skills=result.skills;p.potential=round(p.ovr+clamp((29-p.age)*1.8,1,20),p.ovr,Math.max(p.ovr,90));rebaseKboAARating(p);
+  }
   p.ratingSource=result.source;p.ratingScale='global-mlb';
   if(arm(p)){p.primaryPos=p.pos;p.positions=[p.pos];if(initial&&!p.pitchArsenal)p.repertoire=p.pos==='SP'?[0,1,3,4]:[0,1,3];}
  };
  for(const t of l.teams)for(const p of [...t.roster,...t.reserve])apply(p,t.abbr);
  for(const p of l.freeAgents||[])apply(p,l.teams[p.fa?.from]?.abbr||p.from);
+ for(const p of l.office?.abroad||[])apply(p,l.teams[p.abroad?.from]?.abbr);
+ for(const p of l.draft?.pool||[])apply(p,null);
  l.ratingRevision=KBO_RATING_REVISION;return true;
 }

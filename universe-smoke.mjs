@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {createLeague,advanceDay,dateAt} from './engine.mjs?v=0.9.4';
-import {ensureUniverse,controlledLeague,signUniverseKbo} from './universe.mjs?v=0.9.4';
-import {upgradeTransactions,finishSeason,enterOffseason,nextSeason,signWorldPosting,count40,placeWaiver} from './transactions.mjs?v=0.9.4';
-import {kboDate} from './kbo-franchise.mjs?v=0.9.4';
-import {worldPostingCandidates} from './world-leagues.mjs?v=0.9.4';
-import {managementRoster} from './management.mjs?v=0.9.4';
+import {createLeague,advanceDay,dateAt} from './engine.mjs?v=0.9.5';
+import {ensureUniverse,controlledLeague,signUniverseKbo} from './universe.mjs?v=0.9.5';
+import {upgradeTransactions,finishSeason,enterOffseason,nextSeason,signWorldPosting,count40,placeWaiver} from './transactions.mjs?v=0.9.5';
+import {kboDate} from './kbo-franchise.mjs?v=0.9.5';
+import {worldPostingCandidates} from './world-leagues.mjs?v=0.9.5';
+import {managementRoster} from './management.mjs?v=0.9.5';
 const l=createLeague(2510407,0);upgradeTransactions(l);ensureUniverse(l,{control:{league:'KBO',teamId:7}});
 assert.equal(controlledLeague(l).teams.length,10);assert.equal(l.teams.length,30);assert.equal(l.kbo.userTeam,7);
 const photos=l.kbo.teams.flatMap(t=>[...t.roster,...t.reserve]);assert(photos.filter(p=>p.photo).length>=430);

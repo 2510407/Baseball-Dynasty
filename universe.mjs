@@ -1,8 +1,9 @@
 // One coordinated franchise: MLB is the root state for existing save compatibility;
 // KBO is a full player-level league in the same object, not a second career slot.
-import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.9.4';
-import {emptyStats} from './engine.mjs?v=0.9.4';
-import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.9.4';
+import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.9.5';
+import {rebaseKboAARating} from './kbo-global-ratings.mjs?v=0.9.5';
+import {emptyStats} from './engine.mjs?v=0.9.5';
+import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.9.5';
 export const isKboControl=l=>l?.universe?.control?.league==='KBO';
 export const controlledLeague=l=>isKboControl(l)?l.kbo:l;
 export const controlClub=l=>controlledLeague(l).teams[controlledLeague(l).userTeam];
@@ -10,7 +11,7 @@ export const universeClub=(league,id)=>league==='KBO'?KBO_CLUBS[id]:null;
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const all=t=>[...t.roster,...(t.reserve||[]),...(t.farm||[])];
 export function ensureUniverse(l,{control=null,existingKbo=null,legacyKboKey=null}={}){
- if(l.universe?.version===1&&l.kbo){const revision=l.kbo.ratingRevision;upgradeKboLeague(l.kbo);return revision!==l.kbo.ratingRevision;}
+ if(l.universe?.version===1&&l.kbo){const revision=l.kbo.ratingRevision;upgradeKboLeague(l.kbo);if(revision===1&&l.kbo.ratingRevision===2){for(const p of [...l.teams.flatMap(all),...(l.market?.freeAgents||[]),...(l.market?.waivers||[]).map(w=>w.p).filter(Boolean)])if(p.fromKboId!=null&&p.originLeague==='KBO')rebaseKboAARating(p);}return revision!==l.kbo.ratingRevision;}
  const c=control||{league:'MLB',teamId:l.userTeam};l.universe={version:1,control:c,joinedSeason:l.season,joinedDay:l.day,legacyKboKey};
  const k=existingKbo||createKboLeague((l.seed^0x4275fbc)>>>0,c.league==='KBO'?c.teamId:0,c.league==='KBO'&&!!l.options?.unlimitedBudget);
  k.season=l.season;k.calendarStart=30;k.humanManaged=c.league==='KBO';k.unlimited=k.humanManaged&&!!l.options?.unlimitedBudget;
@@ -56,7 +57,7 @@ export function refreshKboMLBMarket(l){
  for(const p of choices){
   const ask=Math.max(450,Math.min(1400,Math.round((p.demand?.salary||p.contract?.salary||780000)*.0014))),prior=existing.get(p.id);
   const q=prior||{id:k.nextId++,name:p.name,pos:p.pos,positions:p.positions||[],age:p.age,ageEstimated:p.ageKnown===false,ovr:p.ovr,potential:p.potential,quota:'foreign',hand:p.hand,skills:{...p.skills},repertoire:[...(p.repertoire||[])],stats:emptyStats(),career:emptyStats(),fatigue:0,salary:ask,years:1,service:0,realName:!!p.mlbId||!!p.realReserve,mlbSourceId:p.id,mlbId:p.mlbId||null,originLeague:'MLB',photo:headshot(p.mlbId)||mlbHeadshot(p.mlbId)||null,photoFallback:headshotFallback(p.mlbId)||null};
-  q.salary=ask;q.age=p.age;q.ovr=p.ovr;q.potential=Math.max(p.ovr,p.potential||p.ovr);k.freeAgents.push(q);
+  q.salary=ask;q.age=p.age;q.ovr=p.ovr;q.potential=Math.max(p.ovr,p.potential||p.ovr);q.skills={...p.skills};q.repertoire=[...(p.repertoire||[])];k.freeAgents.push(q);
  }
 }
 export function settleKboMLBSignings(l){

@@ -1,7 +1,7 @@
-import {KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.9.4';
+import {KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.9.5';
 // The default MLB visual theme and optional custom themes are display-only.
-import {KBO_LOGOS,KBO_LOGO_FALLBACKS,KBO_OFFICIAL_RECORDS} from './kbo-official.mjs?v=0.9.4';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.4';
+import {KBO_LOGOS,KBO_LOGO_FALLBACKS,KBO_OFFICIAL_RECORDS} from './kbo-official.mjs?v=0.9.5';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.5';
 // Earlier versions stored the manually installed MLB package as a custom theme.
 // Start the new optional-override namespace empty; leave the old data untouched.
 const KEY='bd27-custom-visuals-v2';
