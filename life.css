@@ -1,0 +1,29 @@
+.bd-detail-content[data-view="development"],.bd-detail-content[data-view="injury"]{overflow:hidden}
+#app .bd-detail-content[data-view="development"]>.content,#app .bd-detail-content[data-view="injury"]>.content{height:100%;min-height:0;display:flex;flex-direction:column}
+.life-screen{display:flex;flex-direction:column;flex:1;min-height:0;gap:clamp(6px,1.3vh,14px);color:#e9f3fb}
+.life-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 6px;border-bottom:1px solid #7297b35c}
+.life-head h2{font-size:clamp(19px,3.6vh,34px);margin:0;font-style:italic;line-height:1.1;letter-spacing:-.035em}
+.life-head small{font-size:clamp(9px,1.4vh,12px);letter-spacing:.12em;color:#afc9dc;font-weight:750}
+.life-summary-row,.life-profile-summary{display:flex;gap:clamp(6px,1vw,15px)}
+.life-summary{min-width:clamp(70px,9vw,140px);background:linear-gradient(125deg,#1c4058,#142a3c);border-left:3px solid var(--club-primary,#5184a4);padding:clamp(5px,1vh,10px) 12px;display:flex;flex-direction:column;gap:3px}
+.life-summary b{font-size:clamp(19px,3.5vh,32px);line-height:1;font-variant-numeric:tabular-nums}.life-summary small{font-size:clamp(9px,1.3vh,12px);white-space:nowrap;color:#b3cddd}
+.life-toolbar{display:flex;justify-content:space-between;gap:6px}.life-toolbar>div{display:flex;gap:4px}
+.life-filter,.life-action{border:1px solid #7d9fb8a0;color:#dbe9f3;background:#19384d;font-family:inherit;font-weight:750;font-size:clamp(10px,1.7vh,14px);padding:5px 12px;cursor:pointer;white-space:nowrap}
+.life-filter.active,.life-filter:hover,.life-action:hover{background:#cfe1ef;color:#13283a;border-color:#ecf7ff}.life-action{padding:4px 8px}
+.life-table-wrap{flex:1;min-height:0;overflow:auto;background:#c9dce9;border:1px solid #8daec4}
+.life-table{width:100%;border-collapse:collapse;color:#102c40;font-size:clamp(10px,1.8vh,15px);font-variant-numeric:tabular-nums}
+.life-table th{position:sticky;top:0;background:#1d4056;color:#c9dce9;font-size:.82em;text-align:center;padding:5px 9px;z-index:1;white-space:nowrap}
+.life-table td{padding:clamp(3px,1vh,9px) 9px;text-align:center;border-bottom:1px solid #9bb5c346;white-space:nowrap}.life-table th:first-child,.life-table td:first-child{text-align:left}
+.life-table tr:nth-child(2n){background:#bcd2df}.life-table tr:hover{background:#a6c3d9}
+.life-player{color:inherit;background:none;border:0;font:inherit;font-weight:750;text-align:left;cursor:pointer;padding:0}.life-player:hover{text-decoration:underline}
+.life-delta{font-weight:850}.life-delta.up{color:#12774d}.life-delta.down{color:#b33946}.life-delta.neutral{color:#718a9d}.life-summary b.up{color:#69d6a0}.life-summary b.down{color:#f18b99}
+.life-health-layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:10px;flex:1;min-height:0}
+.life-health-panel{display:flex;flex-direction:column;min-height:0;border:1px solid #789cb67a;background:#163044bb}
+.life-health-panel h3,.life-profile h3{margin:0;background:#1d4056;color:#e0edf8;font-size:clamp(12px,2vh,16px);padding:8px 12px;border-left:3px solid var(--club-primary,#6c9cbb)}
+.life-health-panel .life-table-wrap{border:0}.life-health-actions{white-space:nowrap}.life-health-actions button+button{margin-left:4px}
+.life-empty{padding:18px;text-align:center;font-size:clamp(11px,1.7vh,14px);color:#54758b;background:#cadae7}
+.life-log{overflow:auto;min-height:0}.life-log>div:not(.life-empty){padding:7px 10px;border-bottom:1px solid #5c839d56;display:grid;gap:2px}.life-log small{color:#a8c2d2;font-size:10px}.life-log b{font-size:clamp(11px,1.9vh,15px)}.life-log span{color:#c2d7e4;font-size:clamp(10px,1.5vh,13px)}
+.life-profile{padding:10px;color:white}.life-profile-summary{margin-bottom:10px;justify-content:stretch}.life-profile-summary .life-summary{flex:1}.life-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.life-profile-grid>div{background:#c9dce9;min-width:0}.life-profile .life-table th{position:static}.life-profile .life-table td{padding:4px 8px}
+@media(max-height:440px){.life-head h2{font-size:20px}.life-summary{padding:4px 8px}.life-toolbar .life-filter{padding:3px 6px}.life-health-panel h3{padding:5px 8px}.life-table td{padding:3px 6px}.life-table th{padding:4px 6px}.life-profile{padding:4px}.life-profile-summary{margin-bottom:5px}.life-profile-grid{gap:6px}}
+#app .bd-player-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1000px){#app .bd-player-tabs button small{display:none}#app .bd-player-tabs button strong{font-size:clamp(10px,1.65vw,17px)}}

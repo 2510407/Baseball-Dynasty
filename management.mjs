@@ -1,10 +1,11 @@
-import {portraitAttrs} from './photo-cache.mjs?v=0.7.5';
-import {affiliates,affiliateFor,minorPlayers,blankMinorStats,LEVELS} from './farm.mjs?v=0.7.0';
-import {gamePicker} from './game-picker.mjs?v=0.7.5';
-import {assignment} from './club-management.mjs?v=0.7.5';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.7.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.5';
-import {visualImage} from './visual-pack.mjs?v=0.4.9';
+import {injuryLabel} from './franchise-life.mjs?v=0.8.0';
+import {portraitAttrs} from './photo-cache.mjs?v=0.8.0';
+import {affiliates,affiliateFor,minorPlayers,blankMinorStats,LEVELS} from './farm.mjs?v=0.8.0';
+import {gamePicker} from './game-picker.mjs?v=0.8.0';
+import {assignment} from './club-management.mjs?v=0.8.0';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.8.0';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.8.0';
+import {visualImage} from './visual-pack.mjs?v=0.8.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const average=ps=>ps.length?Math.round(ps.reduce((n,p)=>n+p.ovr,0)/ps.length):0;
 const value=v=>Number.isFinite(v)?v:'—';
@@ -80,10 +81,11 @@ export function managementRoster({t,filter,sort,selected,mark,teamName,visual,af
  const summary='<div class="bd-org-counts" aria-label="소속 리그별 선수 수">'+countsByLeague.map(([label,n])=>'<span><small>'+label+'</small><b>'+n+'</b></span>').join('')+'</div>';
  const filters='<div class="mg-filters bd-roster-positions" aria-label="포지션 선택">'+rosterPositions.map(k=>'<button class="mg-filter '+(k===pos?'active':'')+'" aria-pressed="'+(k===pos)+'" data-action="filter:'+k+'" '+(!counts[k]?'disabled':'')+'>'+k+' <b>'+counts[k]+'</b></button>').join('')+'</div>';
  const statsPlayer=x=>location(x).major?x:{...x,stats:x.mstats||blankMinorStats()};
- const rows=ps.map(x=>{const a=location(x);return '<button '+selectAttrs(p,x,'roster-select')+'><span class="mg-pos">'+esc(isPitcher(x)?group(x):(x.primaryPos||x.pos))+'</span>'+rowName(x,a.major?status(t,x):(a.affiliate?.name||'마이너 계약'))+'<span class="bd-org-league '+(a.major?'major':'')+'" title="'+esc(a.affiliate?.name||a.label)+'">'+esc(a.label)+'</span><span>'+esc(ag(x))+'</span>'+rate(x.ovr)+'<span>'+value(x.potential)+'</span><span class="bd-org-forty '+(a.forty?'yes':'')+'">'+(a.forty?'YES':'NO')+'</span></button>';}).join('')||'<p class="mg-empty">등록된 선수 없음</p>';
+ const rows=ps.map(x=>{const a=location(x);return '<button '+selectAttrs(p,x,'roster-select')+'><span class="mg-pos">'+esc(isPitcher(x)?group(x):(x.primaryPos||x.pos))+'</span>'+rowName(x,x.injury?injuryLabel(x):a.major?status(t,x):(a.affiliate?.name||'마이너 계약'))+'<span class="bd-org-league '+(a.major?'major':'')+'" title="'+esc(a.affiliate?.name||a.label)+'">'+esc(a.label)+'</span><span>'+esc(ag(x))+'</span>'+rate(x.ovr)+'<span>'+value(x.potential)+'</span><span class="bd-org-forty '+(a.forty?'yes':'')+'">'+(a.forty?'YES':'NO')+'</span></button>';}).join('')||'<p class="mg-empty">등록된 선수 없음</p>';
  const destinations=clubs.filter(a=>a.id!==loc?.affiliate?.id),target=destinations.find(a=>a.id===destination)||destinations[0];
  let actions='';
- if(p&&loc){
+ if(p&&loc&&p.injury){actions='<div class="bd-roster-actions"><span>'+esc(injuryLabel(p))+'</span>'+(own?act('부상자 명단','nav:injury','primary'):'')+'</div>';}
+ else if(p&&loc){
   if(!loc.major){actions='<div class="bd-roster-actions">'+(own?(target?gamePicker('rosterDestination','이동할 산하 구단',destinations.map(a=>[a.id,LEVELS[a.level]+' · '+a.name]),target.id)+act('이동','roster-move:'+p.id,'primary'):'')+act('MLB 콜업','roster-callup:'+p.id,'primary'):'')+(loc.affiliate?act('산하 구단 관리','roster-affiliate-manage:'+loc.affiliate.id):'')+'</div>';}
   else if(own&&clubs.length)actions='<div class="bd-roster-actions">'+act('마이너 옵션','roster-option:'+p.id,'primary')+'</div>';
   if(own)actions+='<div class="bd-roster-actions bd-roster-40-actions">'+(loc.forty?(dfaId===p.id?'<span>웨이버 등록 · 타 구단이 클레임할 수 있습니다.</span>'+act('DFA 확정','roster-dfa-confirm:'+p.id,'danger')+act('취소','roster-dfa-cancel'):act('40인 제외 (DFA)','roster-dfa:'+p.id,'danger')):act('40인 등록','roster-register:'+p.id,'primary'))+'</div>';

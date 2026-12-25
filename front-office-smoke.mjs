@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague} from './engine.mjs?v=0.7.0';
-import {upgradeTransactions,register40,placeWaiver,resolveWaivers,count40,allPlayers,submitFAOffer,offerDemand} from './transactions.mjs?v=0.7.5';
-import {setFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.7.0';
-import {marketView,newMarketState,marketAction,nextTradeOpponent,changeTradeOpponent} from './market-ui.mjs?v=0.7.5';
-import {managementRoster,rosterPosition} from './management.mjs?v=0.7.5';
-import {teamWheel} from './game-picker.mjs?v=0.7.5';
+import {createLeague} from './engine.mjs?v=0.8.0';
+import {upgradeTransactions,register40,placeWaiver,resolveWaivers,count40,allPlayers,submitFAOffer,offerDemand} from './transactions.mjs?v=0.8.0';
+import {setFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.8.0';
+import {marketView,newMarketState,marketAction,nextTradeOpponent,changeTradeOpponent} from './market-ui.mjs?v=0.8.0';
+import {managementRoster,rosterPosition} from './management.mjs?v=0.8.0';
+import {teamWheel} from './game-picker.mjs?v=0.8.0';
 const read=p=>JSON.parse(fs.readFileSync(p)),m=read('data/farm-2026.json');
 setFarmSnapshot({...m,registry:read('data/reserve-photo-ids.json'),teams:m.parts.flatMap(p=>JSON.parse(gunzipSync(fs.readFileSync('data/'+p))))});
 const l=createLeague(17,25,read('data/mlb-roster-2026.json'));l.options={unlimitedBudget:true};upgradeTransactions(l);upgradeFarm(l);

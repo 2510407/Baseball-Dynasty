@@ -1,13 +1,15 @@
-import {portraitAttrs} from './photo-cache.mjs?v=0.7.5';
-import {contractInfo,dollars} from './transactions.mjs?v=0.7.5';
-import {estimatedWAR} from './game-records.mjs?v=0.5.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.5';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.7.0';
+import {individualDevelopment} from './life-ui.mjs?v=0.8.0';
+import {injuryLabel} from './franchise-life.mjs?v=0.8.0';
+import {portraitAttrs} from './photo-cache.mjs?v=0.8.0';
+import {contractInfo,dollars} from './transactions.mjs?v=0.8.0';
+import {estimatedWAR} from './game-records.mjs?v=0.8.0';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.8.0';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.8.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
 const grade=v=>v>=90?'A+':v>=80?'A':v>=70?'B':v>=60?'C':v>=50?'D':'F';
-export const profileTabs=[['attributes','ATTRIBUTES','능력치'],['statistics','STATISTICS','기록'],['contract','CONTRACT','계약'],['morale','MORALE','컨디션'],['quirks','QUIRKS','특성']];
+export const profileTabs=[['attributes','ATTRIBUTES','능력치'],['statistics','STATISTICS','기록'],['development','DEVELOPMENT','성장'],['contract','CONTRACT','계약'],['morale','MORALE','컨디션'],['quirks','QUIRKS','특성']];
 const abilityLabels={contact:['CONTACT','컨택'],power:['POWER','파워'],contactL:['CON L','좌투수 컨택'],contactR:['CON R','우투수 컨택'],powerL:['PWR L','좌투수 파워'],powerR:['PWR R','우투수 파워'],vision:['VISION','배트 컨트롤'],clutch:['CLUTCH','득점권 타격'],h9:['H/9','피안타 억제'],h9L:['H/9 L','좌타자 피안타 억제'],h9R:['H/9 R','우타자 피안타 억제'],k9:['K/9','탈삼진'],k9L:['K/9 L','좌타자 탈삼진'],k9R:['K/9 R','우타자 탈삼진'],bb9:['BB/9','볼넷 억제'],hr9:['HR/9','피홈런 억제'],pitchClutch:['CLUTCH','득점권 투구'],discipline:['DISCIPLINE','선구안'],speed:['SPEED','주력'],fielding:['FIELDING','수비'],stuff:['STUFF','구위'],command:['CONTROL','제구'],movement:['MOVEMENT','무브먼트'],stamina:['STAMINA','스태미나'],velocity:['VELOCITY','구속']};
 const bioCell=(label,value)=>`<div class="bd-player-bio-cell"><small>${label}</small><b>${show(value)}</b></div>`;
 const metric=(name,val)=>`<div class="bd-player-metric"><span>${name}</span><b>${show(val)}</b></div>`;
@@ -38,8 +40,9 @@ export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recording
  const secondary=(p.positions||[]).filter(x=>x!==p.primaryPos&&x!=='P').join(', ');
  let body;
  if(tab==='statistics')body=statistical(p,recordingSince,season);
+ else if(tab==='development')body=individualDevelopment(p,season);
  else if(tab==='contract'){const c=contractInfo(p,season);body=statLine('CONTRACT',[['구단',team.name],['계약',c.status],['연봉',c.salary],['평균 연봉',c.aav],['FA',c.fa],['만료',c.end],['서비스 타임',c.service],['자료 기준',c.source],...((c.options||[]).map(o=>[o.year+' '+o.type,dollars(o.amount)]))]);}
- else if(tab==='morale')body=statLine('CONDITION',[['피로도',Math.round(p.fatigue)+'%'],['게임 출장',p.stats.G]]);
+ else if(tab==='morale')body=statLine('CONDITION',[['피로도',Math.round(p.fatigue)+'%'],['게임 출장',p.stats.G],['건강 상태',p.injury?injuryLabel(p):'정상'],...(p.injury?[['부상',p.injury.type]]:[])]);
  else if(tab==='quirks')body='<div class="bd-player-note">등록된 특성 없음</div>';
  else body=attributes(p);
  return `<section class="bd-player-screen" role="dialog" aria-modal="true" aria-label="선수 프로필" style="--player-team:${esc(team.color)}">

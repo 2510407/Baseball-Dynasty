@@ -10,13 +10,13 @@ globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.ke
 globalThis.document={querySelector:s=>s==='#launcher'?launcher:s==='#app'?app:null,addEventListener:(name,fn)=>docEvents[name]=fn};
 globalThis.window={scrollTo(){},addEventListener:(name,fn)=>winEvents[name]=fn,dispatchEvent:e=>winEvents[e.type]?.(e)};
 const pack={type:'bd27-visual-pack',version:1,name:'Fixture pack',season:'test',teams:Array.from({length:30},(_,id)=>({id,city:'City',name:'Club '+id,abbr:'T'+id,color:'#123456',playerName:'Player '+id,logo:'https://example.com/logo.svg',portrait:'https://example.com/action.jpg',portraitType:'action',portraitFallback:'https://example.com/person.png'}))};
-const visual=await import('./visual-pack.mjs?v=0.4.9');
+const visual=await import('./visual-pack.mjs?v=0.8.0');
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.slice(1)}));
 assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.map((t,i)=>i===0?{...t,logo:'javascript:alert(1)'}:t)}));
 assert.equal(visual.activeVisualPack().teams.length,30);
 assert.equal(visual.activeVisualPack().teams[25].playerName,'Shohei Ohtani');
 assert.equal(visual.visualState().usingDefault,true);
-const {ready}=await import('./launcher.mjs');await ready;
+const {ready}=await import('./launcher.mjs?v=0.8.0');await ready;
 const click=id=>launchEvents.click({target:{closest:()=>({dataset:{bdAction:id}})}});
 const fc=id=>appEvents.click({target:{closest:()=>({dataset:{action:id}})}});
 click('filter:NL');click('choose:25');click('confirm-favorite');click('start');click('tab:vault');click('mode:visuals');
@@ -47,7 +47,7 @@ assert.equal(visual.visualState().pack,null);assert.deepEqual(JSON.parse(storage
 assert.equal(visual.activeVisualPack().teams[25].playerName,'Shohei Ohtani');
 assert(launcher.innerHTML.includes('Shohei Ohtani'));
 // Previously imported MLB headshots automatically migrate to the action-photo default.
-const {MLB_VISUALS}=await import('./mlb-visuals.mjs');
+const {MLB_VISUALS}=await import('./mlb-visuals.mjs?v=0.8.0');
 const old={...MLB_VISUALS,name:'Previously installed MLB theme',teams:MLB_VISUALS.teams.map(t=>({...t,portrait:t.portraitFallback,portraitType:'portrait'}))};
 storage.delete('bd27-custom-visuals-v2');
 storage.set('bd27-visual-pack-v1',JSON.stringify({pack:old,enabled:true}));

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {fetchMLBRoster,validateRoster,MLB_TEAMS,MLB_SEASON,headshot,mlbHeadshot,ratePlayer,HITTER_SLOTS} from './mlb-roster.mjs';
-import {createLeague,advanceDay,isPitcher} from './engine.mjs';
-import {createDraft,autoComplete} from './fantasy-draft.mjs';
-import {playerProfile} from './player-profile.mjs';
+import {fetchMLBRoster,validateRoster,MLB_TEAMS,MLB_SEASON,headshot,mlbHeadshot,ratePlayer,HITTER_SLOTS} from './mlb-roster.mjs?v=0.8.0';
+import {createLeague,advanceDay,isPitcher} from './engine.mjs?v=0.8.0';
+import {createDraft,autoComplete} from './fantasy-draft.mjs?v=0.8.0';
+import {playerProfile} from './player-profile.mjs?v=0.8.0';
 const players=MLB_TEAMS.map((teamId,i)=>[...HITTER_SLOTS,...Array(13).fill('P')].map((pos,j)=>({person:{id:100000+i*100+j,fullName:'Fixture '+i+' '+j,birthDate:'1998-05-01',height:"6' 1\"",weight:191,batSide:{code:'L'},pitchHand:{code:'R'},birthCity:'Test City'},position:{abbreviation:pos},jerseyNumber:String(j+1)})));
 const ids=players.flat();
 const hitting=ids.filter(x=>x.position.abbreviation!=='P').map((x,i)=>({player:x.person,stat:{gamesPlayed:123,atBats:440,plateAppearances:500,hits:112,doubles:26,triples:2,homeRuns:19,rbi:60,baseOnBalls:44,strikeOuts:110,stolenBases:8,avg:'.255',obp:'.330',slg:'.452',ops:'.782'}}));

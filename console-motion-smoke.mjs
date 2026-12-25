@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {animatePanel,bindTabSwipe,swipeDirection,nextTabIndex} from './console-motion.mjs';
+import {animatePanel,bindTabSwipe,swipeDirection,nextTabIndex} from './console-motion.mjs?v=0.8.0';
 assert.equal(nextTabIndex(2,3,1),0);
 assert.equal(nextTabIndex(0,3,-1),2);
 assert.equal(swipeDirection(-100,5,800),1);

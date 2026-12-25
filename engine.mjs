@@ -1,10 +1,11 @@
-import {advanceMinorDay} from './farm.mjs?v=0.7.0';
+import {upgradeLife,recoverHealth,gameInjuries,minorInjuries,developmentTick} from './franchise-life.mjs?v=0.8.0';
+import {advanceMinorDay} from './farm.mjs?v=0.8.0';
 // BD27 — deterministic, dependency-free simulation core.
-import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.5.0';
-import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.5.0';
-import {pitchTypes,pickPitch} from './pitch-model.mjs?v=3';
-import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.7.0';
-export const VERSION = '0.7.0';
+import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.8.0';
+import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.8.0';
+import {pitchTypes,pickPitch} from './pitch-model.mjs?v=0.8.0';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.8.0';
+export const VERSION = '0.8.0';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -288,14 +289,16 @@ export function advanceDay(league){
   if(league.day>=league.schedule.length)return false;
   if(!Number.isInteger(league.recordingSinceDay)||league.recordVersion!==2)upgradeGameRecords(league);
   const r=random(league.rng);
+  if(league.market){upgradeLife(league);recoverHealth(league);}
   for(const t of league.teams)for(const p of t.roster){p.fatigue=Math.max(0,p.fatigue-(t.rotation.includes(p.id)?22:24));if(league.market){const span=Math.max(187,league.schedule.length),elapsed=Math.floor((league.day+1)*span/league.schedule.length)-Math.floor(league.day*span/league.schedule.length);p.serviceThisSeason=Math.min(172,(p.serviceThisSeason||0)+elapsed);}}
-  if(league.market)for(const t of league.teams)for(const p of t.reserve||[]){if(p.optionAssignment?.year===league.season){p.optionAssignment.days=(p.optionAssignment.days||0)+1;p.optionDays=(p.optionDays||0)+1;if(p.optionDays>=20&&p.optionUsedSeason!==league.season){p.contract.optionYears=Math.max(0,p.contract.optionYears-1);p.optionUsedSeason=league.season;}}}
+  if(league.market)for(const t of league.teams)for(const p of t.reserve||[]){if(p.injury?.mlbIL){const span=Math.max(187,league.schedule.length),elapsed=Math.floor((league.day+1)*span/league.schedule.length)-Math.floor(league.day*span/league.schedule.length);p.serviceThisSeason=Math.min(172,(p.serviceThisSeason||0)+elapsed);}else if(p.optionAssignment?.year===league.season){p.optionAssignment.days=(p.optionAssignment.days||0)+1;p.optionDays=(p.optionDays||0)+1;if(p.optionDays>=20&&p.optionUsedSeason!==league.season){p.contract.optionYears=Math.max(0,p.contract.optionYears-1);p.optionUsedSeason=league.season;}}}
   for(const fixture of league.schedule[league.day]){
     const watched=fixture.home===league.userTeam||fixture.away===league.userTeam;
     const game=simulateGame(league,fixture,r,watched);
+    gameInjuries(league,[league.teams[fixture.away],league.teams[fixture.home]],game);
     if(watched)league.lastGame=game;
   }
-  advanceMinorDay(league);league.day++;league.rng=r.state();return true;
+  advanceMinorDay(league);minorInjuries(league);league.day++;league.rng=r.state();if(league.market)developmentTick(league);return true;
 }
 export function advance(league,n=1){for(let i=0;i<n&&advanceDay(league);i++);return league;}
 export function standings(league){return [...league.teams].sort((a,b)=>b.W/(b.W+b.L||1)-a.W/(a.W+a.L||1)||(b.RS-b.RA)-(a.RS-a.RA)||a.id-b.id);}

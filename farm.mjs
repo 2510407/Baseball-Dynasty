@@ -73,13 +73,14 @@ export function upgradeFarm(l,d=snapshot){
 export function moveAffiliate(l,id,destination){
  const t=l.teams[l.userTeam],p=minorPlayers(t).find(p=>p.id===id),a=affiliates(t).find(x=>x.id===destination);
  if(!p||!a)return {ok:false,reason:'산하 팀 또는 선수를 확인하세요.'};
+ if(p.injury)return {ok:false,reason:'부상 또는 재활 중인 선수는 이동할 수 없습니다.'};
  if(p.minorTeamId===a.id)return {ok:false,reason:'이미 해당 산하 팀에 소속되어 있습니다.'};
  p.minorTeamId=a.id;p.minorLevel=a.level;
  for(const club of affiliates(t)){club.lineup=club.lineup.filter(x=>x!==id);club.rotation=club.rotation.filter(x=>x!==id);}
  return {ok:true,reason:p.name+' → '+a.name};
 }
 export function minorDepth(t,a){
- const roster=minorPlayers(t).filter(p=>affiliateFor(t,p)?.id===a.id),bat=roster.filter(p=>!pit(p)).sort((x,y)=>y.ovr-x.ovr),arms=roster.filter(pit).sort((x,y)=>Number(y.pos==='SP')-Number(x.pos==='SP')||y.ovr-x.ovr);
+ const roster=minorPlayers(t).filter(p=>affiliateFor(t,p)?.id===a.id&&(!p.injury||p.injury.rehab>0&&p.injury.remaining===0)),bat=roster.filter(p=>!pit(p)).sort((x,y)=>y.ovr-x.ovr),arms=roster.filter(pit).sort((x,y)=>Number(y.pos==='SP')-Number(x.pos==='SP')||y.ovr-x.ovr);
  const order=(players,ids,n)=>[...ids.map(id=>players.find(p=>p.id===id)).filter(Boolean),...players.filter(p=>!ids.includes(p.id))].slice(0,n);
  const lineup=order(bat,a.lineup||[],9),rotation=order(arms,a.rotation||[],5);
  return {roster,lineup,rotation,bench:bat.filter(p=>!lineup.includes(p)),bullpen:arms.filter(p=>!rotation.includes(p))};

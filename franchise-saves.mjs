@@ -1,5 +1,5 @@
-import {compactFarmSave,expandFarmSave} from './farm.mjs?v=0.7.0';
-import {encodeSave,decodeSave} from './save-codec.mjs?v=0.6.0.1';
+import {compactFarmSave,expandFarmSave} from './farm.mjs?v=0.8.0';
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.8.0';
 // Each career occupies a separate localStorage key; the old single-slot save is kept in place.
 const PREFIX='bd27-franchise-slot-v2:', LEGACY='bd27-save-v1';
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]{1,80}$/i.test(id);

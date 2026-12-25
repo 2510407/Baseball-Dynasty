@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs';
+import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs?v=0.8.0';
 const reverseESPN=new Map(Object.entries(PLAYER_PHOTO_IDS).map(([mlb,espn])=>[espn,Number(mlb)]));
 const snapshot=readFileSync(new URL('./data/mlb-roster-2026.json.gz',import.meta.url));
 const photoRequests=[];
@@ -26,7 +26,7 @@ const swipe=(events,dx,dy=0)=>{
  // A browser can synthesize a click after a swipe: it must not activate a card.
  events.click({detail:1,target:{closest:()=>{throw new Error('Ghost click was not blocked')}}});
 };
-const {ready}=await import('./launcher.mjs');await ready;
+const {ready}=await import('./launcher.mjs?v=0.8.0');await ready;
 assert.equal(new Set(photoRequests).size,photoRequests.length);
 assert.deepEqual(new Set(photoRequests.slice(0,activeIDs.size)),activeIDs);
 assert.deepEqual(new Set(photoRequests.slice(activeIDs.size,activeIDs.size+reserveIDs.size)),reserveIDs);
@@ -56,8 +56,8 @@ swipe(launchEvents,180);assert(launcher.innerHTML.includes('ROSTER VAULT'));
 press('e');assert(launcher.innerHTML.includes('LOCAL SAVE'));
 click('favorite:menu');click('filter:AL');click('choose:12');click('confirm-favorite');
 assert.equal(launcher.dataset.screen,'menu');assert.equal(JSON.parse(storage.get('bd27-profile-v1')).favoriteTeam,12);assert.equal(theme.launcher['--club'],'#005C5C');
-const saves=await import('./franchise-saves.mjs?v=0.7.0');
-const engine=await import('./engine.mjs?v=0.7.0');
+const saves=await import('./franchise-saves.mjs?v=0.8.0');
+const engine=await import('./engine.mjs?v=0.8.0');
 const legacy=engine.createLeague(42,0);storage.set('bd27-save-v1',JSON.stringify(legacy));
 click('tab:play');click('mode:franchise');assert.equal(launcher.dataset.screen,'career-setup');assert(launcher.innerHTML.includes('계속하기'));assert(launcher.innerHTML.includes('새로 시작하기'));
 click('career-continue');assert(launcher.innerHTML.includes('Boston Red Sox'));assert(launcher.innerHTML.includes('career-load:legacy'));
@@ -67,7 +67,7 @@ click('career-toggle:unlimitedBudget');assert(launcher.innerHTML.includes('aria-
 assert(!launcher.innerHTML.includes('career-roster:'));click('career-start');await until(()=>launcher.hidden&&!app.hidden);assert(app.innerHTML.includes('New York Yankees'));assert.equal(theme.app['--club'],'#005C5C');
 portrait=true;franchiseClick('sim:1');assert(app.innerHTML.includes('bd-franchise-hub'));assert(!app.innerHTML.includes('경기 시뮬레이션 중'));
 portrait=false;franchiseClick('sim:1');await new Promise(r=>setTimeout(r,15));
-const normal=saves.listSaves().find(s=>s.id!=='legacy');assert.equal(normal.teamId,1);assert.equal(normal.day,1);assert.equal(normal.options.unlimitedBudget,true);assert.equal(saves.loadSave(normal.id).rosterData.type,'mlb');assert(saves.loadSave(normal.id).teams.every(t=>t.roster.every(p=>p.mlbId===p.id)));
+const normal=saves.listSaves().find(s=>s.id!=='legacy');assert.equal(normal.teamId,1);assert.equal(normal.day,1);assert.equal(normal.options.unlimitedBudget,true);assert.equal(saves.loadSave(normal.id).rosterData.type,'mlb');assert(saves.loadSave(normal.id).teams.every(t=>t.roster.every(p=>p.mlbId||p.realReserve)&&t.roster.every(p=>!p.injury)));
 assert.equal(saves.loadSave('legacy').day,0);
 franchiseClick('mainmenu');assert(!launcher.hidden&&app.hidden);
 assert(launcher.innerHTML.includes('MANAGE CAREERS'));assert(launcher.innerHTML.includes('New York Yankees'));
@@ -76,7 +76,7 @@ assert(launcher.innerHTML.includes('FANTASY DRAFT'));const playerId=launcher.inn
 assert(launcher.hidden&&!app.hidden);const all=saves.listSaves();assert.equal(all.length,3);
 const drafted=all.find(s=>s.options.fantasyDraft);assert.equal(drafted.teamId,25);assert.equal(drafted.options.unlimitedBudget,true);assert.equal(saves.loadSave(drafted.id).rosterData.type,'mlb');assert(saves.loadSave(drafted.id).teams[25].roster.some(p=>p.id===Number(playerId)));
 franchiseClick('mainmenu');click('mode:franchise');click('career-continue');click('career-load:'+normal.id);assert(app.innerHTML.includes('New York Yankees'));assert.equal(saves.loadSave(normal.id).day,1);
-swipe(appEvents,-180);assert(app.innerHTML.includes('data-page="manage"'));swipe(appEvents,180);assert(app.innerHTML.includes('data-page="home"'));franchiseClick('section:manage');assert(!app.innerHTML.includes('FARM SYSTEM'));franchiseClick('nav:roster');assert(app.innerHTML.includes('ROOKIE')&&app.innerHTML.includes('ORGANIZATION ROSTER'));assert(!app.innerHTML.includes('data-action="roster-level:'));const org=saves.loadSave(normal.id).teams[1],{rosterPosition}=await import('./management.mjs?v=0.7.2');const prospect=org.farm.find(p=>p.minorTeamId&&p.pos==='SP');franchiseClick('filter:'+rosterPosition(org,prospect));franchiseClick('roster-select:'+prospect.id);assert(app.innerHTML.includes('roster-affiliate-manage:'+prospect.minorTeamId));franchiseClick('roster-affiliate-manage:'+prospect.minorTeamId);assert(app.innerHTML.includes('STARTING LINEUP'));franchiseClick('roster-mode:roster');assert(app.innerHTML.includes('ORGANIZATION ROSTER'));franchiseClick('back');
+swipe(appEvents,-180);assert(app.innerHTML.includes('data-page="manage"'));swipe(appEvents,180);assert(app.innerHTML.includes('data-page="home"'));franchiseClick('section:manage');assert(!app.innerHTML.includes('FARM SYSTEM'));franchiseClick('nav:development');assert(app.innerHTML.includes('PLAYER DEVELOPMENT'));franchiseClick('life-scope:MLB');assert(app.innerHTML.includes('Δ OVR'));franchiseClick('back');franchiseClick('nav:injury');assert(app.innerHTML.includes('INJURED LIST'));franchiseClick('back');franchiseClick('nav:roster');assert(app.innerHTML.includes('ROOKIE')&&app.innerHTML.includes('ORGANIZATION ROSTER'));assert(!app.innerHTML.includes('data-action="roster-level:'));const org=saves.loadSave(normal.id).teams[1],{rosterPosition}=await import('./management.mjs?v=0.8.0');const prospect=org.farm.find(p=>p.minorTeamId&&p.pos==='SP');franchiseClick('filter:'+rosterPosition(org,prospect));franchiseClick('roster-select:'+prospect.id);assert(app.innerHTML.includes('roster-affiliate-manage:'+prospect.minorTeamId));franchiseClick('roster-affiliate-manage:'+prospect.minorTeamId);assert(app.innerHTML.includes('STARTING LINEUP'));franchiseClick('roster-mode:roster');assert(app.innerHTML.includes('ORGANIZATION ROSTER'));franchiseClick('back');
 franchiseClick('mainmenu');assert.equal(JSON.parse(storage.get('bd27-profile-v1')).favoriteTeam,12);
 // The delete button is separate from load and cannot erase a save without the
 // exact Korean confirmation. Cancel, ESC and IME composition preserve up to

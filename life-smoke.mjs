@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {createLeague,advanceDay,isPitcher} from './engine.mjs?v=0.8.0';
+import {allPlayers,upgradeTransactions,marketTick,finishSeason,enterOffseason,nextSeason,count40} from './transactions.mjs?v=0.8.0';
+import {setFarmSnapshot,upgradeFarm,compactFarmSave,expandFarmSave} from './farm.mjs?v=0.8.0';
+import {growthExpectation,developPlayer,developmentDelta,placeInjury,recoverHealth,startRehab,activateFromIL} from './franchise-life.mjs?v=0.8.0';
+import {developmentView,injuryView,individualDevelopment} from './life-ui.mjs?v=0.8.0';
+const manifest=JSON.parse(fs.readFileSync('data/farm-2026.json'));setFarmSnapshot({...manifest,registry:JSON.parse(fs.readFileSync('data/reserve-photo-ids.json')),teams:manifest.parts.flatMap(p=>JSON.parse(gunzipSync(fs.readFileSync('data/'+p))))});
+const major=JSON.parse(fs.readFileSync('data/mlb-roster-2026.json')),l=createLeague(2510407,25,major);l.options={unlimitedBudget:true};upgradeTransactions(l);upgradeFarm(l);
+const t=l.teams[l.userTeam],young=t.farm.find(p=>p.age<=23&&p.ovr<75),base={...young,ovr:65,age:21,stats:{},mstats:{}};
+assert(growthExpectation({...base,potential:95})>growthExpectation({...base,potential:67})+.8);
+assert(growthExpectation({...base,age:37,potential:67})<0);
+let hi=0,lo=0;for(let id=1;id<=100;id++){const a=structuredClone({...base,id,potential:95}),b=structuredClone({...base,id,potential:67});for(let step=1;step<=6;step++){developPlayer(l,a,step);developPlayer(l,b,step);}hi+=a.ovr-65;lo+=b.ovr-65;}assert(hi>lo+200);
+const victim=t.roster.find(p=>!isPitcher(p)&&t.lineup.includes(p.id)),old40=count40(t);
+assert(placeInjury(l,t,victim,'테스트 부상',5));assert.equal(t.roster.length,26);assert.equal(count40(t),old40);assert(!t.lineup.includes(victim.id));assert(t.reserve.includes(victim));assert(injuryView(l).includes(victim.name));assert(!activateFromIL(l,t,victim.id).ok);recoverHealth(l,10,false);assert(startRehab(l,t,victim.id).ok);recoverHealth(l,6,false);assert(activateFromIL(l,t,victim.id).ok);assert(t.roster.includes(victim));assert(!victim.injury);
+const tracked=allPlayers(t).map(p=>({p,ovr:p.ovr,age:p.age}));
+for(let n=0;n<l.schedule.length;n++){advanceDay(l);marketTick(l);for(const club of l.teams){assert.equal(club.roster.length,26);assert(club.roster.every(p=>!p.injury));assert(club.rotation.every(id=>club.roster.some(p=>p.id===id)));assert(count40(club)<=40);}}
+const total=tracked.reduce((s,{p,ovr})=>s+Number(p.ovr!==ovr),0);
+assert(total>20);assert(developmentView(l).includes('Δ OVR'));assert(individualDevelopment(young,l.season).includes('SEASON HISTORY'));
+const injuryCount=l.teams.flatMap(allPlayers).filter(p=>p.injuryHistory?.length).length,aiTrades=l.market.offers.filter(o=>o.kind==='trade'&&o.status==='accepted').length,aiCalls=l.market.log.filter(o=>o.type==='CALL UP').length;
+assert(injuryCount>30);assert(aiTrades>0);assert(l.teams.every(t=>t.W+t.L===162));
+const snapshot=expandFarmSave(JSON.parse(JSON.stringify(compactFarmSave(l))));assert.deepEqual(snapshot.life,l.life);assert.deepEqual(snapshot.teams[t.id].healthLog,t.healthLog);
+assert(finishSeason(l).ok);assert(enterOffseason(l).ok);assert(nextSeason(l).ok);assert.equal(l.season,2028);assert.equal(young.age,tracked.find(x=>x.p===young).age+1);assert(young.devYears?.length||young.ovr===tracked.find(x=>x.p===young).ovr);
+console.log('LIFE SMOKE OK',{potentialHigh:hi/100,potentialLow:lo/100,changed:total,injuryCount,aiTrades,aiCalls});
