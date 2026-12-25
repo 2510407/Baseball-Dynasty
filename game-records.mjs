@@ -47,6 +47,7 @@ export function gameRecorder(teams,starts,score){
   if(score[1-side]<=score[side]){const active=pitching[1-side].at(-1);if(active&&active.entryLead>0)active.lostLead=true;}
  };
  const finish=()=>{
+  if(score[0]===score[1]){for(const rows of pitching)rows.at(-1).exitLead=0;return {bats:batting,arms:pitching,walks,errors,decisions:{win:null,loss:null,save:null}};}
   const winner=score[0]>score[1]?0:1,loser=1-winner,winArms=pitching[winner],loseArms=pitching[loser];
   const fin=winArms.at(-1),loseFin=loseArms.at(-1);
   fin.exitLead=score[winner]-score[loser];loseFin.exitLead=-fin.exitLead;

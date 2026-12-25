@@ -22,10 +22,10 @@ const doc={fullscreenElement:null,fullscreenEnabled:true,documentElement:html,
 const orientation={type:'portrait-primary',addEventListener(){},async lock(mode){lockAttempts++;assert.equal(mode,'landscape');if(lockFails)throw Error('NotSupported');portrait=false;orientation.type='landscape-primary';mediaEvents['(orientation: portrait)']();},unlock(){unlocks++;}};
 Object.defineProperty(globalThis,'navigator',{value:{userAgent:'Mozilla Android Mobile',maxTouchPoints:5},configurable:true});
 globalThis.document=doc;globalThis.window={addEventListener(){}};globalThis.matchMedia=matchMedia;globalThis.screen={orientation};
-const policy=await import('./orientation.mjs?v=0.9.0');
+const policy=await import('./orientation.mjs?v=0.9.1');
 assert(policy.mobileDevice({userAgent:'iPad'}));assert(policy.mobileDevice({userAgent:'Macintosh',platform:'MacIntel',maxTouchPoints:5}));
 assert(!policy.mobileDevice({userAgent:'CrOS'},matchMedia));assert(!policy.mobileDevice({userAgent:'Windows NT'},()=>({matches:false})));
-const {toggleFullscreen}=await import('./fullscreen.mjs?v=0.9.0');
+const {toggleFullscreen}=await import('./fullscreen.mjs?v=0.9.1');
 assert(policy.isOrientationBlocked());assert(classes.has('bd-portrait-blocked'));assert.equal(attrs['data-bd-orientation-ready'],'true');
 assert(controls['#launcher'].inert&&controls['#app'].inert&&controls['#bd-fullscreen'].inert);assert.equal(controls['#bd-rotate-gate'].attrs['aria-hidden'],'false');
 assert.equal(doc.activeElement,controls['#bd-rotate-gate']);

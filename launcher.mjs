@@ -1,18 +1,20 @@
-import {playMenuSound} from './ui-sound.mjs?v=0.9.0';
-import {freeAgentSnapshot} from './contracts-data.mjs?v=0.9.0';
-import {loadFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.9.0';
-import {preloadPhotos} from './photo-cache.mjs?v=0.9.0';
-import {upgradeTransactions} from './transactions.mjs?v=0.9.0';
-import {loadMLBRoster} from './mlb-roster.mjs?v=0.9.0';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.9.0';
-import {isOrientationBlocked} from './orientation.mjs?v=0.9.0';
-import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.9.0';
-import {listSaves,createSave,careerOptions,deleteSave,savedActivePhotoIds,initCareerStorage,careerStoragePending,waitCareerStorage} from './franchise-saves.mjs?v=0.9.0';
-import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.9.0';
-import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.9.0';
+import {createKboUI} from './kbo-ui.mjs?v=0.9.1';
+import {playMenuSound} from './ui-sound.mjs?v=0.9.1';
+import {freeAgentSnapshot} from './contracts-data.mjs?v=0.9.1';
+import {loadFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.9.1';
+import {preloadPhotos} from './photo-cache.mjs?v=0.9.1';
+import {upgradeTransactions} from './transactions.mjs?v=0.9.1';
+import {loadMLBRoster} from './mlb-roster.mjs?v=0.9.1';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.9.1';
+import {isOrientationBlocked} from './orientation.mjs?v=0.9.1';
+import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.9.1';
+import {listSaves,createSave,careerOptions,deleteSave,savedActivePhotoIds,initCareerStorage,careerStoragePending,waitCareerStorage} from './franchise-saves.mjs?v=0.9.1';
+import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.9.1';
+import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.9.1';
 // Profile and franchise saves deliberately remain separate.
 const root=document.querySelector('#launcher'), app=document.querySelector('#app');
 const PROFILE='bd27-profile-v1';
+const kboUI=createKboUI();
 let lastRenderKey='',pendingMotion=0;
 let engine,franchise,profile=null,screen='loading',tab='play',chosen=0,leagueFilter='AL',returnScreen='title',selectedMode='franchise',dialog=null,storageFailed=false;
 let careerStep='entry',careerTeam=0,careerLeague='AL',careerRules=careerOptions(),careerError='',rosterProgress=0,rosterMessage='',rosterRequest=0,draft=null,draftFilter='ALL',draftSort='OVR',draftPage=0,activeSlot=null;
@@ -114,7 +116,7 @@ function render(focus=true){
  root.dataset.screen=screen;root.dataset.visual=activeVisualPack()?'on':'off';root.style.setProperty('--club',club(screen==='favorite'?chosen:screen==='career-setup'?careerTeam:profile?.favoriteTeam??0).color);
  const currentFocus=root.querySelector(':focus')?.dataset?.bdAction;
  const renderKey=screen+':'+(screen==='menu'?tab:screen==='career-setup'?careerStep:'');
- root.innerHTML=ambient()+(screen==='title'?title():screen==='favorite'?favorite():screen==='career-setup'?careerScreen({step:careerStep,teamId:careerTeam,leagueFilter:careerLeague,options:careerRules,rosterProgress,rosterMessage,saves:listSaves(),draft,filter:draftFilter,sort:draftSort,page:draftPage,error:careerError,club,badge,action,wordmark,dateAt:engine.dateAt}):menu())+(storageFailed?'<div role="status" class="bd-storage-warning">브라우저 저장소 접근 불가 · 설정이 유지되지 않을 수 있습니다.</div>':'')+overlay();
+ root.innerHTML=ambient()+(screen==='title'?title():screen==='favorite'?favorite():screen==='kbo'?kboUI.render():screen==='career-setup'?careerScreen({step:careerStep,teamId:careerTeam,leagueFilter:careerLeague,options:careerRules,rosterProgress,rosterMessage,saves:listSaves(),draft,filter:draftFilter,sort:draftSort,page:draftPage,error:careerError,club,badge,action,wordmark,dateAt:engine.dateAt}):menu())+(storageFailed?'<div role="status" class="bd-storage-warning">브라우저 저장소 접근 불가 · 설정이 유지되지 않을 수 있습니다.</div>':'')+overlay();
  if(dialog?.kind==='delete-save'){
   resizeDeleteDialog();
   for(const el of root.querySelectorAll('.bd-career-top,.bd-career-main,.bd-career-footer'))el.inert=true;
@@ -164,6 +166,7 @@ function careerAction(a,b){
  careerError='';
  try{
   if(a==='career-back'){careerBack();return;}
+  if(a==='career-kbo'){kboUI.reset();setScreen('kbo');return;}
   if(a==='career-continue'){if(listSaves().length)careerStep='saves';}
   else if(a==='career-new'){careerStep='teams';careerRules=careerOptions();draft=null;}
   else if(a==='career-load'&&careerStep==='saves'){enterCareer(b);return;}
@@ -203,6 +206,7 @@ function activate(id){
   return;
  }
  if(dialog&&a!=='close-dialog'&&!(dialog.kind==='visuals'&&a.startsWith('patch-')))return;
+ if(screen==='kbo'&&a==='kb'){kboUI.action(id.slice(3),()=>render(false),()=>setScreen('career-setup'),root);return;}
  if(screen==='career-setup'){careerAction(a,b);return;}
  if(a==='start'){tab='play';selectedMode='franchise';setScreen('menu');}
  else if(a==='title'){setScreen('title');}
@@ -223,7 +227,7 @@ function closeDeleteDialog(){
  const id=dialog?.save?.id;dialog=null;render();
  if(id)root.querySelector('[data-bd-action="career-delete:'+id+'"]')?.focus({preventScroll:true});
 }
-function back(){if(dialog?.kind==='delete-save'){closeDeleteDialog();return;}if(screen==='career-setup'){careerBack();return;}if(dialog){dialog=null;render();return;}if(screen==='menu')setScreen('title');else if(screen==='favorite'&&profile)setScreen(returnScreen);}
+function back(){if(screen==='kbo'){if(kboUI.back())setScreen('career-setup');else render();return;}if(dialog?.kind==='delete-save'){closeDeleteDialog();return;}if(screen==='career-setup'){careerBack();return;}if(dialog){dialog=null;render();return;}if(screen==='menu')setScreen('title');else if(screen==='favorite'&&profile)setScreen(returnScreen);}
 function focusables(){const scope=dialog?root.querySelector('.bd-dialog'):root;return [...(scope?.querySelectorAll('button[data-bd-action]:not([disabled])')||[])].filter(el=>el.getClientRects().length);}
 function moveFocus(dx,dy){
  const els=focusables(),current=document.activeElement;if(!els.length)return;if(!els.includes(current)){els[0].focus();return;}
@@ -303,9 +307,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.9.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.9.1');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await Promise.all([delay(130),initCareerStorage()]);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.9.0');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.9.1');
  progress(74,'메이저 · 마이너리그 로스터 로드 중');
  const [major,farm]=await Promise.all([loadMLBRoster(),loadFarmSnapshot()]);
  // Prioritize active MLB players completely before even starting the farm queue.

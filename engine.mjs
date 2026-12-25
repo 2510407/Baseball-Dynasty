@@ -1,12 +1,12 @@
-import {dynastyTick} from './dynasty.mjs?v=0.9.0';
-import {upgradeLife,recoverHealth,gameInjuries,minorInjuries,developmentTick} from './franchise-life.mjs?v=0.9.0';
-import {advanceMinorDay} from './farm.mjs?v=0.9.0';
+import {dynastyTick} from './dynasty.mjs?v=0.9.1';
+import {upgradeLife,recoverHealth,gameInjuries,minorInjuries,developmentTick} from './franchise-life.mjs?v=0.9.1';
+import {advanceMinorDay} from './farm.mjs?v=0.9.1';
 // BD27 — deterministic, dependency-free simulation core.
-import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.9.0';
-import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.9.0';
-import {pitchTypes,pickPitch} from './pitch-model.mjs?v=0.9.0';
-import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.9.0';
-export const VERSION = '0.9.0';
+import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.9.1';
+import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.9.1';
+import {pitchTypes,pickPitch} from './pitch-model.mjs?v=0.9.1';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.9.1';
+export const VERSION = '0.9.1';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -185,14 +185,15 @@ export function simulateGame(league,fixture,r,record=false){
   const fielding=teams.map(t=>avg(t.lineup.map((id,i)=>({p:player(t,id),pos:t.lineupPositions[i]})).filter(x=>x.pos!=='DH').map(({p,pos})=>Math.max(0,p.skills.fielding-(fitsPosition(p,pos)?0:12)))));
   for(const t of teams)for(const id of t.lineup)player(t,id).stats.G++;
   let inn=1;
+  const maxInnings=league.rules?.maxInnings??30, ghostRunner=league.rules?.ghostRunner!==false;
   function note(text){if(record)log.push(text);}
-  for(;inn<=30;inn++){
+  for(;inn<=maxInnings;inn++){
     for(let side=0;side<2;side++){
       if(inn>=9&&side===1&&score[1]>score[0])break;
       const batTeam=teams[side],defTeam=teams[1-side],bp=now[1-side];
       const before=score[side];
       let outs=0,virtualOuts=0,bases=[null,null,null],pa=0;
-      if(inn>=10){const prev=(order[side]+8)%9;bases[1]={p:player(batTeam,battingOrders[side][prev]),pitcher:null,earned:false};}
+      if(ghostRunner&&inn>=10){const prev=(order[side]+8)%9;bases[1]={p:player(batTeam,battingOrders[side][prev]),pitcher:null,earned:false};}
       const run=(runner,batter,rbi=true,homeRun=false)=>{
         if(!runner||(!homeRun&&side===1&&inn>=9&&score[1]>score[0]))return;
         const responsible=runner.pitcher||bp.player,earned=runner.earned!==false&&virtualOuts<3;
@@ -281,11 +282,11 @@ export function simulateGame(league,fixture,r,record=false){
     }
     if(inn>=9&&score[0]!==score[1])break;
   }
-  if(score[0]===score[1])throw new Error('Game exceeded 30 innings');
+  if(score[0]===score[1]&&!league.rules?.allowTie)throw new Error('Game exceeded inning limit');
   const gameStats=records.finish();
   for(let i=0;i<2;i++){
     const t=teams[i],bp=now[i];bp.player.fatigue=clamp(bp.player.fatigue+bp.pitches*(bp.starter?.84:1.85),0,100);
-    const won=score[i]>score[1-i];t[won?'W':'L']++;t.RS+=score[i];t.RA+=score[1-i];t.streak=won?Math.max(0,t.streak)+1:Math.min(0,t.streak)-1;
+    const tied=score[0]===score[1],won=score[i]>score[1-i];if(tied)t.T=(t.T||0)+1;else t[won?'W':'L']++;t.RS+=score[i];t.RA+=score[1-i];t.streak=tied?0:won?Math.max(0,t.streak)+1:Math.min(0,t.streak)-1;
     t.games.push({day:league.day,opponent:teams[1-i].id,home:i===1,rs:score[i],ra:score[1-i]});
   }
   return {day:league.day,away:away.id,home:home.id,score,hits,line,log,playByPlay,box:gameStats.bats.flat(),...gameStats,starters:starts.map(p=>p.name)};

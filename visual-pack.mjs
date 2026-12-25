@@ -1,5 +1,5 @@
 // The default MLB visual theme and optional custom themes are display-only.
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.0';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.1';
 // Earlier versions stored the manually installed MLB package as a custom theme.
 // Start the new optional-override namespace empty; leave the old data untouched.
 const KEY='bd27-custom-visuals-v2';
