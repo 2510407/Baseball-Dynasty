@@ -1,8 +1,9 @@
+import {portraitAttrs} from './photo-cache.mjs?v=0.7.4';
 import {affiliates,affiliateFor,minorPlayers,blankMinorStats,LEVELS} from './farm.mjs?v=0.7.0';
 import {gamePicker} from './game-picker.mjs?v=0.7.1';
 import {assignment} from './club-management.mjs?v=0.7.0.3';
 import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.7.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.0.3';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.4';
 import {visualImage} from './visual-pack.mjs?v=0.4.9';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const average=ps=>ps.length?Math.round(ps.reduce((n,p)=>n+p.ovr,0)/ps.length):0;
@@ -31,7 +32,7 @@ function preview(t,p,extra='',season=2027,minor=false,location=''){
  const game=pit?[['ERA',gameStat(p)],['IP',innings(p)],['K',s.KA]]:[['AVG',gameStat(p)],['HR',s.HR],['OPS',s.PA?decimal(ops(p)):'—']];
  const pitches=pit?(p.pitchArsenal?.length?p.pitchArsenal.map(x=>[pitchTypes[x.type]?.name,Number(x.mph).toFixed(1)]):(p.repertoire||[]).map(i=>[pitchTypes[i]?.name,Math.round((k.velocity||0)+(pitchTypes[i]?.speed||0))])):[];
  return '<aside class="mg-panel mg-preview"><header class="mg-panel-head"><h2>PLAYER OVERVIEW</h2>'+act('프로필 ›','player:'+p.id,'profile')+'</header><div class="mg-preview-scroll" data-scroll-key="preview">'+
- '<div class="mg-player-hero"><div class="mg-portrait"><span aria-hidden="true">'+esc(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join(''))+'</span>'+visualImage(photo,p.name,'mg-photo',alt!==photo?alt:'')+'</div><div class="mg-identity"><span class="mg-role">'+esc(minor?p.primaryPos||p.pos:assignment(t,p))+' · '+(minor?esc(location||'MiLB'):status(t,p))+'</span><h3>'+esc(p.name)+'</h3><small>'+esc(ag(p))+'세 · '+esc(p.hand)+(pit?' 투':' 타')+(p.number?' · #'+esc(p.number):'')+'</small><div class="mg-overalls"><div><small>OVR</small>'+rate(p.ovr)+'</div><div><small>POT</small>'+rate(p.potential)+'</div></div></div></div>'+
+ '<div class="mg-player-hero"><div class="mg-portrait"'+portraitAttrs(p,'mg-photo')+'><span aria-hidden="true">'+esc(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join(''))+'</span>'+visualImage(photo,p.name,'mg-photo',alt!==photo?alt:'')+'</div><div class="mg-identity"><span class="mg-role">'+esc(minor?p.primaryPos||p.pos:assignment(t,p))+' · '+(minor?esc(location||'MiLB'):status(t,p))+'</span><h3>'+esc(p.name)+'</h3><small>'+esc(ag(p))+'세 · '+esc(p.hand)+(pit?' 투':' 타')+(p.number?' · #'+esc(p.number):'')+'</small><div class="mg-overalls"><div><small>OVR</small>'+rate(p.ovr)+'</div><div><small>POT</small>'+rate(p.potential)+'</div></div></div></div>'+
  (extra||'')+'<div class="mg-preview-section"><h4>능력치</h4>'+bars.map(([l,v])=>meter(l,v)).join('')+(pit?meter('체력',energy(p),'energy'):'')+'</div>'+
  (pitches.length?'<div class="mg-preview-section"><h4>구종 <small>MPH</small></h4><div class="mg-pitches">'+pitches.map(([l,v])=>'<div><span>'+esc(l||'—')+'</span><b>'+esc(v)+'</b></div>').join('')+'</div></div>':'')+
  '<div class="mg-preview-section"><h4>'+season+' 시즌 기록</h4><div class="mg-stats">'+game.map(([l,v])=>stat(l,v)).join('')+'</div></div></div></aside>';

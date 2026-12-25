@@ -17,6 +17,6 @@ const p=league.teams[25].roster[0];assert.equal(p.age,28);assert.equal(p.hand,'L
 assert(league.teams.every(t=>t.roster.length===26&&t.rotation.length===5&&t.lineup.length===9&&t.roster.filter(isPitcher).length===13));
 advanceDay(league);assert.equal(league.day,1);assert.equal(p.history.hitting.avg,'.255');
 const profile=playerProfile({p,team:{abbr:'LAD',city:'Los Angeles',name:'Dodgers',color:'#005A9C'},logo:'',tab:'statistics'});
-assert(!profile.includes('2026 MLB'));assert(profile.includes('2027 SEASON'));assert(!profile.includes('.255'));assert(!profile.includes('bd-player-photo'));assert(profile.includes('bd-player-initials'));
+assert(!profile.includes('2026 MLB'));assert(profile.includes('2027 SEASON'));assert(!profile.includes('.255'));assert(!profile.includes('<img class="bd-player-photo"'));assert(profile.includes('bd-player-initials'));
 const draft=createDraft(42,25,{fantasyDraft:true},roster);autoComplete(draft);assert(draft.finished);assert.equal(draft.league.teams[25].roster.length,26);assert(draft.league.teams.every(t=>t.roster.every(p=>p.mlbId&&p.history)));advanceDay(draft.league);
 console.log('MLB roster pipeline, 780 unique IDs, ratings, photos, stats, engine and real-roster draft verified using explicit mock data.');

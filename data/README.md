@@ -66,3 +66,18 @@ parallel batches, using browser Cache Storage. A continue option keeps
 preloading in the background on slow connections. Missing images have
 fallbacks. `reserve-photo-ids.json` matches publicly listed 2024–26 MLB
 player IDs to unambiguous existing 40-man/FA names.
+
+## Player portraits (v0.7.4)
+
+The original 780-player MLB photo bundle is supplemented by
+`player-portraits-v2.json` and immutable, content-hashed WebP batches.
+Additional ESPN identifiers are matched by normalized name and date of birth.
+MLB and MiLB use distinct official player image paths; repeated generic
+payloads and duplicate images are not included. The manifest records actual
+coverage and confirmed unavailable IDs separately from unattempted players.
+All bundled photos are loaded in priority order: active MLB, reserve/FA, and
+minor leagues. Unbundled farm portraits are requested only when visible and
+cached for subsequent visits. See `dev/build-player-portrait-expansion.py`
+for the reproducible collector and `photo-cache-smoke.mjs` for integrity and
+coverage checks. Public availability does not establish redistribution rights;
+review the original photo sources before public distribution.

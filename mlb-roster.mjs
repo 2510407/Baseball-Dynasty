@@ -1,4 +1,4 @@
-import {photoURL,photoMissing,espnPhoto} from './photo-cache.mjs?v=0.7.0.3';
+import {photoURL,photoMissing,espnPhoto} from './photo-cache.mjs?v=0.7.4';
 import {RATING_HISTORY} from './rating-history.mjs?v=2';
 import {buildPitchProfile} from './pitch-model.mjs?v=3';
 import {MATCHUP_DATA} from './matchup-data.mjs?v=2';
@@ -231,5 +231,5 @@ export async function loadMLBRoster(onProgress=()=>{}){
  throw Error('최신 MLB 선수단 파일을 불러오지 못했습니다. 연결을 확인한 후 다시 시도해 주세요.');
 }
 export function mlbHeadshot(mlbId){return Number.isInteger(mlbId)&&mlbId>0?'https://img.mlbstatic.com/mlb-photos/image/upload/w_426,q_auto:best/v1/people/'+mlbId+'/headshot/silo/current.png':'';}
-export function headshot(mlbId){return photoURL(mlbId)||(photoMissing(mlbId)?'':espnPhoto(mlbId));}
-export function headshotFallback(mlbId){const url=espnPhoto(mlbId);return !photoMissing(mlbId)&&url!==photoURL(mlbId)?url:'';}
+export function headshot(mlbId){return photoURL(mlbId);}
+export function headshotFallback(mlbId){return '';}

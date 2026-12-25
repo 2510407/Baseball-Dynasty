@@ -1,6 +1,7 @@
+import {portraitAttrs} from './photo-cache.mjs?v=0.7.4';
 import {contractInfo,dollars} from './transactions.mjs?v=0.7.3';
 import {estimatedWAR} from './game-records.mjs?v=0.5.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.0.3';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.4';
 import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.7.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
@@ -44,7 +45,7 @@ export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recording
  return `<section class="bd-player-screen" role="dialog" aria-modal="true" aria-label="선수 프로필" style="--player-team:${esc(team.color)}">
  <header class="bd-player-top"><button data-action="close" class="bd-player-back">‹ 뒤로</button><strong>PLAYER PROFILE</strong><div>${logo}<b>${esc(team.abbr)}</b></div></header>
  <div class="bd-player-hero ${(pit||p.pitchArsenal?.length)?'pitcher-hero':''}">
- <aside class="bd-player-art tier-${tier}"><div class="bd-card-tier tier-${tier}" aria-label="Overall ${p.ovr}"><b>${p.ovr}</b></div><div class="bd-player-art-brand">${logo}<span>${esc(team.abbr)}</span></div><div class="bd-player-portrait"><div class="bd-player-initials" aria-hidden="true">${esc(p.name.split(/\s+/).map(v=>v[0]).slice(0,2).join(''))}</div>${photoHtml}</div><div class="bd-player-art-footer"><span>${displayPos}</span><b>${show(p.number?('#'+p.number):'')}</b></div></aside>
+ <aside class="bd-player-art tier-${tier}"><div class="bd-card-tier tier-${tier}" aria-label="Overall ${p.ovr}"><b>${p.ovr}</b></div><div class="bd-player-art-brand">${logo}<span>${esc(team.abbr)}</span></div><div class="bd-player-portrait"${portraitAttrs(p,'bd-player-photo')}><div class="bd-player-initials" aria-hidden="true">${esc(p.name.split(/\s+/).map(v=>v[0]).slice(0,2).join(''))}</div>${photoHtml}</div><div class="bd-player-art-footer"><span>${displayPos}</span><b>${show(p.number?('#'+p.number):'')}</b></div></aside>
  <div class="bd-player-overview"><div class="bd-player-name-row"><span class="bd-player-role">${esc(displayPos)}</span><div><span class="bd-player-team-name">${esc([team.city,team.name].filter(Boolean).join(' '))}</span><h1 id="bd-player-name">${esc(p.name)}</h1></div></div>
  <div class="bd-player-ratings"><div><span>OVERALL</span><b>${p.ovr}</b></div><div><span>POTENTIAL</span><b>${grade(p.potential)} <small>${p.potential}</small></b></div><div><span>GAME ROLE</span><b>${esc(role)}</b></div></div>
  <div class="bd-player-bio">${bioCell('AGE',p.ageKnown===false?'—':p.age)}${bioCell('BATS',p.bats||(!pit?p.hand:''))}${bioCell('THROWS',p.throws||(pit?p.hand:''))}${bioCell('HEIGHT',p.height)}${bioCell('WEIGHT',p.weight?p.weight+' lbs':'')}${bioCell('SECONDARY',secondary)}${bioCell('BORN',p.birthPlace||p.birthDate)}${bioCell('MLB DEBUT',p.debut)}</div></div>

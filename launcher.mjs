@@ -1,7 +1,7 @@
 import {loadFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.7.0';
-import {preloadPhotos} from './photo-cache.mjs?v=0.7.0.3';
+import {preloadPhotos} from './photo-cache.mjs?v=0.7.4';
 import {upgradeTransactions} from './transactions.mjs?v=0.7.3';
-import {loadMLBRoster} from './mlb-roster.mjs?v=0.7.0.3';
+import {loadMLBRoster} from './mlb-roster.mjs?v=0.7.4';
 import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.9';
 import {isOrientationBlocked} from './orientation.mjs?v=0.4.9';
 import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.9';
@@ -303,7 +303,7 @@ async function boot(){
  try{
  progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.7.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.7.3');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.7.4');
  progress(74,'메이저 · 마이너리그 로스터 로드 중');
  const [major,farm]=await Promise.all([loadMLBRoster(),loadFarmSnapshot()]);
  // Prioritize active MLB players completely before even starting the farm queue.
@@ -316,36 +316,25 @@ async function boot(){
  const prioritySet=new Set([...mlbIds,...reserveIds]);
  const minorIds=unique(farm.teams.flatMap(t=>t.players.map(p=>p[0]))).filter(id=>!prioritySet.has(id));
  let showPhotoProgress=true;
- const status=(label,done,total,ok,from,to)=>{if(showPhotoProgress)progress(Math.min(to,from+Math.floor((to-from)*done/Math.max(1,total))),label+' · 준비 '+ok.toLocaleString()+' / '+total.toLocaleString()+(done>ok?' · 미확보 '+(done-ok).toLocaleString():''));};
- const phase=(label,ids,from,to,priority=false)=>{status(label,0,ids.length,0,from,to);return preloadPhotos(ids,(done,total,ok)=>status(label,done,total,ok,from,to),{priority});};
- let majorResult=await phase('MLB 선수 사진',mlbIds,78,90,true);
- // A failed fetch is NOT a ready portrait. Retry only the uncovered IDs,
- // then offer an explicit choice rather than showing a misleading completion.
- if(!majorResult.unavailable&&majorResult.missing.length){
-  const retry=await phase('MLB 사진 재시도',majorResult.missing,90,90,true);
-  majorResult={...majorResult,ok:majorResult.ok+retry.ok,missing:retry.missing};
+ const status=(label,done,total,ok,from,to,detail={})=>{if(showPhotoProgress)progress(Math.min(to,from+Math.floor((to-from)*done/Math.max(1,total))),label+' · 준비 '+ok.toLocaleString()+' / '+total.toLocaleString()+(detail.missing?' · 미확보 '+detail.missing.toLocaleString():'')+(detail.deferred?' · 이용 시 로드 '+detail.deferred.toLocaleString():''));};
+ const phase=(label,ids,from,to,opts={})=>{status(label,0,ids.length,0,from,to);return preloadPhotos(ids,(done,total,ok,detail)=>status(label,done,total,ok,from,to,detail),opts);};
+ let majorResult=await phase('MLB 선수 사진',mlbIds,78,90,{priority:true,group:'mlb'});
+ // Retry temporary failures once. Confirmed generic/404 photos do not force an endless loading screen.
+ if(!majorResult.unavailable&&majorResult.retryable.length){
+  const retried=new Set(majorResult.retryable),retry=await phase('MLB 사진 재시도',majorResult.retryable,90,90,{priority:true,group:'mlb',force:true});
+  majorResult={...majorResult,ok:majorResult.ok+retry.ok,missing:[...majorResult.missing.filter(id=>!retried.has(id)),...retry.missing],retryable:retry.retryable};
  }
- while(!majorResult.unavailable&&majorResult.missing.length&&root.querySelector('.bd-loading')&&typeof document.createElement==='function'){
-  progress(90,'MLB 사진 '+majorResult.ok+' / '+majorResult.total+' 준비 · 미확보 '+majorResult.missing.length+'개');
-  const actions=document.createElement('div');actions.className='bd-photo-choices';
-  const retry=document.createElement('button');retry.type='button';retry.className='bd-button';retry.textContent='미확보 사진 다시 시도';
-  const proceed=document.createElement('button');proceed.type='button';proceed.className='bd-button';proceed.textContent='미확보 사진 없이 계속';
-  actions.append(retry,proceed);root.querySelector('.bd-loading').append(actions);
-  const choice=await new Promise(resolve=>{retry.addEventListener('click',()=>resolve('retry'),{once:true});proceed.addEventListener('click',()=>resolve('proceed'),{once:true});});actions.remove();
-  if(choice==='proceed')break;
-  const result=await phase('MLB 사진 재시도',majorResult.missing,90,90,true);majorResult={...majorResult,ok:majorResult.ok+result.ok,missing:result.missing};
- }
- // All successfully decoded active portraits are now available to the UI.
- // Reserve/FA and minor-league requests stay strictly behind that stage.
+ // Load reserve and FA before the farm. Preload all verified farm bundles;
+ // unbundled players will be fetched on view, not falsely marked missing.
  let restResult=null;
- const remaining=(async()=>{const reserve=await phase('MLB 40인 · FA 선수 사진',reserveIds,90,93);const minor=await phase('마이너리그 선수 사진',minorIds,93,99);restResult={ok:reserve.ok+minor.ok,total:reserve.total+minor.total};})();
+ const remaining=(async()=>{const reserve=await phase('MLB 40인 · FA 선수 사진',reserveIds,90,95,{group:'reserve'});const minor=await phase('마이너리그 사진 패키지',minorIds,95,99,{group:'farm',bundleOnly:true});restResult={ok:reserve.ok+minor.ok,total:reserve.total+minor.total,missing:reserve.missing.length+minor.missing.length,deferred:minor.deferred.length};})();
  if(typeof globalThis.caches!=='undefined'&&typeof document.createElement==='function'){
   const skip=document.createElement('button');skip.type='button';skip.className='bd-button bd-photo-skip';skip.textContent='나머지 사진은 백그라운드에서 준비';root.querySelector('.bd-loading')?.appendChild(skip);
   await Promise.race([remaining,new Promise(resolve=>skip.addEventListener('click',resolve,{once:true}))]);skip.remove();
  }else await remaining;
  showPhotoProgress=false;
- const mlbSummary=majorResult.unavailable?'':' · MLB 사진 '+majorResult.ok+'/'+majorResult.total;
- progress(100,'게임 데이터 준비 완료'+mlbSummary+(restResult?' · 기타 '+restResult.ok+'/'+restResult.total:' · 기타 사진 백그라운드 로딩'));await delay(350);
+ const mlbSummary=majorResult.unavailable?'':' · MLB 사진 '+majorResult.ok+'/'+majorResult.total+(majorResult.missing.length?' · 미확보 '+majorResult.missing.length:'');
+ progress(100,'게임 데이터 준비 완료'+mlbSummary+(restResult?' · 기타 준비 '+restResult.ok+'/'+restResult.total+(restResult.deferred?' · 이용 시 로드 '+restResult.deferred:''):' · 기타 사진 백그라운드 로딩'));await delay(350);
  if(profile)setScreen('title');else chooseFavorite('title');
  if(typeof navigator!=='undefined'&&typeof requestAnimationFrame==='function')requestAnimationFrame(gamepadLoop);
  }catch(e){console.error(e);root.innerHTML=`<div class="bd-loading">${wordmark()}<p>게임을 불러오지 못했습니다.</p><button class="bd-button" onclick="location.reload()">다시 시도</button></div>`;}
