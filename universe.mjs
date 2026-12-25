@@ -1,9 +1,9 @@
 // One coordinated franchise: MLB is the root state for existing save compatibility;
 // KBO is a full player-level league in the same object, not a second career slot.
-import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.9.5';
-import {rebaseKboAARating} from './kbo-global-ratings.mjs?v=0.9.5';
-import {emptyStats} from './engine.mjs?v=0.9.5';
-import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.9.5';
+import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.10.0';
+import {rebaseKboAARating} from './kbo-global-ratings.mjs?v=0.10.0';
+import {emptyStats} from './engine.mjs?v=0.10.0';
+import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.10.0';
 export const isKboControl=l=>l?.universe?.control?.league==='KBO';
 export const controlledLeague=l=>isKboControl(l)?l.kbo:l;
 export const controlClub=l=>controlledLeague(l).teams[controlledLeague(l).userTeam];

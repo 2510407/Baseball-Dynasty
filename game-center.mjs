@@ -1,4 +1,4 @@
-import {ipText} from './game-records.mjs?v=0.9.5';
+import {ipText} from './game-records.mjs?v=0.10.0';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=v=>Number.isFinite(v)?v:'—';
 const flags={W:'승리투수',L:'패전투수',H:'홀드',SV:'세이브'};

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague} from './engine.mjs?v=0.9.5';
-import {createKboLeague,upgradeKboLeague,KBO_CLUBS} from './kbo-franchise.mjs?v=0.9.5';
-import {KBO_LOGOS,KBO_VECTOR_SOURCE} from './kbo-official.mjs?v=0.9.5';
-import {worldPostingCandidates} from './world-leagues.mjs?v=0.9.5';
-import {careerScreen} from './franchise-start.mjs?v=0.9.5';
-import {displayTeam,logoMarkup} from './visual-pack.mjs?v=0.9.5';
-import {KBO_VERIFIED} from './kbo-verified-data.mjs?v=0.9.5';
+import {createLeague} from './engine.mjs?v=0.10.0';
+import {createKboLeague,upgradeKboLeague,KBO_CLUBS} from './kbo-franchise.mjs?v=0.10.0';
+import {KBO_LOGOS,KBO_VECTOR_SOURCE} from './kbo-official.mjs?v=0.10.0';
+import {worldPostingCandidates} from './world-leagues.mjs?v=0.10.0';
+import {careerScreen} from './franchise-start.mjs?v=0.10.0';
+import {displayTeam,logoMarkup} from './visual-pack.mjs?v=0.10.0';
+import {KBO_VERIFIED} from './kbo-verified-data.mjs?v=0.10.0';
 const k=createKboLeague(2027),players=k.teams.flatMap(t=>[...t.roster,...t.reserve]),jung=players.find(p=>p.name==='정은원');
 assert.equal(jung.pos,'2B');assert.equal(jung.kboId,68743);assert(jung.positions.includes('2B'));assert(!jung.positions.includes('1B'));
 assert.equal(players.length,521);assert(players.filter(p=>p.ratingSource?.includes('translated')).length>=400);
@@ -29,4 +29,4 @@ assert(candidates.length);for(const candidate of candidates){const src=players.f
 const club=id=>displayTeam(id>=30?{...KBO_CLUBS[id-30],id,league:'KBO',division:'KBO'}:{id,league:'AL',division:'EAST',name:'test',abbr:'T'});
 const html=careerScreen({step:'teams',teamId:30,leagueFilter:'KBO',options:{},saves:[],club,badge:logoMarkup,action:()=>'',wordmark:()=>''});
 assert(html.includes('data-league="KBO"'));assert.equal((html.match(/class="bd-career-team(?: |")/g)||[]).length,10);for(const t of KBO_CLUBS)assert(html.includes(t.name));
-console.log('KBO 0.9.5 checks passed:',Object.keys(KBO_VERIFIED).length,'verified identities; MLB/KBO active mean',avg(mlb.teams).toFixed(1),avg(k.teams).toFixed(1),'; 10 vector logos; save and posting checks');
+console.log('KBO 0.10.0 checks passed:',Object.keys(KBO_VERIFIED).length,'verified identities; MLB/KBO active mean',avg(mlb.teams).toFixed(1),avg(k.teams).toFixed(1),'; 10 vector logos; save and posting checks');

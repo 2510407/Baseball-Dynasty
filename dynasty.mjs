@@ -1,7 +1,7 @@
 // Long-running franchise state; only simulated seasons count toward awards and records.
-import {estimatedWAR} from './game-records.mjs?v=0.9.5';
-import {fieldPositions,fitsPosition,ensureClubManagement} from './club-management.mjs?v=0.9.5';
-import {ensureWorld,worldTick,rolloverWorld} from './world-leagues.mjs?v=0.9.5';
+import {estimatedWAR} from './game-records.mjs?v=0.10.0';
+import {fieldPositions,fitsPosition,ensureClubManagement} from './club-management.mjs?v=0.10.0';
+import {ensureWorld,worldTick,rolloverWorld} from './world-leagues.mjs?v=0.10.0';
 const pit=p=>['SP','RP'].includes(p.pos),cap=(n,a,b)=>Math.max(a,Math.min(b,n));
 const members=t=>[...t.roster,...(t.reserve||[]),...(t.farm||[])];
 const rng=seed=>{let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};};
@@ -18,9 +18,9 @@ export function ensureDynasty(l){
  return ensureWorld(l)||changed;
 }
 export const staffCost=t=>(t.staff||[]).reduce((n,s)=>n+s.salary,0);
-export function staffCandidates(l,role){ensureDynasty(l);return STAFF_ROLES.includes(role)?Array.from({length:4},(_,i)=>coach(l,l.userTeam,role,i+1)):[];}
+export function staffCandidates(l,role){ensureDynasty(l);return (role!=='Manager'||!l.managerCareer)&&STAFF_ROLES.includes(role)?Array.from({length:4},(_,i)=>coach(l,l.userTeam,role,i+1)):[];}
 export function hireStaff(l,role,id,currentPayroll){
- ensureDynasty(l);const t=l.teams[l.userTeam],old=t.staff.find(s=>s.role===role),candidate=staffCandidates(l,role).find(s=>s.id===id);
+ ensureDynasty(l);if(role==='Manager'&&l.managerCareer)return {ok:false,reason:'현재 감독은 플레이어입니다.'};const t=l.teams[l.userTeam],old=t.staff.find(s=>s.role===role),candidate=staffCandidates(l,role).find(s=>s.id===id);
  if(!old||!candidate||old.id===id)return {ok:false,reason:'코치 후보를 선택하세요.'};
  if(!l.options?.unlimitedBudget&&currentPayroll+candidate.salary-old.salary>t.budget+(t.cashBalance||0))return {ok:false,reason:'구단 예산이 부족합니다.'};
  t.staff=t.staff.map(s=>s.role===role?candidate:s);news(l,'STAFF',candidate.name+' · '+role+' 부임',t.id);return {ok:true,reason:candidate.name+' 영입 완료'};

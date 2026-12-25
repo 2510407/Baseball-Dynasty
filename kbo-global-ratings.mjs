@@ -1,7 +1,7 @@
 // The OVR scale is shared with MLB. KBO statistics are translated *before*
 // applying MLB-style tools/quality weights; league-local ranks are not OVRs.
-import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.9.5';
-import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.9.5';
+import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.10.0';
+import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.10.0';
 export const KBO_RATING_REVISION=2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),round=(x,a=25,b=99)=>Math.round(clamp(x,a,b)),arm=p=>['SP','RP'].includes(p.pos);
 const skills=x=>round(65+(x-65)*1.24),norm=x=>round(65+(x-65)*1.08);
@@ -97,7 +97,7 @@ export function applyGlobalKboRatings(l,{initial=false}={}){
   }
   const d=verifiedKboPlayer(p,t);
   if(p.originLeague==='MLB'&&!d)return;
-  // v0.9.5 saves already contain translated tools and corrected positions.
+  // v0.10.0 saves already contain translated tools and corrected positions.
   // Apply the new curve directly to current ratings, without rerunning legacy
   // estimates, replacing historical stats, or resetting development.
   if(previous===1&&p.ratingScale==='global-mlb'){rebaseKboAARating(p);return;}

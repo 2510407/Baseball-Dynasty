@@ -1,0 +1,22 @@
+/* Manager career uses the existing cool-toned console design language. */
+.mc-screen{display:flex;flex-direction:column;gap:12px;max-width:1320px;margin:auto;color:#e5edf5}
+.mc-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #6e8aa16b;padding:10px 14px 15px;background:linear-gradient(110deg,#20394f,#142638);gap:12px}
+.mc-head small,.mc-rep span,.mc-metric small,.mc-club small,.mc-offer small,.mc-event small{color:#a7bdcf;font-size:12px;font-weight:700}
+.mc-head h1{margin:4px 0;font-size:clamp(24px,4vw,43px);letter-spacing:-.04em}.mc-head span{font-size:13px;color:#cad7e3}
+.mc-rep{text-align:right;display:flex;flex-direction:column;gap:3px;white-space:nowrap}.mc-rep>b{font-size:36px;line-height:1;color:#edf5ff}.mc-rep>b small{font-size:14px}
+.mc-tabs,.mc-actions{display:flex;gap:7px;flex-wrap:wrap}.mc-tabs .btn{flex:1;white-space:nowrap}
+.mc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mc-card{min-width:0;background:#162b3de8;border:1px solid #6a879b55;padding:13px;box-sizing:border-box}
+.mc-card h3{margin:0 0 12px;color:#cfdfeb;font-size:15px;letter-spacing:.05em;border-bottom:1px solid #748fa349;padding-bottom:7px}.mc-card p{color:#c6d5e0;font-size:13px;margin:6px 0 12px}
+.mc-metrics{display:flex;flex-wrap:wrap;gap:6px}.mc-metric{flex:1;min-width:75px;padding:9px;background:#102436;border:1px solid #91aeb32b;display:flex;flex-direction:column;gap:5px}.mc-metric b{font-size:clamp(16px,2vw,25px);white-space:nowrap}.mc-metric span{font-size:11px;color:#bfd1df}
+.mc-club,.mc-offer{display:flex;align-items:center;gap:10px;margin-bottom:10px}.mc-club .teammark,.mc-offer .teammark{flex:none;width:48px;height:48px}.mc-club>div,.mc-offer>div{display:flex;flex-direction:column;min-width:0;flex:1}.mc-club strong{font-size:20px}.mc-offer{border-bottom:1px solid #8da6bb39;padding:8px 0;margin:0}.mc-offer span{font-size:12px;color:#baccda}
+.mc-bar{display:grid;grid-template-columns:minmax(115px,1fr) 1.4fr 30px;align-items:center;gap:10px;font-size:12px;margin:8px 0}.mc-bar div{height:7px;background:#0a1a27}.mc-bar i{height:100%;display:block;background:linear-gradient(90deg,#467caf,#b7d9ed)}.mc-bar b{text-align:right}
+.mc-event{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,.8fr);align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #7798af37;font-size:12px}.mc-event span{color:#b0c5d4;text-align:right}
+.mc-input{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}.mc-input input{flex:1;min-width:0;border:1px solid #6a869d;background:#102234;color:#eff6ff;padding:7px;font:inherit}
+.mc-scroll{overflow-x:auto}.mc-scroll table{min-width:460px;width:100%;border-collapse:collapse;font-size:13px}.mc-scroll th,.mc-scroll td{padding:8px;text-align:left;border-bottom:1px solid #6e8da43b}.mc-scroll th{color:#9eb7ca}.mc-scroll tr.mine{background:#37536a}.mc-vacancy{display:inline-block;margin:3px;padding:5px 9px;background:#273d50;font-size:12px}
+.mc-notice{border-left:3px solid #e5a34d;background:#503a2b;padding:10px;font-size:13px;margin:0}.mc-actions .btn{margin-top:5px}
+.bd-manager-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px 12px;background:#142b40;border:1px solid #9ab4c95a}.bd-manager-fields label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#c8d9e7}.bd-manager-fields input,.bd-manager-fields select{min-width:0;width:100%;box-sizing:border-box;background:#dbe7ef;color:#10283d;border:1px solid #93b1c6;padding:6px;font-size:13px;font-family:inherit}
+.bd-career-options:has(.bd-manager-fields){justify-content:flex-start;overflow-y:auto;min-height:0;gap:7px}.bd-career-options:has(.bd-manager-fields) .bd-career-option{flex:none;padding:10px}.bd-career-options:has(.bd-manager-fields) .bd-career-option h2{font-size:clamp(14px,1.7vw,24px)}
+#app .bd-hub-tabs button{padding-inline:clamp(3px,.8vw,12px);font-size:clamp(10px,1.4vw,20px)}
+@media(max-width:650px){.mc-grid{grid-template-columns:1fr}.mc-event{grid-template-columns:88px minmax(0,1fr) minmax(0,.75fr)}}
+@media(max-height:500px) and (orientation:landscape){.bd-manager-fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px}.bd-manager-fields input,.bd-manager-fields select{padding:4px;font-size:11px}.mc-head{padding:7px 10px}.mc-head h1{font-size:25px}.mc-card{padding:8px}.mc-screen{gap:8px}}

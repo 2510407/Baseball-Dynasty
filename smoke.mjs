@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 const events={},app={innerHTML:'',addEventListener:(name,fn)=>events[name]=fn};
 const storage=new Map();let saved;globalThis.document={querySelector:s=>app};globalThis.window={scrollTo(){}};
 globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>{storage.set(k,v);saved=JSON.parse(v).league||JSON.parse(v)}};
-const {openFranchise}=await import('./app.mjs?v=0.9.5');const {createLeague}=await import('./engine.mjs?v=0.9.5');const {createSave}=await import('./franchise-saves.mjs?v=0.9.5');const slot=createSave(createLeague(2027,12));openFranchise(slot,12);
+const {openFranchise}=await import('./app.mjs?v=0.10.0');const {createLeague}=await import('./engine.mjs?v=0.10.0');const {createSave}=await import('./franchise-saves.mjs?v=0.10.0');const slot=createSave(createLeague(2027,12));openFranchise(slot,12);
 const click=action=>events.click({target:{closest:()=>({dataset:{action}})}});
 const standalone=(view)=>{assert(app.innerHTML.includes('class="bd-detail" data-view="'+view+'"'));assert(!app.innerHTML.includes('class="side"'));assert(!app.innerHTML.includes('bd-hub-tabs'));assert(app.innerHTML.includes('data-action="back"'));};
 const until=async condition=>{for(let i=0;i<100&&!condition();i++)await new Promise(r=>setTimeout(r,15));assert(condition());};

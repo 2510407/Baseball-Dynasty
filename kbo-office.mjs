@@ -1,5 +1,5 @@
-import {random,emptyStats} from './engine.mjs?v=0.9.5';
-import {WORLD_RULES,postingFeeUSD} from './world-leagues.mjs?v=0.9.5';
+import {random,emptyStats} from './engine.mjs?v=0.10.0';
+import {WORLD_RULES,postingFeeUSD} from './world-leagues.mjs?v=0.10.0';
 const all=t=>[...t.roster,...t.reserve],arm=p=>['SP','RP'].includes(p.pos);
 export const payrollOf=t=>all(t).reduce((n,p)=>n+p.salary,0);
 const value=p=>p.ovr+.35*(p.potential-p.ovr)-Math.max(0,p.age-31)*.7;

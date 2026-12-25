@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,quoteKbo,signKbo,postKbo,acceptKboPosting,quota,saveKbo,loadKbo} from './kbo-franchise.mjs?v=0.9.5';
-import {KBO_OFFICIAL_RECORDS,KBO_LOGOS} from './kbo-official.mjs?v=0.9.5';
-import {futuresSchedule} from './kbo-futures.mjs?v=0.9.5';
-import {postingFeeUSD,worldPostingCandidates} from './world-leagues.mjs?v=0.9.5';
-import {createLeague} from './engine.mjs?v=0.9.5';
-import {upgradeTransactions,signWorldPosting,count40,payroll} from './transactions.mjs?v=0.9.5';
-import {createKboUI} from './kbo-ui.mjs?v=0.9.5';
-import {worldView} from './dynasty-ui.mjs?v=0.9.5';
+import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,quoteKbo,signKbo,postKbo,acceptKboPosting,quota,saveKbo,loadKbo} from './kbo-franchise.mjs?v=0.10.0';
+import {KBO_OFFICIAL_RECORDS,KBO_LOGOS} from './kbo-official.mjs?v=0.10.0';
+import {futuresSchedule} from './kbo-futures.mjs?v=0.10.0';
+import {postingFeeUSD,worldPostingCandidates} from './world-leagues.mjs?v=0.10.0';
+import {createLeague} from './engine.mjs?v=0.10.0';
+import {upgradeTransactions,signWorldPosting,count40,payroll} from './transactions.mjs?v=0.10.0';
+import {createKboUI} from './kbo-ui.mjs?v=0.10.0';
+import {worldView} from './dynasty-ui.mjs?v=0.10.0';
 const all=t=>[...t.roster,...t.reserve],club=(l,abbr)=>l.teams.find(t=>t.abbr===abbr),find=(l,abbr,name)=>all(club(l,abbr)).find(p=>p.name===name);
 const l=createKboLeague(2510407,7);
 assert.equal(KBO_OFFICIAL_RECORDS.length,92);assert.equal(KBO_OFFICIAL_RECORDS.filter(p=>p.photo).length,90);assert.equal(Object.keys(KBO_LOGOS).length,10);
@@ -33,4 +33,4 @@ const store=new Map(),storage={get length(){return store.size;},key:i=>[...store
 const ui=createKboUI();await ui.action('load:test',()=>{},()=>{},{});for(const tab of ['futures','international','market','roster']){await ui.action('tab:'+tab,()=>{},()=>{},{});assert(ui.render().includes('kb-main'));}
 await ui.action('profile:'+all(l.teams[7]).find(p=>p.kboId).id,()=>{},()=>{},{});assert(ui.render().includes('2026 공식 기록'));await ui.action('close-profile',()=>{},()=>{},{});await ui.action('tab:market',()=>{},()=>{},{});await ui.action('offer:'+l.freeAgents[0].id,()=>{},()=>{},{});assert(ui.render().includes('계약 확정'));
 const years=Number(process.argv[2]||1),long=createKboLeague(90821,7);for(let i=0;i<years;i++){advanceKbo(long,999);for(const t of long.teams){assert.equal(t.W+t.L+t.T,144);assert.equal(t.roster.length,27);}for(const t of long.futures.teams)assert.equal(t.W+t.L+t.T,121);completeKboPlayoffs(long);nextKboSeason(long);const ids=long.teams.flatMap(all).concat(long.freeAgents,long.office.abroad).map(p=>p.id);assert.equal(new Set(ids).size,ids.length);for(const t of long.teams){assert(all(t).length<=68);assert(t.roster.length===27);assert(quota(t).foreign<=3&&quota(t).asia<=1);assert(all(t).every(p=>Number.isFinite(p.ovr)&&p.ovr<=p.potential));}if((i+1)%5===0)console.log('verified',i+1,'seasons');}
-saveKbo(long,'long',storage);assert.deepEqual(loadKbo('long',storage),long);console.log('0.9.5 tests: official records + winter roster, FA cash/player, posting, deterministic Futures, MLB world signing, save migration, UI, '+years+' seasons; save chars: '+store.get('bd27-kbo-save-v1:long').length);
+saveKbo(long,'long',storage);assert.deepEqual(loadKbo('long',storage),long);console.log('0.10.0 tests: official records + winter roster, FA cash/player, posting, deterministic Futures, MLB world signing, save migration, UI, '+years+' seasons; save chars: '+store.get('bd27-kbo-save-v1:long').length);

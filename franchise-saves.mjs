@@ -1,7 +1,7 @@
-import {kboSaves,loadKbo,deleteKbo} from './kbo-franchise.mjs?v=0.9.5';
-import {controlledLeague,isKboControl} from './universe.mjs?v=0.9.5';
-import {compactFarmSave,expandFarmSave} from './farm.mjs?v=0.9.5';
-import {encodeSave,decodeSave} from './save-codec.mjs?v=0.9.5';
+import {kboSaves,loadKbo,deleteKbo} from './kbo-franchise.mjs?v=0.10.0';
+import {controlledLeague,isKboControl} from './universe.mjs?v=0.10.0';
+import {compactFarmSave,expandFarmSave} from './farm.mjs?v=0.10.0';
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.0';
 // Each career occupies a separate localStorage key; the old single-slot save is kept in place.
 const PREFIX='bd27-franchise-slot-v2:', LEGACY='bd27-save-v1';
 // Large saves use browser IndexedDB rather than its small localStorage quota.
@@ -47,7 +47,7 @@ function read(id,expand=true){
  const raw=rawFor(id);if(!raw)return null;
  try{const data=JSON.parse(decodeSave(raw));const league=id==='legacy'?data:data?.league;if(!validLeague(league))return null;if(expand)expandFarmSave(league);return {id,league,createdAt:id==='legacy'?0:Number(data.createdAt)||0,updatedAt:id==='legacy'?Number(league.savedAt)||0:Number(data.updatedAt)||0};}catch{return null;}
 }
-const summary=({id,league,createdAt,updatedAt})=>{const active=controlledLeague(league),t=active.teams[active.userTeam];return {id,league:isKboControl(league)?'KBO':'MLB',teamId:active.userTeam,season:league.season,day:league.day,W:t.W,L:t.L,T:t.T||0,options:careerOptions(league.options),rosterData:league.rosterData||null,legacyKboKey:league.universe?.legacyKboKey||null,createdAt,updatedAt};};
+const summary=({id,league,createdAt,updatedAt})=>{const active=controlledLeague(league),t=active.teams[active.userTeam];return {id,managerName:league.managerCareer?.profile.name||null,managerStatus:league.managerCareer?.status||null,league:isKboControl(league)?'KBO':'MLB',teamId:active.userTeam,season:league.season,day:league.day,W:t.W,L:t.L,T:t.T||0,options:careerOptions(league.options),rosterData:league.rosterData||null,legacyKboKey:league.universe?.legacyKboKey||null,createdAt,updatedAt};};
 export const isLegacyKboSlot=id=>typeof id==='string'&&id.startsWith('kbo-legacy-');
 export const legacyKboKey=id=>id.slice('kbo-legacy-'.length);
 

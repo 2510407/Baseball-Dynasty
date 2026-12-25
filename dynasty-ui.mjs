@@ -1,6 +1,6 @@
-import {staffCost,STAFF_ROLES,staffCandidates,scoutReport,TRAINING,morale,contractMood,retiredTotals,careerTotals} from './dynasty.mjs?v=0.9.5';
-import {WORLD_RULES,worldSchedule,worldStandings,worldPostingCandidates} from './world-leagues.mjs?v=0.9.5';
-import {dollars,payroll,allPlayers,clubStrategy,clubOffers} from './transactions.mjs?v=0.9.5';
+import {staffCost,STAFF_ROLES,staffCandidates,scoutReport,TRAINING,morale,contractMood,retiredTotals,careerTotals} from './dynasty.mjs?v=0.10.0';
+import {WORLD_RULES,worldSchedule,worldStandings,worldPostingCandidates} from './world-leagues.mjs?v=0.10.0';
+import {dollars,payroll,allPlayers,clubStrategy,clubOffers} from './transactions.mjs?v=0.10.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(label,id,active=false,disabled=false)=>'<button class="dy-btn '+(active?'active':'')+'" data-action="'+esc(id)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
 const table=(heads,rows)=>'<div class="dy-scroll"><table class="dy-table"><thead><tr>'+heads.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
