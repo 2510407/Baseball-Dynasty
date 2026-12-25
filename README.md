@@ -2,6 +2,11 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.10.4.1 — KBO front-office contrast hotfix
+
+- Shared KBO panels and tables now use dark navy text on light surfaces, with separate readable text colors for ratings, secondary labels, hover/selection, disabled controls and negotiation dialogs. Dark navigation and player cards retain light text.
+- Front-office and development lists scroll within the available viewport, so lower contents remain reachable in landscape mode. Gameplay and save formats are unchanged.
+
 ## v0.10.4 — KBO evidence-based player ratings & age correction
 
 - KBO 공식 선수 ID·생년월일을 대조하여 2027 개막 로스터 521명 전원의 생년월일 확인. MLB와 동일한 3월 30일 만 나이를 사용합니다.

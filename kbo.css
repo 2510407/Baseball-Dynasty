@@ -44,10 +44,63 @@
 .kb-modal .kb-panel{max-height:90%;overflow:auto}
 .kb-name{text-align:left;white-space:nowrap}
 @media(max-width:740px){.kb-futures-grid{grid-template-columns:1fr}.kb-portrait{width:22px;height:26px;margin-right:4px}.kb-portrait.large{width:65px;height:83px}}
-/* KBO-specific rules inside the shared franchise shell, not a separate mode. */
-#app .bd-kbo-shared{min-height:0;color:inherit;font:inherit}
-#app .bd-kbo-shared .kb-panel{background:var(--panel,#142033);border:1px solid #ffffff20;border-radius:3px}
-#app .bd-kbo-shared .kb-btn{font:inherit;font-size:12px}
-#app .bd-league-switch{margin-bottom:8px}
+/* Shared franchise: pair foreground tokens with each surface. The legacy
+   standalone KBO screen remains dark; never inherit its light ink on a
+   light panel or table in the shared shell. */
+#app .bd-kbo-shared{
+ --kb-ink:#edf5fb;--kb-secondary:#c4d5e3;--kb-rating:#d5eeff;
+ --kb-border:#66849a;--kb-focus:#b9e3ff;
+ --kb-disabled-bg:#34475a;--kb-disabled-ink:#c3d1df;
+ color:var(--kb-ink);font:inherit;min-height:0;min-width:0;flex:1;
+}
+#app .bd-kbo-shared :is(.kb-panel,.kb-table-wrap,.kb-table){
+ --kb-ink:#19354a;--kb-secondary:#344f65;--kb-rating:#164b70;
+ --kb-border:#a7bdcd;--kb-focus:#155d8c;
+ --kb-disabled-bg:#d0dce5;--kb-disabled-ink:#45596b;
+ color:var(--kb-ink);background:#e5eef5;
+}
+#app .bd-kbo-shared .kb-panel{border:1px solid var(--kb-border);border-radius:3px}
+#app .bd-kbo-shared .kb-panel+.kb-panel{margin-top:8px}
+#app .bd-kbo-shared .kb-table-wrap{border:1px solid var(--kb-border);scrollbar-color:#718ca0 #c2d5e2}
+#app .bd-kbo-shared .kb-table th{
+ background:#223b50;color:#edf5fb;border-bottom:1px solid #8caabe;
+}
+#app .bd-kbo-shared .kb-table td{border-bottom:1px solid #b9cbd9;color:var(--kb-ink)}
+#app .bd-kbo-shared .kb-table tbody tr{background:#e5eef5;color:var(--kb-ink)}
+#app .bd-kbo-shared .kb-table tbody tr:nth-child(even){background:#d8e6f0}
+#app .bd-kbo-shared .kb-table tbody tr:hover{background:#c8ddeb}
+#app .bd-kbo-shared .kb-table tbody tr.kb-selected{background:#b9d5e6;box-shadow:inset 3px 0 #28618b}
+#app .bd-kbo-shared :is(.kb-panel h2,.kb-panel h3,.kb-toolbar,.kb-pager){color:var(--kb-ink)}
+#app .bd-kbo-shared :is(.kb-panel p,.kb-muted,.kb-toolbar>span,.kb-metrics small,.kb-news small,.kb-tag){color:var(--kb-secondary)}
+#app .bd-kbo-shared .kb-table td.kb-ovr,#app .bd-kbo-shared .kb-grade{color:var(--kb-rating);font-weight:800}
+#app .bd-kbo-shared .kb-news{border-color:var(--kb-border)}
+#app .bd-kbo-shared .kb-player{
+ --kb-ink:#edf5fb;--kb-secondary:#c4d5e3;--kb-rating:#d5eeff;
+ color:var(--kb-ink);
+}
+#app .bd-kbo-shared .kb-player small{color:var(--kb-secondary)}
+#app .bd-kbo-shared .kb-btn{font:inherit;font-size:12px;color:#edf5fb;border-color:#57748c}
+#app .bd-kbo-shared .kb-btn:hover:not(:disabled),#app .bd-kbo-shared .kb-btn.active{background:#345b78;color:#fff;border-color:#86aac4}
+#app .bd-kbo-shared .kb-btn.primary{background:#28546f;color:#fff;border-color:#527b98}
+#app .bd-kbo-shared .kb-btn.primary:hover:not(:disabled){background:#1e425a;color:#fff}
+#app .bd-kbo-shared .kb-btn.kb-danger{background:#733344;color:#fff0f1;border-color:#a15b6a}
+#app .bd-kbo-shared .kb-btn.kb-danger:hover:not(:disabled){background:#562332;color:#fff}
+#app .bd-kbo-shared .kb-btn.kb-ghost{background:transparent;color:var(--kb-ink);border-color:var(--kb-border)}
+#app .bd-kbo-shared .kb-btn.kb-ghost:hover:not(:disabled){background:#345b78;color:#fff}
+#app .bd-kbo-shared .kb-btn:disabled{opacity:1;background:var(--kb-disabled-bg);color:var(--kb-disabled-ink);border-color:var(--kb-border)}
+#app .bd-kbo-shared .kb-table .kb-name{
+ color:var(--kb-ink);background:transparent;border:0;font-weight:700;
+}
+#app .bd-kbo-shared .kb-table .kb-name:hover,#app .bd-kbo-shared .kb-table .kb-name:focus-visible{
+ color:#174b6d;background:transparent;text-decoration:underline;text-underline-offset:3px;
+}
+#app .bd-kbo-shared :is(.kb-btn,.kb-player):focus-visible{outline:2px solid var(--kb-focus);outline-offset:1px}
+#app .bd-kbo-shared .kb-status{color:#dbfff2}
+#app .bd-kbo-shared .kb-status.error{color:#ffd5db}
 #app .bd-kbo-shared .kb-modal{z-index:30}
+#app .mk-screen>.bd-kbo-shared,#app .bd-detail-content[data-view="development"] .bd-kbo-shared{
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7a9bb2 #172f43;
+ padding-bottom:4px;
+}
+#app .bd-league-switch{margin-bottom:8px}
 #launcher .bd-career-entry{grid-template-columns:repeat(2,minmax(0,1fr))}
