@@ -96,3 +96,12 @@
 .mk-manage40{border-color:#9cbfda!important;color:#e4f4ff!important}
 @media(max-height:510px){.mk-trade-club>header{padding:2px 5px}.mk-trade-slots{height:44px}.mk-trade-package{padding:2px 5px;gap:2px}.mk-trade-salary{padding:1px 5px}.mk-trade-package .mk-money-fields label{font-size:8px}.mk-trade-row{font-size:9px;min-height:21px;gap:2px}.mk-trade-row.mk-trade-head{min-height:15px}.mk-trade-feedback{padding:3px 6px}.mk-trade-club-id .mk-bid-logo,.mk-trade-team-switch .mk-bid-logo{width:22px;height:22px}.mk-trade-team-switch small{display:none}.mk-trade-team-switch.bd-team-switch{padding:1px 4px}.mk-pos-tab{padding:2px 0}.mk-trade-slot{font-size:8px;padding:0 5px}.mk-trade-package .mk-picks{max-height:17px}}
 .mk-photo-credits{color:#b5cbd9;font-size:.72em;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+/* KBO uses the MLB market components and palette; allow long Korean money labels. */
+.mk-kbo-market .mk-neg-total[data-kbo-total]{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.55fr)}
+.mk-kbo-market [data-kbo-cap] .mk-neg-total{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mk-kbo-market .mk-number strong{white-space:normal;overflow-wrap:anywhere;font-size:clamp(12px,1.5vw,23px)}
+.mk-kbo-market .mk-neg-form>label>span{min-width:0}
+.mk-kbo-market .mk-neg-form>label>div{flex-shrink:0}
+.mk-kbo-market .mk-picks{max-height:50px;overflow:auto}
+.mk-kbo-market .mk-topbar{flex-wrap:wrap}
+@media(max-height:510px){.mk-kbo-market .mk-number strong{font-size:12px}.mk-kbo-market .mk-picks{max-height:27px}.mk-kbo-market .mk-neg-form input{width:3.9em}}

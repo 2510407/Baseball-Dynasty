@@ -1,11 +1,11 @@
-import {scoutReport} from './dynasty.mjs?v=0.10.5';
-import {rosterPosition,rosterPositions,rosterLocation} from './management.mjs?v=0.10.5';
-import {portraitAttrs} from './photo-cache.mjs?v=0.10.5';
-import {gamePicker} from './game-picker.mjs?v=0.10.5';
-import {allPlayers,count40,payroll,taxPayroll,taxEstimate,CBT,dollars,MIN,contractInfo,contractLabel,tradeOpen,assetValue,emptyTrade,evaluateTrade,offerDemand,submitFAOffer,submitTradeOffer,withdrawOffer,respondIncoming,clubOffers,faOffers,offerInterest,extendPlayer,placeWaiver,claimWaiver,nonTender,moveRoster,startPostseason,enterOffseason,advanceMarket,nextSeason,startDraft,draftPick,autoDraft,qualifyingOffer,qualifyingAmount,decideOption,arbitrate,rule5Candidates,rule5Pick} from './transactions.mjs?v=0.10.5';
-import {displayTeam,logoMarkup,visualImage} from './visual-pack.mjs?v=0.10.5';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.5';
-import {dateAt,isPitcher} from './engine.mjs?v=0.10.5';
+import {scoutReport} from './dynasty.mjs?v=0.10.6';
+import {rosterPosition,rosterPositions,rosterLocation} from './management.mjs?v=0.10.6';
+import {portraitAttrs} from './photo-cache.mjs?v=0.10.6';
+import {gamePicker} from './game-picker.mjs?v=0.10.6';
+import {allPlayers,count40,payroll,taxPayroll,taxEstimate,CBT,dollars,MIN,contractInfo,contractLabel,tradeOpen,assetValue,emptyTrade,evaluateTrade,offerDemand,submitFAOffer,submitTradeOffer,withdrawOffer,respondIncoming,clubOffers,faOffers,offerInterest,extendPlayer,placeWaiver,claimWaiver,nonTender,moveRoster,startPostseason,enterOffseason,advanceMarket,nextSeason,startDraft,draftPick,autoDraft,qualifyingOffer,qualifyingAmount,decideOption,arbitrate,rule5Candidates,rule5Pick} from './transactions.mjs?v=0.10.6';
+import {displayTeam,logoMarkup,visualImage} from './visual-pack.mjs?v=0.10.6';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.6';
+import {dateAt,isPitcher} from './engine.mjs?v=0.10.6';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(label,action,cl='',disabled=false)=>'<button class="mk-button '+cl+'" data-action="mk:'+esc(action)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
 const profile=(p,label=p.name)=>'<button class="mk-player-link" data-action="player:'+p.id+'">'+esc(label)+'</button>';
@@ -151,3 +151,5 @@ export function marketAction(l,s,a,b,c){
  if(a==='draft-pick')v=draftPick(l,Number(b));
  if(v){s.result=v.reason;s.resultOK=v.ok;return v.ok;}return false;
 }
+// Shared market presentation primitives; league-specific adapters supply money and rules.
+export {esc,btn,profile,field,compact,board,section,status,playerPhoto,teamLogo,tier,abilities,controls,columns,advanceButtons};

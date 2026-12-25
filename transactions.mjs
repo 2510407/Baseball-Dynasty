@@ -1,18 +1,19 @@
-import {createPostseason,stepPostseason,postseasonSummary} from './postseason.mjs?v=0.10.5';
-import {recordManagerSeason,managerCanAdvance,beginManagerSeason} from './manager-career.mjs?v=0.10.5';
-import {autoKboRoster,acceptKboPosting,advanceKbo,startKboPlayoffs,advanceKboPlayoffDay} from './kbo-franchise.mjs?v=0.10.5';
-import {postingEligible,recordOffice} from './kbo-office.mjs?v=0.10.5';
-import {finishKboYear,rollKboYear,onNewUniverseYear,isKboControl,refreshKboMLBMarket} from './universe.mjs?v=0.10.5';
-import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.10.5';
-import {worldTick,worldPostingCandidates,WORLD_RULES} from './world-leagues.mjs?v=0.10.5';
-import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.10.5';
-import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.10.5';
+import {kboMarketTick} from './kbo-market.mjs?v=0.10.6';
+import {createPostseason,stepPostseason,postseasonSummary} from './postseason.mjs?v=0.10.6';
+import {recordManagerSeason,managerCanAdvance,beginManagerSeason} from './manager-career.mjs?v=0.10.6';
+import {autoKboRoster,acceptKboPosting,advanceKbo,startKboPlayoffs,advanceKboPlayoffDay} from './kbo-franchise.mjs?v=0.10.6';
+import {postingEligible,recordOffice} from './kbo-office.mjs?v=0.10.6';
+import {finishKboYear,rollKboYear,onNewUniverseYear,isKboControl,refreshKboMLBMarket} from './universe.mjs?v=0.10.6';
+import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.10.6';
+import {worldTick,worldPostingCandidates,WORLD_RULES} from './world-leagues.mjs?v=0.10.6';
+import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.10.6';
+import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.10.6';
 // BD27 franchise economy. 2022–26 rules carried forward until the next CBA is known.
 // All financial amounts are integer USD; no hard league salary cap.
-import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.10.5';
-import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.10.5';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.10.5';
-import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.10.5';
+import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.10.6';
+import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.10.6';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.10.6';
+import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.10.6';
 export const MIN=780000, CBT=244000000; // 2026 CBA baseline
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n)), integer=n=>Number.isSafeInteger(n)&&n>=0;
 const round=n=>Math.round(n/50000)*50000;
@@ -496,7 +497,7 @@ function cpuIncoming(l,r){
 }
 export function marketTick(l,{newBids=true}={}){
  ensureOffers(l);const m=l.market,stamp=l.season+':'+m.phase+':'+(m.phase==='offseason'?m.offseasonDay:l.day);if(m.offerStamp===stamp)return;
- m.offerStamp=stamp;m.offerClock++;resolveWaivers(l);resolveOffers(l);
+ m.offerStamp=stamp;m.offerClock++;resolveWaivers(l);resolveOffers(l);kboMarketTick(l,{newBids});
  const off=m.phase==='offseason',day=off?m.offseasonDay:l.day,r=random((l.rng^Math.imul(m.offerClock,67211))>>>0);
  if(newBids&&(off?day%2===0:m.phase==='regular'&&l.day<l.schedule.length&&day%7===0))cpuMarket(l,r,off);
  if(!newBids)return;

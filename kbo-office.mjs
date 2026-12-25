@@ -1,5 +1,6 @@
-import {random,emptyStats} from './engine.mjs?v=0.10.5';
-import {WORLD_RULES,postingFeeUSD} from './world-leagues.mjs?v=0.10.5';
+import {ensureForeignContracts} from './kbo-contracts.mjs?v=0.10.6';
+import {random,emptyStats} from './engine.mjs?v=0.10.6';
+import {WORLD_RULES,postingFeeUSD} from './world-leagues.mjs?v=0.10.6';
 const all=t=>[...t.roster,...t.reserve],arm=p=>['SP','RP'].includes(p.pos);
 export const payrollOf=t=>all(t).reduce((n,p)=>n+p.salary,0);
 const value=p=>p.ovr+.35*(p.potential-p.ovr)-Math.max(0,p.age-31)*.7;
@@ -9,6 +10,7 @@ export function ensureOffice(l){
  if(!l.office)l.office={version:1,window:{year:l.season,approved:0,acquired:Array(10).fill(0)},ledger:[],postings:[],abroad:[]};
  for(const t of l.teams){t.cash??=6000;for(const p of all(t)){p.salaryHistory??=[p.reportedSalary2026||p.salary];p.registeredDays??=0;p.faCount??=0;p.lastFaService??=0;p.serviceEstimated??=p.realName!==false;}}
  for(const p of l.freeAgents){p.salaryHistory??=[p.reportedSalary2026||p.salary];p.registeredDays??=0;p.faCount??=0;p.lastFaService??=0;p.serviceEstimated??=p.realName!==false;}
+ ensureForeignContracts(l);
  return l.office;
 }
 export function recordOffice(l,text,type='transaction'){const office=l.office;office.ledger.unshift({year:l.season,day:l.day,type,text});office.ledger=office.ledger.slice(0,250);}
@@ -19,7 +21,7 @@ export function gradeFA(l,t,p){
  if((p.faCount||0)>=2||p.age>=35&&!p.faCount)return 'C';
  if(p.faCount)return p.lastFaGrade==='C'?'C':'B';
  const rank=a=>a.slice().sort((a,b)=>avgSalary(b)-avgSalary(a)||a.id-b.id).findIndex(x=>x.id===p.id)+1;
- const a=rank(all(t).filter(x=>x.quota==='domestic')),b=rank(l.teams.flatMap(all).filter(x=>x.quota==='domestic'));
+ const a=rank(all(t).filter(x=>x===p||x.quota==='domestic'&&!x.faCount&&!(x.contract2027?.note==='비FA'&&l.season<2027+x.contract2027.years))),b=rank(l.teams.flatMap(all).filter(x=>x===p||x.quota==='domestic'&&!x.faCount&&!(x.contract2027?.note==='비FA'&&l.season<2027+x.contract2027.years)));
  return a<=3&&b<=30?'A':a<=10&&b<=60?'B':'C';
 }
 export function prepareFA(l,autoRoster){

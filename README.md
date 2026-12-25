@@ -2,6 +2,13 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.10.6 — Unified KBO front office
+
+- KBO FA, trades, contracts, offers, release, draft and transaction screens use the shared MLB presentation components. Domestic FA compensation remains KBO-specific. Contract offers resolve in 2–7 simulated days, trades in 1–4; pending offers can be withdrawn and CPU trade proposals accepted or rejected. MLB free-agent signings are reconciled with the single world market.
+- Foreign/Asian quota contracts track salary, signing bonus, incentives and transfer fee in a separate annual ledger: $1M foreign newcomer cap; $4M soft team cap plus $100K per renewal year; consecutive 50/100/150% excess penalties and second-round pick demotion after repeat violations. Asian quota: $200K new / $100K per renewal year, monthly and replacement limits. No forced user foreign renewals. Fixed game exchange rate and full-option reserve are simulation assumptions; opening contract breakouts and missing historical renewal years are estimated.
+- Multi-player, cash and rookie-pick trades validate roster, budget, ownership, value and dates. KBO uses September's 11-round draft with previous final standings and transferred rights; prospects join at rollover. KBO second draft is not MLB Rule 5 and is not implemented by this update.
+- Tests: `node kbo-market-smoke.mjs`, `node kbo-market-app-smoke.mjs`, `node kbo-smoke.mjs`, `node negotiation-smoke.mjs`, `node universe-smoke.mjs`, `node postseason-app-smoke.mjs`.
+
 ## v0.10.5 — League-aware manager recruitment
 
 - 감독 시장은 실제 공석, 감독 명성, 완료한 리그별 시즌, 최근 포스트시즌 성과, 구단 전력/직전 승률을 함께 고려합니다. KBO 기본 명성 기준은 리빌딩 22 / 중위권 40 / 우승 경쟁 60, MLB는 38 / 55 / 75입니다. 우승 경쟁 구단은 별도의 리그 경력 및 최근 성과가 필요합니다.

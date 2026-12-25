@@ -1,5 +1,5 @@
-import {ensureClubManagement} from './club-management.mjs?v=0.10.5';
-import {createLeague,positions,random} from './engine.mjs?v=0.10.5';
+import {ensureClubManagement} from './club-management.mjs?v=0.10.6';
+import {createLeague,positions,random} from './engine.mjs?v=0.10.6';
 // Every position has a fixed 26-player roster quota. Snake order ensures each
 // team receives one pick per round; every player leaves the shared pool once.
 export const draftPositions=[...new Set(positions)];

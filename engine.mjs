@@ -1,12 +1,12 @@
-import {syncKboDay} from './universe.mjs?v=0.10.5';
-import {dynastyTick} from './dynasty.mjs?v=0.10.5';
-import {upgradeLife,recoverHealth,gameInjuries,minorInjuries,developmentTick} from './franchise-life.mjs?v=0.10.5';
-import {advanceMinorDay} from './farm.mjs?v=0.10.5';
+import {syncKboDay} from './universe.mjs?v=0.10.6';
+import {dynastyTick} from './dynasty.mjs?v=0.10.6';
+import {upgradeLife,recoverHealth,gameInjuries,minorInjuries,developmentTick} from './franchise-life.mjs?v=0.10.6';
+import {advanceMinorDay} from './farm.mjs?v=0.10.6';
 // BD27 — deterministic, dependency-free simulation core.
-import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.10.5';
-import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.10.5';
-import {pitchTypes,pickPitch} from './pitch-model.mjs?v=0.10.5';
-import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.10.5';
+import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.10.6';
+import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.10.6';
+import {pitchTypes,pickPitch} from './pitch-model.mjs?v=0.10.6';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.10.6';
 export const VERSION = '0.10.5';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
