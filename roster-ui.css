@@ -18,7 +18,7 @@
 .bd-roster-minorbar>span{flex:1;font-size:.95em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd-roster-minorbar .bd-picker-trigger{max-width:min(34vw,330px)}
 .bd-roster-minorbar .fm-button{padding:5px 9px;font-size:.9em;white-space:nowrap}
-.bd-roster-positions{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;padding:4px}
+.bd-roster-positions{display:grid;grid-template-columns:repeat(var(--position-count,11),minmax(0,1fr));gap:3px;padding:4px}
 .bd-roster-positions .mg-filter{min-width:0;padding:5px 1px;gap:0;flex-direction:column;font-size:clamp(9px,1.03vw,14px);line-height:1.1}
 .bd-roster-positions .mg-filter b{font-size:.77em;font-weight:600}
 .bd-roster-positions .mg-filter:nth-child(9){border-left:2px solid #7f9bb1}

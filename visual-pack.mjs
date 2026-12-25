@@ -1,6 +1,7 @@
+import {KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.9.4';
 // The default MLB visual theme and optional custom themes are display-only.
-import {KBO_LOGOS,KBO_OFFICIAL_RECORDS} from './kbo-official.mjs?v=0.9.3';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.3';
+import {KBO_LOGOS,KBO_LOGO_FALLBACKS,KBO_OFFICIAL_RECORDS} from './kbo-official.mjs?v=0.9.4';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.4';
 // Earlier versions stored the manually installed MLB package as a custom theme.
 // Start the new optional-override namespace empty; leave the old data untouched.
 const KEY='bd27-custom-visuals-v2';
@@ -36,7 +37,7 @@ function persist(){try{globalThis.localStorage.setItem(KEY,JSON.stringify(state)
 export function visualState(){return {...state,usingDefault:!(state.enabled&&state.pack),storageError};}
 export function activeVisualPack(){return state.enabled&&state.pack?state.pack:defaultPack;}
 export function displayTeam(t){
- if(t.league==='KBO'){const top=KBO_OFFICIAL_RECORDS.find(p=>p.team===t.abbr&&p.photo);return {...t,logo:KBO_LOGOS[t.abbr],portrait:top?.photo,playerName:top?.name,portraitType:'portrait'};}
+ if(t.league==='KBO'){const top=KBO_OFFICIAL_RECORDS.find(p=>p.team===t.abbr&&p.photo);return {...t,logo:KBO_LOGOS[t.abbr],logoFallback:KBO_LOGO_FALLBACKS[t.abbr],portrait:KBO_HI_PORTRAITS[top?.id]||top?.photo,portraitFallback:top?.photo,playerName:top?.name,portraitType:'portrait'};}
  return {...t,...(activeVisualPack()?.teams[t.id]||{})};
 }
 export function installVisualPack(raw){const pack=validateVisualPack(raw);state={pack,enabled:true};persist();return visualState();}
@@ -46,7 +47,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export function visualImage(src,alt='',cl='',fallback='',priority='auto'){
  return src?`<img class="bd-visual-img ${cl}" src="${esc(src)}" alt="${esc(alt)}" data-visual-image data-fallback="${esc(fallback)}" fetchpriority="${priority}" decoding="async" referrerpolicy="no-referrer" draggable="false">`:'';
 }
-export function logoMarkup(t){return t.logo?`<span class="bd-logo-fallback" aria-hidden="true">${esc(t.abbr)}</span>${visualImage(t.logo,t.abbr,'bd-visual-logo')}`:esc(t.abbr);}
+export function logoMarkup(t){return t.logo?`<span class="bd-logo-fallback" aria-hidden="true">${esc(t.abbr)}</span>${visualImage(t.logo,t.abbr,'bd-visual-logo',t.logoFallback)}`:esc(t.abbr);}
 export function portraitMarkup(t,cl=''){return visualImage(t.portrait,t.playerName,cl+(t.portraitType==='action'?' bd-action-photo':''),t.portraitFallback);}
 export function bindVisualImages(root){
  root.addEventListener('error',e=>{

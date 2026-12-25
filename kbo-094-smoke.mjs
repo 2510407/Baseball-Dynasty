@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {createLeague} from './engine.mjs?v=0.9.4';
+import {createKboLeague,upgradeKboLeague,KBO_CLUBS} from './kbo-franchise.mjs?v=0.9.4';
+import {KBO_LOGOS,KBO_VECTOR_SOURCE} from './kbo-official.mjs?v=0.9.4';
+import {worldPostingCandidates} from './world-leagues.mjs?v=0.9.4';
+import {careerScreen} from './franchise-start.mjs?v=0.9.4';
+import {displayTeam,logoMarkup} from './visual-pack.mjs?v=0.9.4';
+import {KBO_VERIFIED} from './kbo-verified-data.mjs?v=0.9.4';
+const k=createKboLeague(2027),players=k.teams.flatMap(t=>[...t.roster,...t.reserve]),jung=players.find(p=>p.name==='정은원');
+assert.equal(jung.pos,'2B');assert.equal(jung.kboId,68743);assert(jung.positions.includes('2B'));assert(!jung.positions.includes('1B'));
+assert.equal(players.length,521);assert(players.filter(p=>p.ratingSource?.includes('translated')).length>=400);
+assert(players.filter(p=>p.photoQuality==='high').length>=125);assert(players.filter(p=>p.photo).length>=500);
+assert(players.every(p=>p.ovr<=p.potential));assert(players.filter(p=>p.pos==='IF'||p.pos==='OF').every(p=>p.positionSource.includes('unverified')));
+assert.equal(new Set(players.filter(p=>p.kboId).map(p=>p.kboId)).size,players.filter(p=>p.kboId).length);
+for(const t of KBO_CLUBS){const mark=readFileSync(KBO_LOGOS[t.abbr],'utf8');assert(mark.includes('<svg'));assert(KBO_VECTOR_SOURCE[t.abbr].startsWith('https://'));}
+const mlb=createLeague(2027,0,JSON.parse(gunzipSync(readFileSync('data/mlb-roster-2026.json.gz'))));
+const avg=ts=>ts.flatMap(t=>t.roster).reduce((a,p)=>a+p.ovr,0)/ts.flatMap(t=>t.roster).length;
+assert(avg(mlb.teams)-avg(k.teams)>8);assert(Math.max(...players.map(p=>p.ovr))<=90);
+const saved=structuredClone(k);delete saved.ratingRevision;saved.day=30;
+const t=saved.teams.find(t=>t.roster.concat(t.reserve).some(p=>p.name==='정은원')),p=[...t.roster,...t.reserve].find(p=>p.name==='정은원');
+p.pos='1B';p.primaryPos='1B';p.ovr=76;p.potential=83;p.stats.G=11;p.salary=450;
+const before={roster:t.roster.map(p=>p.id),lineup:[...t.lineup],rotation:[...t.rotation],runs:t.RS,stats:structuredClone(p.stats),salary:p.salary,years:p.years};
+upgradeKboLeague(saved);assert.equal(p.pos,'2B');assert(p.ovr<76);assert.deepEqual({roster:t.roster.map(p=>p.id),lineup:t.lineup,rotation:t.rotation,runs:t.RS,stats:p.stats,salary:p.salary,years:p.years},before);
+const after=p.ovr;upgradeKboLeague(saved);assert.equal(p.ovr,after);
+k.phase='offseason';const candidates=worldPostingCandidates({kbo:k},'KBO');
+assert(candidates.length);for(const candidate of candidates){const src=players.find(p=>p.id===candidate.kboPlayerId);assert.equal(candidate.ovr,src.ovr);assert.equal(candidate.potential,src.potential);}
+const club=id=>displayTeam(id>=30?{...KBO_CLUBS[id-30],id,league:'KBO',division:'KBO'}:{id,league:'AL',division:'EAST',name:'test',abbr:'T'});
+const html=careerScreen({step:'teams',teamId:30,leagueFilter:'KBO',options:{},saves:[],club,badge:logoMarkup,action:()=>'',wordmark:()=>''});
+assert(html.includes('data-league="KBO"'));assert.equal((html.match(/class="bd-career-team(?: |")/g)||[]).length,10);for(const t of KBO_CLUBS)assert(html.includes(t.name));
+console.log('KBO 0.9.4 checks passed:',Object.keys(KBO_VERIFIED).length,'verified identities; MLB/KBO active mean',avg(mlb.teams).toFixed(1),avg(k.teams).toFixed(1),'; 10 vector logos; save and posting checks');

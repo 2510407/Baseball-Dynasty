@@ -1,11 +1,11 @@
-import {injuryLabel} from './franchise-life.mjs?v=0.9.3';
-import {portraitAttrs} from './photo-cache.mjs?v=0.9.3';
-import {affiliates,affiliateFor,minorPlayers,blankMinorStats,LEVELS} from './farm.mjs?v=0.9.3';
-import {gamePicker} from './game-picker.mjs?v=0.9.3';
-import {assignment} from './club-management.mjs?v=0.9.3';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.9.3';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.9.3';
-import {visualImage} from './visual-pack.mjs?v=0.9.3';
+import {injuryLabel} from './franchise-life.mjs?v=0.9.4';
+import {portraitAttrs} from './photo-cache.mjs?v=0.9.4';
+import {affiliates,affiliateFor,minorPlayers,blankMinorStats,LEVELS} from './farm.mjs?v=0.9.4';
+import {gamePicker} from './game-picker.mjs?v=0.9.4';
+import {assignment} from './club-management.mjs?v=0.9.4';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.9.4';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.9.4';
+import {visualImage} from './visual-pack.mjs?v=0.9.4';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const average=ps=>ps.length?Math.round(ps.reduce((n,p)=>n+p.ovr,0)/ps.length):0;
 const value=v=>Number.isFinite(v)?v:'—';
@@ -40,6 +40,7 @@ function preview(t,p,extra='',season=2027,minor=false,location=''){
 }
 export const rosterPositions=['C','1B','2B','3B','SS','LF','CF','RF','SP','RP','CP'];
 export const rosterLevels=[['MLB','MLB'],['11','AAA'],['12','AA'],['13','HIGH-A'],['14','SINGLE-A'],['16','ROOKIE']];
+export const kboRosterPositions=[...rosterPositions,'IF','OF','DH'];
 const fields=rosterPositions.slice(0,8);
 export function rosterPosition(t,p,minor=!t.roster.some(x=>x.id===p.id)){
  if(isPitcher(p)||p.pos==='CP'){
@@ -49,6 +50,7 @@ export function rosterPosition(t,p,minor=!t.roster.some(x=>x.id===p.id)){
  // Position groups are natural fielding positions, not batting-order slots.
  // DH uses a known defensive position; pure DH is listed with first basemen
  // without changing the actual POS displayed or the player's assignments.
+ if(t.league==='KBO'&&['IF','OF','DH'].includes(p.primaryPos||p.pos))return p.primaryPos||p.pos;
  const history=(p.history?.fielding||[]).slice().sort((a,b)=>(b.gamesPlayed||0)-(a.gamesPlayed||0)).map(x=>x.position);
  const candidates=[p.primaryPos,...(p.positions||[]),...history,p.pos,minor?null:assignment(t,p)];
  const field=candidates.find(pos=>fields.includes(pos));
@@ -70,8 +72,9 @@ export function managementRoster({t,filter,sort,selected,mark,teamName,visual,af
  const kb=t.league==='KBO', {players:org,clubs}=rosterPool(t),d=visual(t),own=t.id===userTeam,players=fortyOnly?org.filter(p=>rosterLocation(t,p).forty):org;
  const locations=new Map(players.map(p=>[p.id,rosterLocation(t,p)])),location=p=>locations.get(p.id);
  const group=p=>rosterPosition(t,p,!location(p).major);
- const counts=Object.fromEntries(rosterPositions.map(k=>[k,players.filter(p=>group(p)===k).length]));
- const pos=rosterPositions.includes(filter)&&counts[filter]?filter:rosterPositions.find(k=>counts[k])||rosterPositions[0];
+ const positions=kb?kboRosterPositions.filter(k=>rosterPositions.includes(k)||players.some(p=>group(p)===k)):rosterPositions;
+ const counts=Object.fromEntries(positions.map(k=>[k,players.filter(p=>group(p)===k).length]));
+ const pos=positions.includes(filter)&&counts[filter]?filter:positions.find(k=>counts[k])||positions[0];
  const ps=players.filter(p=>group(p)===pos).slice().sort((a,b)=>sort==='league'?leagueOrder(location(a))-leagueOrder(location(b))||b.ovr-a.ovr||a.name.localeCompare(b.name):sort==='age'?agNum(a)-agNum(b)||b.ovr-a.ovr:sort==='pos'?(a.primaryPos||a.pos).localeCompare(b.primaryPos||b.pos)||b.ovr-a.ovr:sort==='pot'?b.potential-a.potential||b.ovr-a.ovr:sort==='name'?a.name.localeCompare(b.name):b.ovr-a.ovr||a.name.localeCompare(b.name));
  const p=select(ps,selected),loc=p?location(p):null;
  const sortChoices=[['ovr','OVR ↓'],['pot','POT ↓'],['league','리그 ↑'],['age','나이 ↑'],['pos','포지션'],['name','이름']];
@@ -79,7 +82,7 @@ export function managementRoster({t,filter,sort,selected,mark,teamName,visual,af
  const countsByLeague=(kb?[['KBO','1군'],['FUTURES','퓨처스']]:rosterLevels).map(([key,label])=>[label,players.filter(x=>location(x).level===key).length]);
  const extraCount=players.length-countsByLeague.reduce((sum,[,n])=>sum+n,0);if(extraCount)countsByLeague.push(['MiLB',extraCount]);
  const summary='<div class="bd-org-counts" aria-label="소속 리그별 선수 수">'+countsByLeague.map(([label,n])=>'<span><small>'+label+'</small><b>'+n+'</b></span>').join('')+'</div>';
- const filters='<div class="mg-filters bd-roster-positions" aria-label="포지션 선택">'+rosterPositions.map(k=>'<button class="mg-filter '+(k===pos?'active':'')+'" aria-pressed="'+(k===pos)+'" data-action="filter:'+k+'" '+(!counts[k]?'disabled':'')+'>'+k+' <b>'+counts[k]+'</b></button>').join('')+'</div>';
+ const filters='<div class="mg-filters bd-roster-positions" style="--position-count:'+positions.length+'" aria-label="포지션 선택">'+positions.map(k=>'<button class="mg-filter '+(k===pos?'active':'')+'" aria-pressed="'+(k===pos)+'" data-action="filter:'+k+'" '+(!counts[k]?'disabled':'')+'>'+k+' <b>'+counts[k]+'</b></button>').join('')+'</div>';
  const statsPlayer=x=>location(x).major?x:{...x,stats:(kb?x.futuresStats:x.mstats)||blankMinorStats()};
  const rows=ps.map(x=>{const a=location(x);return '<button '+selectAttrs(p,x,'roster-select')+'><span class="mg-pos">'+esc(isPitcher(x)?group(x):(x.primaryPos||x.pos))+'</span>'+rowName(x,x.injury?injuryLabel(x):a.major?status(t,x):(a.affiliate?.name||(kb?'퓨처스':'마이너 계약')))+'<span class="bd-org-league '+(a.major?'major':'')+'" title="'+esc(a.affiliate?.name||a.label)+'">'+esc(a.label)+'</span><span>'+esc(ag(x))+'</span>'+rate(x.ovr)+'<span>'+value(x.potential)+'</span><span class="bd-org-forty '+(a.forty?'yes':'')+'">'+(kb?({domestic:'국내',foreign:'외국',asia:'아시아'}[x.quota]||'—'):a.forty?'YES':'NO')+'</span></button>';}).join('')||'<p class="mg-empty">등록된 선수 없음</p>';
  const destinations=clubs.filter(a=>a.id!==loc?.affiliate?.id),target=destinations.find(a=>a.id===destination)||destinations[0];

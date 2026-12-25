@@ -1,6 +1,6 @@
 // Official portraits: packaged MLB images first, persistent browser cache second,
 // verified network/image fallback last. A response is ready only when it decodes.
-import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs?v=0.9.3';
+import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs?v=0.9.4';
 const urls=new Map(),unavailable=new Set(),inflight=new Map(),missingKnown=new Set(),lastFailure=new Map(),groupById=new Map();
 export const photoMissing=id=>unavailable.has(Number(id));
 export const photoURL=id=>urls.get(Number(id))||'';

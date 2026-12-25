@@ -171,3 +171,22 @@
 }
 .bd-dialog-shade.bd-delete-shade{top:var(--bd-delete-top,0px);bottom:auto;height:var(--bd-delete-height,100dvh);box-sizing:border-box;overflow:hidden}
 .bd-delete-dialog{max-height:calc(var(--bd-delete-height,100dvh) - 18px)}
+/* KBO has one division and ten clubs: two complete rows, not one MLB-sized strip. */
+.bd-career-team-layout[data-league="KBO"] .bd-career-divisions{grid-template-rows:minmax(0,1fr)}
+.bd-career-team-layout[data-league="KBO"] .bd-career-team-grid{grid-template-rows:repeat(2,minmax(0,1fr))}
+.bd-career-team-layout[data-league="KBO"] .bd-career-team{gap:clamp(2px,.7vh,8px);padding:clamp(3px,1vh,12px)}
+.bd-career-team-layout[data-league="KBO"] .bd-career-team .bd-badge{width:clamp(34px,11vh,105px);height:clamp(34px,11vh,105px);background:transparent!important;border:0!important;box-shadow:none}
+.bd-career-team-layout[data-league="KBO"] .bd-career-team .bd-visual-logo{background:transparent!important;object-fit:contain}
+.bd-career-team-layout[data-league="KBO"] .bd-career-team small{display:block;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;text-align:center;font-size:clamp(10px,1.1vw,15px);line-height:1.15}
+.bd-career-team-layout[data-league="KBO"] .bd-career-selected h2{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-height:520px) and (orientation:landscape){
+ .bd-career-team-layout[data-league="KBO"] .bd-career-team{gap:1px;padding:2px}
+ .bd-career-team-layout[data-league="KBO"] .bd-career-team .bd-badge{width:clamp(24px,9vh,44px);height:clamp(24px,9vh,44px)}
+ .bd-career-team-layout[data-league="KBO"] .bd-career-team b{font-size:clamp(10px,1.5vw,15px)}
+ .bd-career-team-layout[data-league="KBO"] .bd-career-team small{font-size:clamp(9px,1.2vw,12px);line-height:1.1}
+ .bd-career-team-layout[data-league="KBO"] .bd-career-selected-logo .bd-badge{width:min(78%,30vh)}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .bd-career-team-layout[data-league="KBO"] .bd-career-team .bd-badge{width:clamp(26px,10vw,60px);height:clamp(26px,10vw,60px)}
+ .bd-career-team-layout[data-league="KBO"] .bd-career-team small{font-size:10px}
+}

@@ -64,3 +64,6 @@
 .bd-cal-pred strong{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
 #app .bd-match-team-info>strong{overflow-wrap:normal;word-break:normal;font-size:clamp(10px,min(6.6cqi,15cqh),37px)}
 @media(orientation:landscape) and (max-height:600px){#app .bd-match-team-info>strong{font-size:clamp(9px,min(6.6cqi,15cqh),17px)}}
+
+/* League thumbnails have only 94×118 original pixels. Avoid aggressive cover crops. */
+#app .bd-player-photo.bd-photo-original-small{object-fit:contain;object-position:center bottom;max-width:150px;max-height:190px;margin:auto auto 0;mask-image:linear-gradient(to bottom,#000 88%,transparent 100%)}

@@ -1,8 +1,8 @@
 // One coordinated franchise: MLB is the root state for existing save compatibility;
 // KBO is a full player-level league in the same object, not a second career slot.
-import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.9.3';
-import {emptyStats} from './engine.mjs?v=0.9.3';
-import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.9.3';
+import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.9.4';
+import {emptyStats} from './engine.mjs?v=0.9.4';
+import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.9.4';
 export const isKboControl=l=>l?.universe?.control?.league==='KBO';
 export const controlledLeague=l=>isKboControl(l)?l.kbo:l;
 export const controlClub=l=>controlledLeague(l).teams[controlledLeague(l).userTeam];
@@ -10,7 +10,7 @@ export const universeClub=(league,id)=>league==='KBO'?KBO_CLUBS[id]:null;
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const all=t=>[...t.roster,...(t.reserve||[]),...(t.farm||[])];
 export function ensureUniverse(l,{control=null,existingKbo=null,legacyKboKey=null}={}){
- if(l.universe?.version===1&&l.kbo){upgradeKboLeague(l.kbo);return false;}
+ if(l.universe?.version===1&&l.kbo){const revision=l.kbo.ratingRevision;upgradeKboLeague(l.kbo);return revision!==l.kbo.ratingRevision;}
  const c=control||{league:'MLB',teamId:l.userTeam};l.universe={version:1,control:c,joinedSeason:l.season,joinedDay:l.day,legacyKboKey};
  const k=existingKbo||createKboLeague((l.seed^0x4275fbc)>>>0,c.league==='KBO'?c.teamId:0,c.league==='KBO'&&!!l.options?.unlimitedBudget);
  k.season=l.season;k.calendarStart=30;k.humanManaged=c.league==='KBO';k.unlimited=k.humanManaged&&!!l.options?.unlimitedBudget;

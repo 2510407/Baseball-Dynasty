@@ -1,34 +1,34 @@
-import {legacyView,operationsView,worldView} from './dynasty-ui.mjs?v=0.9.3';
-import {WORLD_RULES} from './world-leagues.mjs?v=0.9.3';
-import {setTraining,hireStaff,toggleTradeBlock,ensureDynasty,morale,contractMood} from './dynasty.mjs?v=0.9.3';
-import {payroll,signWorldPosting} from './transactions.mjs?v=0.9.3';
-import {playMenuSound,menuSoundEnabled,toggleMenuSound} from './ui-sound.mjs?v=0.9.3';
-import {developmentView,injuryView} from './life-ui.mjs?v=0.9.3';
-import {activateFromIL,startRehab} from './franchise-life.mjs?v=0.9.3';
-import {portraitAttrs,bindPlayerPortraits,preloadPhotos} from './photo-cache.mjs?v=0.9.3';
-import {upgradeFarm,farmSnapshot,affiliates,affiliateFor,moveAffiliate,minorSwap,blankMinorStats} from './farm.mjs?v=0.9.3';
-import {farmView,newFarmState} from './farm-ui.mjs?v=0.9.3';
-import {pickerDialog,teamWheel,bindTeamHold} from './game-picker.mjs?v=0.9.3';
-import {moveRoster,register40,placeWaiver} from './transactions.mjs?v=0.9.3';
-import {upgradeTransactions,allPlayers,marketTick,tradeOpen,clubOffers} from './transactions.mjs?v=0.9.3';
-import {marketView,marketAction,newMarketState,setMarketField,marketLabels,refreshNegotiation,changeTradeOpponent,nextTradeOpponent} from './market-ui.mjs?v=0.9.3';
-import {calendarView,monthForDay,leaders,leaderCategories} from './season-ui.mjs?v=0.9.3';
-import {renderGameCenter} from './game-center.mjs?v=0.9.3';
-import {upgradeGameRecords,estimatedWAR} from './game-records.mjs?v=0.9.3';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.9.3';
-import {managementRoster,rosterPool,rosterPosition,rosterPositions} from './management.mjs?v=0.9.3';
-import {dugoutLineup,dugoutRotation,divisionStandings,divisions,animateLineupFocus} from './dugout.mjs?v=0.9.3';
-import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.9.3';
-import {playerProfile,profileTabs} from './player-profile.mjs?v=0.9.3';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.9.3';
-import {isOrientationBlocked} from './orientation.mjs?v=0.9.3';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,visualImage,bindVisualImages} from './visual-pack.mjs?v=0.9.3';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.9.3';
-import {listSaves,loadSave,saveCareer,careerOptions,careerStoragePending} from './franchise-saves.mjs?v=0.9.3';
-import {ensureUniverse,controlledLeague,isKboControl,signUniverseKbo,finishKboYear,refreshKboMLBMarket} from './universe.mjs?v=0.9.3';
-import {KBO_CLUBS,swapKbo,autoKboRoster} from './kbo-franchise.mjs?v=0.9.3';
-import {createKboUI} from './kbo-ui.mjs?v=0.9.3';
-import {finishSeason,enterOffseason,nextSeason,acceptUniversePosting} from './transactions.mjs?v=0.9.3';
+import {legacyView,operationsView,worldView} from './dynasty-ui.mjs?v=0.9.4';
+import {WORLD_RULES} from './world-leagues.mjs?v=0.9.4';
+import {setTraining,hireStaff,toggleTradeBlock,ensureDynasty,morale,contractMood} from './dynasty.mjs?v=0.9.4';
+import {payroll,signWorldPosting} from './transactions.mjs?v=0.9.4';
+import {playMenuSound,menuSoundEnabled,toggleMenuSound} from './ui-sound.mjs?v=0.9.4';
+import {developmentView,injuryView} from './life-ui.mjs?v=0.9.4';
+import {activateFromIL,startRehab} from './franchise-life.mjs?v=0.9.4';
+import {portraitAttrs,bindPlayerPortraits,preloadPhotos} from './photo-cache.mjs?v=0.9.4';
+import {upgradeFarm,farmSnapshot,affiliates,affiliateFor,moveAffiliate,minorSwap,blankMinorStats} from './farm.mjs?v=0.9.4';
+import {farmView,newFarmState} from './farm-ui.mjs?v=0.9.4';
+import {pickerDialog,teamWheel,bindTeamHold} from './game-picker.mjs?v=0.9.4';
+import {moveRoster,register40,placeWaiver} from './transactions.mjs?v=0.9.4';
+import {upgradeTransactions,allPlayers,marketTick,tradeOpen,clubOffers} from './transactions.mjs?v=0.9.4';
+import {marketView,marketAction,newMarketState,setMarketField,marketLabels,refreshNegotiation,changeTradeOpponent,nextTradeOpponent} from './market-ui.mjs?v=0.9.4';
+import {calendarView,monthForDay,leaders,leaderCategories} from './season-ui.mjs?v=0.9.4';
+import {renderGameCenter} from './game-center.mjs?v=0.9.4';
+import {upgradeGameRecords,estimatedWAR} from './game-records.mjs?v=0.9.4';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.9.4';
+import {managementRoster,rosterPool,rosterPosition,rosterPositions,kboRosterPositions} from './management.mjs?v=0.9.4';
+import {dugoutLineup,dugoutRotation,divisionStandings,divisions,animateLineupFocus} from './dugout.mjs?v=0.9.4';
+import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.9.4';
+import {playerProfile,profileTabs} from './player-profile.mjs?v=0.9.4';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.9.4';
+import {isOrientationBlocked} from './orientation.mjs?v=0.9.4';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,visualImage,bindVisualImages} from './visual-pack.mjs?v=0.9.4';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.9.4';
+import {listSaves,loadSave,saveCareer,careerOptions,careerStoragePending} from './franchise-saves.mjs?v=0.9.4';
+import {ensureUniverse,controlledLeague,isKboControl,signUniverseKbo,finishKboYear,refreshKboMLBMarket} from './universe.mjs?v=0.9.4';
+import {KBO_CLUBS,swapKbo,autoKboRoster} from './kbo-franchise.mjs?v=0.9.4';
+import {createKboUI} from './kbo-ui.mjs?v=0.9.4';
+import {finishSeason,enterOffseason,nextSeason,acceptUniversePosting} from './transactions.mjs?v=0.9.4';
 const kbUI=createKboUI();let rosterBrowse='MLB',standingLeague='MLB';
 const $=s=>document.querySelector(s), root=$('#app');
 let dyState={tab:'news',ops:'staff',world:'KBO'};
@@ -119,7 +119,7 @@ function changeRosterTeam(id){if(!browseTeam(id))return;rosterTeam=id;rosterAffi
 function roster(){
  const t=browseTeam(rosterTeam),{players}=rosterPool(t);
  const groups=players.filter(p=>!roster40Only||t.roster.includes(p)||t.reserve.includes(p)).map(p=>rosterPosition(t,p));
- if(!groups.includes(rosterFilter))rosterFilter=rosterPositions.find(k=>groups.includes(k))||'C';
+ if(!groups.includes(rosterFilter))rosterFilter=kboRosterPositions.find(k=>groups.includes(k))||'C';
  const affiliate=affiliates(t).find(a=>a.id===rosterAffiliate);
  if(!affiliate){rosterAffiliate=null;rosterMode='roster';}
  farmState.affiliate=rosterAffiliate;farmState.tab=rosterMode;
@@ -371,7 +371,7 @@ root.addEventListener('click',e=>{
  }
  else if(a==='roster-affiliate-manage'&&view==='roster'&&affiliates(browseTeam(rosterTeam)).some(x=>x.id===Number(b))){rosterAffiliate=Number(b);rosterMode='lineup';resetRosterSelection();}
  else if(a==='roster-mode'&&view==='roster'&&['roster','lineup','rotation','standings'].includes(b)){rosterMode=b;if(b==='roster')rosterAffiliate=null;resetRosterSelection();}
- else if(a==='filter'&&view==='roster'&&rosterPositions.includes(b)){rosterFilter=b;rosterSelected=null;message='';}
+ else if(a==='filter'&&view==='roster'&&kboRosterPositions.includes(b)){rosterFilter=b;rosterSelected=null;message='';}
  else if(a==='roster-select'&&view==='roster'){if(rosterPool(browseTeam(rosterTeam)).players.some(p=>p.id===Number(b))){rosterSelected=Number(b);rosterDestination=null;rosterDfaId=null;}}
  else if(['roster-move','roster-callup','roster-option'].includes(a)&&view==='roster'&&!kbo()&&rosterBrowse==='MLB'&&rosterTeam===league.userTeam){
   const id=Number(b),p=rosterPool(user()).players.find(x=>x.id===id);

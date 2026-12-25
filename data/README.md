@@ -81,3 +81,11 @@ cached for subsequent visits. See `dev/build-player-portrait-expansion.py`
 for the reproducible collector and `photo-cache-smoke.mjs` for integrity and
 coverage checks. Public availability does not establish redistribution rights;
 review the original photo sources before public distribution.
+
+## KBO global calibration and visual update (v0.9.4)
+
+- Player identities and 2024–26 records: individual official KBO player pages (e.g. https://www.koreabaseball.com/Record/Player/HitterDetail/Total.aspx?playerId=68743). Defensive appearances 2026: https://www.koreabaseball.com/Record/Player/Defense/Basic.aspx ; historical 2023–25 defensive tables: https://github.com/vicddory/kbo_dashboard (KBO public statistics archive).
+- `kbo-verified-data.mjs` stores factual rows for 509 matched identities and high-resolution image links. Current roster: 521 players; 506 image paths, 128 higher-quality player portraits, and 417 measured performance ratings after minimum playing-time cutoffs. Several unmatched registration groups are deliberately left as IF/OF.
+- Photo sources: KIA Tigers (https://tigers.co.kr/), NC Dinos (https://www.ncdinos.com/), Samsung Lions (https://www.samsunglions.com/roster/roster_2_list.asp), KBO official league profile thumbnails and MLB portraits. Links point to the original images; no new photographs are bundled. External sources can change or be unavailable; the official KBO image and initials are fallbacks.
+- The ten club marks are vector files from FootyLogos (individual source URLs in `KBO_VECTOR_SOURCE` in kbo-official.mjs). Original club/league trademark rights remain with their owners; public availability is not permission for commercial redistribution, and source terms and rights should be reviewed before public distribution.
+- The conversion of KBO outcomes to MLB-equivalent attributes is an independent heuristic, not an empirical or official league equivalency; sparse records use conservative estimates. Actual historical results are not added into the simulated season.
