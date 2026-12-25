@@ -121,7 +121,7 @@ export function advanceMinorDay(l){
   }
  }
 }
-export function resetMinorSeason(l){for(const t of l.teams){for(const a of affiliates(t)){a.W=a.L=a.RS=a.RA=0;a.last=null;a.rotationIndex=0;}for(const p of [...t.roster,...minorPlayers(t)]){if(p.mstats?.G){p.minorCareer??=[];p.minorCareer.push({year:l.season,team:t.id,affiliateId:p.minorTeamId,stats:p.mstats});}delete p.mstats;}ensureMinorAssignments(t);}if(l.farmData)l.farmData.startDay=0;}
+export function resetMinorSeason(l){for(const t of l.teams){for(const a of affiliates(t)){a.W=a.L=a.RS=a.RA=0;a.last=null;a.rotationIndex=0;}for(const p of [...t.roster,...minorPlayers(t)]){if(p.mstats?.G){p.minorCareer??=[];p.minorCareer.push({year:l.season,team:t.id,affiliateId:p.minorTeamId,stats:p.mstats});if(p.minorCareer.length>5){const oldest=p.minorCareer.shift();p.minorCareerTotals??={};for(const [k,v] of Object.entries(oldest.stats))p.minorCareerTotals[k]=(p.minorCareerTotals[k]||0)+v;}}delete p.mstats;}ensureMinorAssignments(t);}if(l.farmData)l.farmData.startDay=0;}
 
 // Delta-packed farm entries retain every changed field and derive immutable bios/initial ratings
 // from the versioned bundled snapshot. Full JSON remains available for the exported backup.

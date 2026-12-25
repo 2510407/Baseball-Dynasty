@@ -5,7 +5,7 @@ import {createHash,webcrypto} from 'node:crypto';
 const read=path=>fs.readFileSync(new URL(path,import.meta.url));
 const manifest=JSON.parse(read('./data/mlb-portraits-v1.json'));
 const extra=JSON.parse(read('./data/player-portraits-v2.json'));
-const roster=JSON.parse(read('./data/mlb-roster-2026.json'));
+const roster=JSON.parse(gunzipSync(read('./data/mlb-roster-2026.json.gz')));
 const ids=roster.teams.flatMap(t=>t.players.map(p=>p.mlbId));
 const reserve=[...new Set(Object.values(JSON.parse(read('./data/reserve-photo-ids.json'))).map(p=>p[0]))].filter(id=>!ids.includes(id));
 const farm=[...new Set(JSON.parse(read('./data/farm-2026.json')).parts.flatMap(p=>JSON.parse(gunzipSync(read('./data/'+p))).flatMap(t=>t.players.map(p=>p[0]))))].filter(id=>!ids.includes(id)&&!reserve.includes(id));
@@ -35,7 +35,7 @@ globalThis.fetch=async url=>{
  if(u.protocol==='file:')return new Response(fs.readFileSync(u));
  cdnRequests.push(String(url));return new Response(null,{status:404});
 };
-const {preloadPhotos,photoURL,photoMissing,requestPhoto,minorPhoto}=await import('./photo-cache.mjs?v=0.8.0');
+const {preloadPhotos,photoURL,photoMissing,requestPhoto,minorPhoto}=await import('./photo-cache.mjs?v=0.9.0');
 const m=await preloadPhotos(ids,()=>{},{priority:true,group:'mlb'});assert.equal(m.ok,ids.filter(id=>known.has(id)).length);assert.equal(m.missing.length,ids.length-m.ok);
 const r=await preloadPhotos(reserve,()=>{},{group:'reserve'});assert.equal(r.ok,reserve.filter(id=>known.has(id)).length);
 cdnRequests=[];

@@ -1,7 +1,7 @@
 // Game-only counting stats, decisions, and a transparent BD27 replacement-level value estimate.
 const pit=p=>['SP','RP'].includes(p.pos);
 const num=n=>Number.isFinite(n)?n:0;
-export const extraStats=()=>({W:0,L:0,SV:0,HLD:0,RA:0,SB:0,CS:0});
+export const extraStats=()=>({W:0,L:0,SV:0,HLD:0,RA:0,SB:0,CS:0,FC:0,FE:0});
 export function upgradeGameRecords(league){
  let changed=league.recordVersion!==2;league.recordVersion=2;
  if(!Number.isInteger(league.recordingSinceDay)){league.recordingSinceDay=league.day;changed=true;}

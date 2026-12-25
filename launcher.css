@@ -376,3 +376,4 @@ html.bd-locked,html.bd-locked body{height:100%;overflow:hidden;overscroll-behavi
 }
 
 .bd-mobile-confirm>div{display:flex;align-items:center}.bd-mobile-confirm>div>span:not(.bd-badge){min-width:0;flex:1}.bd-mobile-confirm b,.bd-mobile-confirm small{display:block}
+

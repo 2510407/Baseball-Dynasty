@@ -1,26 +1,32 @@
-import {developmentView,injuryView} from './life-ui.mjs?v=0.8.0';
-import {activateFromIL,startRehab} from './franchise-life.mjs?v=0.8.0';
-import {portraitAttrs,bindPlayerPortraits,preloadPhotos} from './photo-cache.mjs?v=0.8.0';
-import {upgradeFarm,farmSnapshot,affiliates,affiliateFor,moveAffiliate,minorSwap,blankMinorStats} from './farm.mjs?v=0.8.0';
-import {farmView,newFarmState} from './farm-ui.mjs?v=0.8.0';
-import {pickerDialog,teamWheel,bindTeamHold} from './game-picker.mjs?v=0.8.0';
-import {moveRoster,register40,placeWaiver} from './transactions.mjs?v=0.8.0';
-import {upgradeTransactions,allPlayers,marketTick,tradeOpen,clubOffers} from './transactions.mjs?v=0.8.0';
-import {marketView,marketAction,newMarketState,setMarketField,marketLabels,refreshNegotiation,changeTradeOpponent,nextTradeOpponent} from './market-ui.mjs?v=0.8.0';
-import {calendarView,monthForDay,leaders,leaderCategories} from './season-ui.mjs?v=0.8.0';
-import {renderGameCenter} from './game-center.mjs?v=0.8.0';
-import {upgradeGameRecords,estimatedWAR} from './game-records.mjs?v=0.8.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.8.0';
-import {managementRoster,rosterPool,rosterPosition,rosterPositions} from './management.mjs?v=0.8.0';
-import {dugoutLineup,dugoutRotation,divisionStandings,divisions,animateLineupFocus} from './dugout.mjs?v=0.8.0';
-import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.8.0';
-import {playerProfile,profileTabs} from './player-profile.mjs?v=0.8.0';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.8.0';
-import {isOrientationBlocked} from './orientation.mjs?v=0.8.0';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,visualImage,bindVisualImages} from './visual-pack.mjs?v=0.8.0';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.8.0';
-import {listSaves,loadSave,saveCareer,careerOptions} from './franchise-saves.mjs?v=0.8.0';
+import {legacyView,operationsView,worldView} from './dynasty-ui.mjs?v=0.9.0';
+import {WORLD_RULES} from './world-leagues.mjs?v=0.9.0';
+import {setTraining,hireStaff,toggleTradeBlock,ensureDynasty,morale,contractMood} from './dynasty.mjs?v=0.9.0';
+import {payroll} from './transactions.mjs?v=0.9.0';
+import {playMenuSound,menuSoundEnabled,toggleMenuSound} from './ui-sound.mjs?v=0.9.0';
+import {developmentView,injuryView} from './life-ui.mjs?v=0.9.0';
+import {activateFromIL,startRehab} from './franchise-life.mjs?v=0.9.0';
+import {portraitAttrs,bindPlayerPortraits,preloadPhotos} from './photo-cache.mjs?v=0.9.0';
+import {upgradeFarm,farmSnapshot,affiliates,affiliateFor,moveAffiliate,minorSwap,blankMinorStats} from './farm.mjs?v=0.9.0';
+import {farmView,newFarmState} from './farm-ui.mjs?v=0.9.0';
+import {pickerDialog,teamWheel,bindTeamHold} from './game-picker.mjs?v=0.9.0';
+import {moveRoster,register40,placeWaiver} from './transactions.mjs?v=0.9.0';
+import {upgradeTransactions,allPlayers,marketTick,tradeOpen,clubOffers} from './transactions.mjs?v=0.9.0';
+import {marketView,marketAction,newMarketState,setMarketField,marketLabels,refreshNegotiation,changeTradeOpponent,nextTradeOpponent} from './market-ui.mjs?v=0.9.0';
+import {calendarView,monthForDay,leaders,leaderCategories} from './season-ui.mjs?v=0.9.0';
+import {renderGameCenter} from './game-center.mjs?v=0.9.0';
+import {upgradeGameRecords,estimatedWAR} from './game-records.mjs?v=0.9.0';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.9.0';
+import {managementRoster,rosterPool,rosterPosition,rosterPositions} from './management.mjs?v=0.9.0';
+import {dugoutLineup,dugoutRotation,divisionStandings,divisions,animateLineupFocus} from './dugout.mjs?v=0.9.0';
+import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.9.0';
+import {playerProfile,profileTabs} from './player-profile.mjs?v=0.9.0';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.9.0';
+import {isOrientationBlocked} from './orientation.mjs?v=0.9.0';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,visualImage,bindVisualImages} from './visual-pack.mjs?v=0.9.0';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.9.0';
+import {listSaves,loadSave,saveCareer,careerOptions,careerStoragePending} from './franchise-saves.mjs?v=0.9.0';
 const $=s=>document.querySelector(s), root=$('#app');
+let dyState={tab:'news',ops:'staff',world:'KBO'};
 let lifeScope='ALL',lifeSort='change';
 let marketState=newMarketState(),farmState=newFarmState();
 let roster40Only=false,rosterDfaId=null;
@@ -37,10 +43,10 @@ function repairFreeAgentIds(l){
 export function openFranchise(id,preferredTeam=0){
   league=loadSave(id);slotId=id;
   const ratingsChanged=upgradeMLBLeague(league),assignmentsChanged=upgradeClubManagement(league),recordsChanged=upgradeGameRecords(league);
-  const marketChanged=upgradeTransactions(league),farmChanged=upgradeFarm(league),faChanged=repairFreeAgentIds(league);marketState=newMarketState();farmState=newFarmState();
+  const marketChanged=upgradeTransactions(league),farmChanged=upgradeFarm(league),faChanged=repairFreeAgentIds(league);marketState=newMarketState();farmState=newFarmState();dyState={tab:'news',ops:'staff',world:'KBO'};
   let migrationSaved=true;if(ratingsChanged||assignmentsChanged||recordsChanged||marketChanged||farmChanged||faChanged){try{saveCareer(id,league);}catch{migrationSaved=false;}}
   root.style?.setProperty('--club',displayTeam({id:preferredTeam,color:clubs[preferredTeam]?.[3]||'#7eaef2'}).color);
-  rosterTeam=league.userTeam;roster40Only=false;rosterDfaId=null;lineupFocus='starter';rosterAffiliate=rosterDestination=null;rosterMode='roster';chooser=null;rosterFilter='C';rosterSort='ovr';rosterSelected=lineupSelected=rotationSelected=null;lineupCompare=rotationCompare=null;lineupTarget=rotationTarget=null;calendarMonth=currentMonth(league.day);statsGroup=user().league;swapNotice='';divisionIndex=Math.floor(league.userTeam/5);standingsSelected=league.userTeam;statsFilter='bat';statsSort='AVG';gameTab='box';gameTeam=league.lastGame?.home===league.userTeam?1:0;modal=null;message=migrationSaved?'':'변환된 세이브 저장 공간이 부족합니다. 게임 관리에서 백업을 사용할 수 있습니다.';saveStatus=migrationSaved?'자동 저장':'저장 공간 부족';busy=false;
+  rosterTeam=league.userTeam;roster40Only=false;rosterDfaId=null;lineupFocus='starter';rosterAffiliate=rosterDestination=null;rosterMode='roster';chooser=null;rosterFilter='C';rosterSort='ovr';rosterSelected=lineupSelected=rotationSelected=null;lineupCompare=rotationCompare=null;lineupTarget=rotationTarget=null;calendarMonth=currentMonth(league.day);statsGroup=user().league;swapNotice='';divisionIndex=Math.floor(league.userTeam/5);standingsSelected=league.userTeam;statsFilter='bat';statsSort='AVG';gameTab='box';gameTeam=league.lastGame?.home===league.userTeam?1:0;modal=null;message=migrationSaved?'':'변환된 세이브 저장 공간이 부족합니다. 게임 관리에서 백업을 사용할 수 있습니다.';saveStatus=migrationSaved?(careerStoragePending(slotId)?'자동 저장 중…':'자동 저장'):'저장 공간 부족';busy=false;
   view='hub';hubTab='home';hubSelected=null;plannedView='';viewHistory=[];lastRenderKey='';render();
   // Warm the selected franchise's affiliates off the critical loading path.
   if(typeof MutationObserver==='function'){preloadPhotos(league.market.freeAgents.map(p=>p.mlbId),()=>{},{group:'reserve',bundleOnly:true}).catch(()=>{});preloadPhotos((user().farm||[]).map(p=>p.mlbId),()=>{},{group:'farm'}).catch(()=>{});}
@@ -71,7 +77,7 @@ const chip=(text,action,active)=>`<button class="chip ${active?'active':''}" dat
 function panel(title,content,right=''){return `<section class="panel"><div class="panel-head"><h2>${title}</h2>${right}</div>${content}</section>`;}
 function table(headers,rows){return `<div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.mine?'mine':''}">${r.cells.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
 function heading(kicker,title,desc,right=''){return `<header class="heading"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${desc}</p></div>${right}</header>`;}
-function save(){try{saveCareer(slotId,league);saveStatus='자동 저장 완료';return true;}catch(e){saveStatus='저장 실패 — 브라우저 공간을 확인하세요.';message=saveStatus;return false;}}
+function save(){try{saveCareer(slotId,league);saveStatus=careerStoragePending(slotId)?'자동 저장 중…':'자동 저장 완료';return true;}catch(e){saveStatus='저장 실패 — 브라우저 공간을 확인하세요.';message=saveStatus;return false;}}
 function nextFixture(t=user()){
   for(let i=league.day;i<league.schedule.length;i++){
     const f=league.schedule[i].find(x=>x.home===t.id||x.away===t.id);
@@ -165,10 +171,10 @@ function game(){
  return renderGameCenter({g,teams:[team(g.away),team(g.home)],side:gameTeam,tab:gameTab,mark,name,abbr,date:currentDate(g.day),playerLink:row=>row.id!==undefined&&ownerOf(row.id)?playerClick(row):esc(row.name)});
 }
 function settings(){
- return heading('FRANCHISE','게임 관리','로컬 저장 및 신규 커리어')+`<div class="grid">${panel('저장 데이터',`<div class="bodypad"><p>현재 커리어는 이 브라우저에 자동 저장됩니다.</p><p class="sub">${esc(saveStatus)} · 시드 ${league.seed} · 스키마 ${SCHEMA}</p><p class="sub">판타지 드래프트 ${careerOptions(league.options).fantasyDraft?'ON':'OFF'} · 무제한 예산 ${careerOptions(league.options).unlimitedBudget?'ON':'OFF'}</p><div class="toolbar">${btn('지금 저장','save','primary')}${btn('JSON 백업','export','ghost')}</div></div>`)}${panel('새 커리어',`<div class="bodypad"><p>새 구단과 옵션으로 별도의 커리어를 시작합니다. 현재 저장 데이터는 유지됩니다.</p>${btn('새 게임','reset','ghost')}</div>`)}${panel('게임 정보',`<div class="bodypad"><b>Baseball Dynasty 27 · v${VERSION}</b><p class="sub">${league.season} FRANCHISE</p><a href="https://github.com/2510407/Baseball-Dynasty" target="_blank" rel="noopener">GitHub 저장소</a></div>`)}</div>`;
+ return heading('FRANCHISE','게임 관리','로컬 저장 및 신규 커리어')+`<div class="grid">${panel('저장 데이터',`<div class="bodypad"><p>현재 커리어는 이 브라우저에 자동 저장됩니다.</p><p class="sub">${esc(saveStatus)} · 시드 ${league.seed} · 스키마 ${SCHEMA}</p><p class="sub">판타지 드래프트 ${careerOptions(league.options).fantasyDraft?'ON':'OFF'} · 무제한 예산 ${careerOptions(league.options).unlimitedBudget?'ON':'OFF'}</p><div class="toolbar">${btn('지금 저장','save','primary')}${btn('JSON 백업','export','ghost')}</div></div>`)}${panel('새 커리어',`<div class="bodypad"><p>새 구단과 옵션으로 별도의 커리어를 시작합니다. 현재 저장 데이터는 유지됩니다.</p>${btn('새 게임','reset','ghost')}</div>`)}${panel('게임 정보',`<div class="bodypad"><b>Baseball Dynasty 27 · v${VERSION}</b><p class="sub">${league.season} FRANCHISE</p>${btn('메뉴 효과음 '+(menuSoundEnabled()?'ON':'OFF'),'sound-toggle','ghost')}<a href="https://github.com/2510407/Baseball-Dynasty" target="_blank" rel="noopener">GitHub 저장소</a></div>`)}</div>`;
 }
 function playerModal(p){
- const t=ownerOf(p.id),a=t&&!t.roster.includes(p)?affiliateFor(t,p):null;
+ const t=ownerOf(p.id),a=t&&!t.roster.includes(p)?affiliateFor(t,p):null;if(t)p={...p,gameMorale:morale(p,t),contractMood:contractMood(p)};
  if(a&&modal?.minor)return playerProfile({p:{...p,stats:p.mstats||blankMinorStats(),career:p.minorCareer||[]},team:{name:a.name,city:'',abbr:a.abbr||'MiLB',color:displayTeam(t).color},logo:mark(t),tab:modal.tab||'attributes',role:p.pos,season:league.season});
  return playerProfile({p,team:t?displayTeam(t):{name:'Free Agent',abbr:'FA',city:'',color:'#839db4'},logo:t?mark(t):'',tab:modal?.tab||'attributes',role:t?assignment(t,p):p.pos,season:league.season,recordingSince:league.recordingSinceDay?currentDate(league.recordingSinceDay):''});
 }
@@ -197,8 +203,8 @@ function pregame(){
  const next=nextFixture();
  return matchupHero(next,true);
 }
-const views={dashboard,roster,lineup,rotation,league:leagueView,stats,schedule:scheduleView,game,settings,planned,pregame,market,development:()=>developmentView(league,lifeScope,lifeSort),injury:()=>injuryView(league)};
-const viewNames={dashboard:'CLUBHOUSE',roster:'ROSTER',lineup:'LINEUPS',rotation:'PITCHING ROTATION',league:'STANDINGS',stats:'PLAYER STATS',schedule:'CALENDAR',game:'GAME CENTER',settings:'GAME SETTINGS',pregame:'PLAY NEXT GAME',market:'FRONT OFFICE',development:'DEVELOPMENT',injury:'INJURED LIST'};
+const views={dashboard,roster,lineup,rotation,league:leagueView,stats,schedule:scheduleView,game,settings,planned,pregame,market,development:()=>developmentView(league,lifeScope,lifeSort),injury:()=>injuryView(league),legacy:()=>legacyView(league,dyState),operations:()=>operationsView(league,dyState),world:()=>worldView(league,dyState)};
+const viewNames={dashboard:'CLUBHOUSE',roster:'ROSTER',lineup:'LINEUPS',rotation:'PITCHING ROTATION',league:'STANDINGS',stats:'PLAYER STATS',schedule:'CALENDAR',game:'GAME CENTER',settings:'GAME SETTINGS',pregame:'PLAY NEXT GAME',market:'FRONT OFFICE',development:'DEVELOPMENT',injury:'INJURED LIST',legacy:'LEAGUE ARCHIVE',operations:'CLUB OPERATIONS',world:'WORLD LEAGUES'};
 function goView(id,plannedName=''){
  chooser=null;if(id==='farm')id='roster';
  if(view!==id&&id==='roster'){roster40Only=false;rosterMode='roster';rosterAffiliate=null;resetRosterSelection();}
@@ -215,9 +221,9 @@ function changeHubTab(id,direction=0){const current=hubTabs.findIndex(t=>t[0]===
 function cycleHubTab(step){if(view!=='hub'||busy||modal||isOrientationBlocked())return;const current=hubTabs.findIndex(t=>t[0]===hubTab);if(changeHubTab(hubTabs[nextTabIndex(current,hubTabs.length,step)][0],step))render();}
 const hubPages={
  home:[['PLAY NEXT GAME','다음 경기','nav:pregame','club'],['CALENDAR','시즌 일정','nav:schedule','calendar'],['CLUBHOUSE','클럽 하우스','nav:dashboard','club'],['GAME CENTER','최근 경기 결과','nav:game','field']],
- manage:[['ROSTER','MLB · 산하 전 구단 선수단','nav:roster','club'],['LINEUPS','선발 타순 · 벤치','nav:lineup','field'],['PITCHING ROTATION','5인 선발 · 불펜','nav:rotation','pitch'],['BUDGET','예산 · 연봉 관리','market:contracts','simple'],['INJURED LIST','부상자 · 재활 관리','nav:injury','simple'],['DEVELOPMENT','선수 성장 · 노쇠화','nav:development','stats'],['UNLOCKABLES','업적 및 보상','planned:UNLOCKABLES','simple']],
+ manage:[['ROSTER','MLB · 산하 전 구단 선수단','nav:roster','club'],['LINEUPS','선발 타순 · 벤치','nav:lineup','field'],['PITCHING ROTATION','5인 선발 · 불펜','nav:rotation','pitch'],['BUDGET','예산 · 연봉 관리','market:contracts','simple'],['INJURED LIST','부상자 · 재활 관리','nav:injury','simple'],['DEVELOPMENT','선수 성장 · 노쇠화','nav:development','stats'],['CLUB OPERATIONS','코치 · 훈련 · 스카우팅','nav:operations','simple']],
  acquisitions:[['FREE AGENTS','자유계약 선수','market:fa','club'],['TRADES','선수 트레이드','market:trades','field'],['DRAFT','신인 지명','market:draft','pitch'],['CONTRACTS','선수 계약 · 연봉','market:contracts','simple'],['WAIVERS','웨이버 · DFA','market:waivers','simple'],['OFFERS','제안 및 답변','market:offers','simple'],['TRANSACTIONS','선수 거래 내역','market:log','stats']],
- league:[['STANDINGS','30구단 리그 순위','nav:league','stats'],['PLAYER STATS','타자 · 투수 리더보드','nav:stats','club'],['CALENDAR','정규 시즌 경기 일정','nav:schedule','calendar'],['GAME CENTER','경기 결과','nav:game','field']],
+ league:[['STANDINGS','30구단 리그 순위','nav:league','stats'],['PLAYER STATS','타자 · 투수 리더보드','nav:stats','club'],['LEAGUE ARCHIVE','시상 · 올스타 · 리그 역사','nav:legacy','field'],['WORLD LEAGUES','KBO · NPB','nav:world','calendar']],
  options:[['SAVE GAME','현재 커리어 저장','save','simple'],['GAME SETTINGS','새 커리어 · 저장 관리','nav:settings','stats'],['EXPORT SAVE','JSON 백업','export','simple'],['MAIN MENU','메인 메뉴로 돌아가기','mainmenu','field']]
 };
 function hubCard([title,desc,action,art],i){
@@ -243,7 +249,7 @@ function hub(){
  return `<section class="bd-franchise-hub" data-page="${hubTab}">
  <header class="bd-hub-header"><button class="bd-hub-brand" data-action="mainmenu" aria-label="메인 메뉴">BASEBALL<br>DYNASTY <em>27</em></button><nav class="bd-hub-tabs" aria-label="프랜차이즈 메뉴">${hubTabs.map(([id,title])=>`<button type="button" data-action="section:${id}" aria-pressed="${hubTab===id}" class="${hubTab===id?'active':''}">${title}</button>`).join('')}</nav><div class="bd-hub-club">${mark(t)}<span><b>${name(t)}</b><small>${t.W}W · ${t.L}L</small></span></div></header>
  <main class="bd-hub-body"><div class="bd-hub-heading"><div><p>${league.season} FRANCHISE MODE</p><h1>${hubTabs.find(x=>x[0]===hubTab)[1]}</h1></div>${proposals.length?`<button class="mk-button bd-hub-offer-btn" data-action="market:offers">제안함 · ${waiting} 대기 / ${proposals.length-waiting} 완료</button>`:''}<div class="bd-hub-date">${done?'REGULAR SEASON COMPLETE':currentDate(league.day)}<span>${esc(saveStatus)}</span></div></div>
- ${hubTab==='home'?hubHome(next):`<div class="bd-hub-grid">${hubPages[hubTab].map(hubCard).join('')}</div>`}
+ ${hubTab==='home'?hubHome(next):`<div class="bd-hub-grid${hubPages[hubTab].length>4?' dy-hub-grid':''}">${hubPages[hubTab].map(hubCard).join('')}</div>`}
  ${message?`<p class="bd-hub-message" role="status">${esc(message)}</p>`:''}</main>
  <footer class="bd-hub-footer"><button data-action="mainmenu" ${busy?'disabled':''}>‹ 메인 메뉴</button><span class="bd-hub-context">${esc(teamName(t))} · ${t.league} ${t.division}</span><span class="bd-swipe-hint">‹ 스와이프 ›</span><span>${(visualState().usingDefault?'MLB CLUBS':'CUSTOM VISUALS')+' · '+(league.rosterData?.type==='mlb'?'MLB 실명 로스터':'가상 로스터')}</span></footer></section>`;
 }
@@ -251,7 +257,7 @@ function render(){
  const t=user(),done=league.day>=league.schedule.length;
  const oldContent=root.querySelector?.('.bd-detail-content');
  const previousLineupFocus=root.querySelector?.('.sc-lineup')?.dataset?.focus;
- const renderKey=view+':'+(view==='hub'?hubTab:view==='planned'?plannedView:view==='market'?marketState.tab+':'+(marketState.tab==='fa'?marketState.faId:''):view==='league'?divisionIndex:view==='stats'?statsFilter+statsSort+statsGroup:view==='schedule'?calendarMonth:view==='roster'?rosterTeam+':'+rosterAffiliate+':'+rosterFilter+':'+rosterMode+':'+roster40Only:'');
+ const renderKey=view+':'+(view==='hub'?hubTab:view==='planned'?plannedView:view==='market'?marketState.tab+':'+(marketState.tab==='fa'?marketState.faId:''):view==='league'?divisionIndex:view==='stats'?statsFilter+statsSort+statsGroup:view==='schedule'?calendarMonth:view==='legacy'?dyState.tab+':'+(dyState.year??league.season):view==='operations'?dyState.ops:view==='world'?dyState.world+':'+(dyState.worldTab||'standings')+':'+(dyState.worldGroup||''):view==='roster'?rosterTeam+':'+rosterAffiliate+':'+rosterFilter+':'+rosterMode+':'+roster40Only:'');
  const transition=renderKey!==lastRenderKey;
  const paneScroll=transition?new Map():new Map(Array.from(root.querySelectorAll?.('[data-scroll-key]')||[],el=>[el.dataset.scrollKey,el.scrollTop]));
  const focusAction=!transition&&document.activeElement?.closest?.('.bd-management')?document.activeElement.dataset.action:null;
@@ -281,7 +287,8 @@ async function runSim(n,showResult=false){
  busy=false;render();
 }
 bindVisualImages(root);bindPlayerPortraits(root);
-const swipe=bindTabSwipe(root,{enabled:()=>['hub','league','stats'].includes(view)&&!root.hidden&&!busy&&!modal&&!chooser&&!isOrientationBlocked(),panel:()=>root.querySelector?.(view==='league'?'.sc-standings':view==='stats'?'.bd-leaders':'.bd-hub-body'),onSwipe:step=>view==='league'?cycleDivision(step):view==='stats'?cycleStats(step):cycleHubTab(step)});
+function cycleDynasty(step){const key=view==='legacy'?'tab':view==='operations'?'ops':'worldTab',choices=view==='legacy'?['news','allstar','awards','history','career','retired','hall']:view==='operations'?['staff','training','scouting','trade']:['standings','calendar','history'],current=Math.max(0,choices.indexOf(dyState[key]));dyState[key]=choices[nextTabIndex(current,choices.length,step)];pendingMotion=step;render();}
+const swipe=bindTabSwipe(root,{enabled:()=>['hub','league','stats','legacy','operations','world'].includes(view)&&!root.hidden&&!busy&&!modal&&!chooser&&!isOrientationBlocked(),panel:()=>root.querySelector?.(view==='league'?'.sc-standings':view==='stats'?'.bd-leaders':['legacy','operations','world'].includes(view)?'.dy-screen':'.bd-hub-body'),onSwipe:step=>view==='league'?cycleDivision(step):view==='stats'?cycleStats(step):['legacy','operations','world'].includes(view)?cycleDynasty(step):cycleHubTab(step)});
 const tradeView=()=>view==='market'&&marketState.tab==='trades';
 const openTeamWheel=()=>{if((view==='roster'||tradeView())&&!modal&&!busy&&!chooser){chooser={type:'wheel',trade:tradeView()};render();}};
 const teamHold=root.nodeType===1?bindTeamHold(root,{enabled:()=>(view==='roster'||tradeView())&&!root.hidden&&!busy&&!modal&&!chooser&&!isOrientationBlocked(),open:openTeamWheel}):null;
@@ -289,7 +296,7 @@ root.addEventListener('click',e=>{
  if(teamHold?.consumeClick(e)||swipe.consumeClick(e)||isOrientationBlocked())return;
  const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
  const [a,b,c,d]=el.dataset.action.split(':');
- if(busy)return;
+ if(busy)return;playMenuSound();
  if(chooser&&!['picker-close','picker-value','wheel-close','roster-team'].includes(a))return;
  if(a==='picker-open'&&!modal){try{const data=JSON.parse(el.dataset.picker);if(Array.isArray(data.options)&&data.options.length){chooser={type:'picker',data};render();}}catch{}return;}
  if(a==='picker-close'||a==='wheel-close'){
@@ -315,6 +322,19 @@ root.addEventListener('click',e=>{
  else if(a==='farm-callup'&&view==='roster'&&rosterTeam===league.userTeam){const result=moveRoster(league,farmState.selected,true);message=result.reason;if(result.ok){farmState.selected=farmState.target=null;save();}}
  else if(a==='farm-cancel'&&view==='roster'&&rosterTeam===league.userTeam){farmState.selected=farmState.target=null;message='';}
  else if(a==='farm-swap'&&view==='roster'&&rosterTeam===league.userTeam){if(minorSwap(league,farmState.affiliate,farmState.selected,farmState.target)){message='선수 교체 완료';farmState.selected=farmState.target=null;save();}else message='같은 유형의 선수 중 한 명은 선발 명단에 있어야 합니다.';}
+ else if(a==='dy-tab'&&view==='legacy'){dyState.tab=b;dyState.year=league.season;}
+ else if(a==='dy-year'&&view==='legacy'){dyState.year=Math.max(2027,Math.min(league.season,(dyState.year??league.season)+(b==='prev'?-1:1)));}
+ else if(a==='dy-ops'&&view==='operations'){dyState.ops=b;}
+ else if(a==='dy-role'&&view==='operations'){dyState.role=b;}
+ else if(a==='dy-hire'&&view==='operations'){const r=hireStaff(league,b,c,payroll(user()));message=r.reason;if(r.ok)save();}
+ else if(a==='dy-player'&&view==='operations'){dyState.player=Number(b);}
+ else if(a==='dy-focus'&&view==='operations'){if(setTraining(league,Number(b),c)){message='훈련 방향 변경';save();}}
+ else if(a==='dy-block'&&view==='operations'){if(toggleTradeBlock(league,Number(b))){message='트레이드 블록 갱신';save();}}
+ else if(a==='dy-world'&&view==='world'&&Object.hasOwn(WORLD_RULES,b)){dyState.world=b;dyState.worldRound=null;dyState.worldGroup=null;}
+ else if(a==='dy-world-tab'&&view==='world'){dyState.worldTab=b;}
+ else if(a==='dy-world-group'&&view==='world'){dyState.worldGroup=b;}
+ else if(a==='dy-round'&&view==='world'){const w=league.world.leagues[dyState.world];dyState.worldRound=Math.max(0,Math.min(WORLD_RULES[dyState.world].games-1,(dyState.worldRound??Math.min(w.round,WORLD_RULES[dyState.world].games-1))+(b==='prev'?-1:1)));}
+ else if(a==='sound-toggle'){toggleMenuSound();}
  else if(a==='life-scope'&&view==='development'&&['ALL','MLB','FARM'].includes(b)){lifeScope=b;}
  else if(a==='life-sort'&&view==='development'&&['change','decline','ovr','potential'].includes(b)){lifeSort=b;}
  else if(['life-activate','life-rehab'].includes(a)&&view==='injury'){const result=(a==='life-activate'?activateFromIL:startRehab)(league,user(),Number(b));message=result.reason;if(result.ok)save();}
@@ -412,3 +432,5 @@ root.addEventListener('focusin',e=>{const card=e.target.closest('[data-hub-card]
 root.addEventListener('pointerover',e=>{const card=e.target.closest('[data-hub-card]');if(card&&e.pointerType!=='touch')selectHubCard(card.dataset.hubCard);});
 
 root.addEventListener('input',e=>{if(isOrientationBlocked()||view!=='market'||marketState.tab!=='fa'||marketState.faId===null)return;const k=e.target.dataset?.marketField;if(k==='salary'||k==='years'){setMarketField(marketState,k,e.target.value);refreshNegotiation(league,marketState,root);}});
+
+window.addEventListener?.('bd27:storage-commit',e=>{if(e.detail?.id!==slotId)return;saveStatus=e.detail.ok?'자동 저장 완료':'저장 실패 — JSON 백업 권장';if(!e.detail.ok)message=saveStatus;if(!root.hidden&&!busy)render();});

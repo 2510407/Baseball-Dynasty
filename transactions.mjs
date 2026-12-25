@@ -1,18 +1,20 @@
-import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.8.0';
-import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.8.0';
+import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.9.0';
+import {worldTick} from './world-leagues.mjs?v=0.9.0';
+import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.9.0';
+import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.9.0';
 // BD27 franchise economy. 2022–26 rules carried forward until the next CBA is known.
 // All financial amounts are integer USD; no hard league salary cap.
-import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.8.0';
-import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.8.0';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.8.0';
-import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.8.0';
+import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.9.0';
+import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.9.0';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.0';
+import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.9.0';
 export const MIN=780000, CBT=244000000; // 2026 CBA baseline
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n)), integer=n=>Number.isSafeInteger(n)&&n>=0;
 const round=n=>Math.round(n/50000)*50000;
 export const dollars=n=>n==null?'—':'$'+(n/1e6).toFixed(n>=1e7?1:2).replace(/\.0+$/,'').replace(/(\.\d)0$/,'$1')+'M';
 export const allPlayers=t=>[...t.roster,...(t.reserve||[]),...(t.farm||[])];
 export const count40=t=>t.roster.length+(t.reserve||[]).length;
-export const payroll=t=>allPlayers(t).filter(p=>p.contract?.status!=='minor').reduce((n,p)=>n+(p.contract?.salary||MIN),0)+(t.deadMoney||0);
+export const payroll=t=>allPlayers(t).filter(p=>p.contract?.status!=='minor').reduce((n,p)=>n+(p.contract?.salary||MIN),0)+(t.deadMoney||0)+staffCost(t);
 export const taxPayroll=t=>[...t.roster,...(t.reserve||[])].reduce((n,p)=>n+(p.contract?.cbt??p.contract?.aav??p.contract?.salary??MIN),0)+(t.deadMoney||0);
 export const taxEstimate=t=>{const over=Math.max(0,taxPayroll(t)-CBT),base=[.2,.3,.5][Math.min(2,t.taxYears||0)];return Math.round(over*base+Math.max(0,Math.min(over-20000000,20000000))*.12+Math.max(0,Math.min(over-40000000,20000000))*((t.taxYears||0)>0?.45:.425)+Math.max(0,over-60000000)*.60);};
 const sourceStatus=x=>x==='guaranteed'?'guaranteed':x==='arbitration'?'arb':x==='pre-arbitration'?'prearb':'control';
@@ -44,7 +46,7 @@ function setPicks(l,year){const sorted=standings(l).slice().reverse(),post=l.mar
 }
 function seasonSchedule(r){const games=generateSchedule(r),extra=Math.max(0,187-games.length),out=[];for(let i=0;i<games.length;i++){if(Math.floor((i+1)*extra/games.length)>Math.floor(i*extra/games.length))out.push([]);out.push(games[i]);}return out;}
 export function upgradeTransactions(l){
- if(l.market?.version===1){let changed=ensureOffers(l);if(upgradeLife(l))changed=true;const fix=p=>{if(p.realReserve&&p.name==='Frankie Montas'&&p.pos!=='SP'){const r=random(p.id^l.seed);p.pos=p.primaryPos='SP';p.skills={stuff:p.ovr,command:Math.max(25,p.ovr-3),movement:p.ovr,stamina:68,velocity:94};p.repertoire=[0,1,3];changed=true;}};for(const t of l.teams){const before=changed;for(const p of allPlayers(t))fix(p);if(changed!==before)reconcile(t);}for(const p of l.market.freeAgents)fix(p);for(const w of l.market.waivers)fix(w.p);return changed;}
+ if(l.market?.version===1){let changed=ensureOffers(l);if(upgradeLife(l))changed=true;if(ensureDynasty(l)){worldTick(l,l.market.phase!=='regular');changed=true;}const fix=p=>{if(p.realReserve&&p.name==='Frankie Montas'&&p.pos!=='SP'){const r=random(p.id^l.seed);p.pos=p.primaryPos='SP';p.skills={stuff:p.ovr,command:Math.max(25,p.ovr-3),movement:p.ovr,stamina:68,velocity:94};p.repertoire=[0,1,3];changed=true;}};for(const t of l.teams){const before=changed;for(const p of allPlayers(t))fix(p);if(changed!==before)reconcile(t);}for(const p of l.market.freeAgents)fix(p);for(const w of l.market.waivers)fix(w.p);return changed;}
  l.market={version:1,phase:'regular',nextId:10000000,freeAgents:[],waivers:[],log:[],history:[],picks:[],draft:null,offseasonDay:0};
  for(const t of l.teams){
   t.reserve=[];t.farm=[];t.deadMoney=0;t.retained=[];t.taxYears=0;t.tradeCash=25000000;t.intBase=5000000;t.intPool=t.intBase;t.intReceived=0;t.cashBalance=0;
@@ -61,7 +63,7 @@ export function upgradeTransactions(l){
   const p=newPlayer(l,pos,ovr,Math.min(99,ovr+Math.max(0,28-(age||31))),age||31,name,{salary:0,aav:0,cbt:0,service:0,status:'fa',endYear:null,faYear:l.season,source:'snapshot',options:[],optionYears:0});
   p.ageKnown=age!==null;p.realReserve=true;p.formerAbbr=former;p.demand={salary:aav||marketSalary(p),years:years||1};l.market.freeAgents.push(p);
  }
- setPicks(l,l.season);ensureOffers(l);upgradeLife(l);return true;
+ setPicks(l,l.season);ensureOffers(l);upgradeLife(l);ensureDynasty(l);return true;
 }
 const clubCode=t=>MLB_VISUALS.teams[t.id]?.abbr||t.abbr;
 const log=(l,type,detail)=>{l.market.log.unshift({season:l.season,phase:l.market.phase,day:l.day,type,detail});if(l.market.log.length>250)l.market.log.length=250;};
@@ -242,7 +244,7 @@ function playPostseason(l){
 }
 export function finishSeason(l){
  if(l.market.phase!=='regular'||l.day<l.schedule.length)return fail('정규 시즌을 먼저 완료하세요.');
- resolveWaivers(l,true);if(!l.market.draft||l.market.draft.index<l.market.draft.picks.length)autoDraft(l);l.market.postseason=playPostseason(l);l.market.phase='postseason';log(l,'WORLD SERIES',clubCode(l.teams[l.market.postseason.champion])+' 우승');return {ok:true,reason:'포스트시즌 완료'};
+ resolveWaivers(l,true);ensureDynasty(l);runAllStar(l,simulateGame,random,true);recordAwards(l);worldTick(l,true);if(!l.market.draft||l.market.draft.index<l.market.draft.picks.length)autoDraft(l);l.market.postseason=playPostseason(l);l.market.phase='postseason';log(l,'WORLD SERIES',clubCode(l.teams[l.market.postseason.champion])+' 우승');news(l,'CHAMPION',clubCode(l.teams[l.market.postseason.champion])+' 월드시리즈 우승',l.market.postseason.champion);return {ok:true,reason:'포스트시즌 완료'};
 }
 function expires(l,t,p,next){
  const c=p.contract;if(c.status==='minor')return;
@@ -270,6 +272,7 @@ export function enterOffseason(l){
  finishDevelopment(l);
  delete l.market.qoAmount;l.market.qoAmount=qualifyingAmount(l);const superPool=l.teams.flatMap(t=>allPlayers(t)).filter(p=>p.contract.status!=='guaranteed'&&p.contract.status!=='minor'&&p.serviceThisSeason>=86&&p.contract.service+p.serviceThisSeason>=344&&p.contract.service+p.serviceThisSeason<516).sort((a,b)=>(b.contract.service+b.serviceThisSeason)-(a.contract.service+a.serviceThisSeason));l.market.superTwo=superPool.slice(0,Math.ceil(superPool.length*.22)).map(p=>p.id);l.market.phase='offseason';l.market.offseasonDay=0;setPicks(l,l.season+1);
  l.market.history.push({season:l.season,champion:l.market.postseason.champion,teams:l.teams.map(t=>({id:t.id,W:t.W,L:t.L,RS:t.RS,RA:t.RA})),series:l.market.postseason.series});
+ for(const p of l.market.freeAgents)if((p.stats?.G||p.stats?.PA||p.stats?.IPouts)&&!(p.career||[]).some(y=>y.year===l.season)){p.career??=[];p.career.push({year:l.season,team:p.formerTeam??null,stats:{...p.stats}});}
  for(const t of l.teams){t.taxYears=taxPayroll(t)>CBT?t.taxYears+1:0;t.retained=(t.retained||[]).filter(x=>x.end>=l.season+1);t.deadMoney=t.retained.reduce((n,x)=>n+x.annual,0);t.tradeCash=Math.max(0,t.budget-payroll(t));t.cashBalance=0;t.intPool=t.intBase;t.intReceived=0;for(const p of allPlayers(t).slice()){p.career??=[];if(p.stats.G||p.stats.PA||p.stats.IPouts)p.career.push({year:l.season,team:t.id,stats:{...p.stats}});expires(l,t,p,l.season+1);}reconcile(t);}
  return {ok:true,reason:'오프시즌 개막'};
 }
@@ -333,13 +336,18 @@ export function submitFAOffer(l,id,years,salary,option='',team=l.userTeam,compet
 export function submitTradeOffer(l,trade,team=l.userTeam){
  ensureOffers(l);const v=evaluateTrade(l,trade,team,false);if(!v.ok)return v;
  if(pending(l).some(o=>o.kind==='trade'&&o.team===team&&o.trade.other===trade.other&&JSON.stringify(o.trade)===JSON.stringify(trade)))return fail('동일한 트레이드 제안이 이미 접수되어 있습니다.');
- const o=newOffer(l,'trade',team,{trade:JSON.parse(JSON.stringify(trade)),giveNames:v.x.ps.map(p=>p.name),getNames:v.y.ps.map(p=>p.name)});pruneOffers(l);
+ const incoming=team!==l.userTeam&&trade.other===l.userTeam;const o=newOffer(l,'trade',team,{incoming,trade:JSON.parse(JSON.stringify(trade)),giveNames:v.x.ps.map(p=>p.name),getNames:v.y.ps.map(p=>p.name)},incoming?l.market.offerClock+7:undefined);pruneOffers(l);
  return {ok:true,reason:'트레이드 제안 접수 · 상대 구단 검토 중',offer:o};
 }
 export function withdrawOffer(l,id){const o=pending(l).find(o=>o.id===id&&o.team===l.userTeam);if(!o)return fail('철회할 제안이 없습니다.');settle(l,o,'withdrawn','제안을 철회했습니다.');return {ok:true,reason:o.reason};}
+export function respondIncoming(l,id,accept){
+ const o=pending(l).find(o=>o.id===id&&o.incoming&&o.trade.other===l.userTeam);if(!o)return fail('답변할 제안이 없습니다.');
+ if(!accept){settle(l,o,'rejected','구단이 제안을 거절했습니다.');return {ok:true,reason:o.reason};}
+ const v=executeTrade(l,o.trade,o.team,false);settle(l,o,v.ok?'accepted':'rejected',v.ok?'트레이드 성사':v.reason);return v;
+}
 function resolveOffers(l){
  const m=l.market;for(const o of pending(l).filter(o=>o.kind==='trade'&&o.due<=m.offerClock)){
-  const v=executeTrade(l,o.trade,o.team,true);settle(l,o,v.ok?'accepted':'rejected',v.ok?'트레이드 성사':v.reason);
+  if(o.incoming){settle(l,o,'rejected','제안 기간 만료');continue;}const v=executeTrade(l,o.trade,o.team,true);settle(l,o,v.ok?'accepted':'rejected',v.ok?'트레이드 성사':v.reason);
  }
  const dueIds=new Set(pending(l).filter(o=>o.kind==='fa'&&o.due<=m.offerClock).map(o=>o.playerId));
  for(const id of dueIds){
@@ -427,6 +435,17 @@ function cpuTrades(l,r){
  }
  return false;
 }
+function cpuIncoming(l,r){
+ const t=l.teams[l.userTeam],list=(l.dynasty?.tradeBlock||[]).map(id=>allPlayers(t).find(p=>p.id===id)).filter(p=>p&&!injured(p)&&!p.contract.noTrade);
+ if(!list.length||pending(l).filter(o=>o.incoming).length>=3)return false;
+ const busy=new Set(pending(l).filter(o=>o.kind==='trade').flatMap(o=>[...o.trade.give.players,...o.trade.get.players]));
+ for(const p of list.filter(p=>!busy.has(p.id))){
+  const clubs=l.teams.filter(b=>b!==t&&cpuInterest(l,b,p)>=0).map(b=>({b,n:r()})).sort((a,b)=>a.n-b.n).slice(0,12).map(x=>x.b),value=assetValue(p,l);
+  for(const b of clubs){const candidates=allPlayers(b).filter(q=>!injured(q)&&!busy.has(q.id)&&!q.contract.noTrade&&assetValue(q,l)>=value*.68&&assetValue(q,l)<=value*1.5).sort((a,b)=>Math.abs(assetValue(a,l)-value)-Math.abs(assetValue(b,l)-value)).slice(0,10);
+   for(const q of candidates){const o=emptyTrade();o.other=t.id;o.give.players=[q.id];o.get.players=[p.id];const delta=round((value-assetValue(q,l))*1e6);if(delta>0)o.give.cash=Math.min(delta,b.tradeCash);else o.get.cash=Math.min(-delta,t.tradeCash);
+    if(evaluateTrade(l,o,b.id,false).ok&&submitTradeOffer(l,o,b.id).ok)return true;}}
+ }return false;
+}
 export function marketTick(l,{newBids=true}={}){
  ensureOffers(l);const m=l.market,stamp=l.season+':'+m.phase+':'+(m.phase==='offseason'?m.offseasonDay:l.day);if(m.offerStamp===stamp)return;
  m.offerStamp=stamp;m.offerClock++;resolveWaivers(l);resolveOffers(l);
@@ -434,7 +453,7 @@ export function marketTick(l,{newBids=true}={}){
  if(newBids&&(off?day%2===0:m.phase==='regular'&&l.day<l.schedule.length&&day%7===0))cpuMarket(l,r,off);
  if(!newBids)return;
  if(!off&&m.phase==='regular'&&day%7===0){for(const t of l.teams.filter(t=>t.id!==l.userTeam)){if(r()<.40)cpuRosterMoves(l,t);if(day%28===0)cpuDevelopmentMoves(l,t);}}
- if(tradeOpen(l)&&day%7===0){cpuTrades(l,r);if(off||dateAt(l.day,l.season).slice(5)>='07-01')cpuTrades(l,r);}
+ if(tradeOpen(l)&&day%7===0){cpuTrades(l,r);if(off||dateAt(l.day,l.season).slice(5)>='07-01')cpuTrades(l,r);if(day%14===0)cpuIncoming(l,r);}
 }
 export function rule5Candidates(l){if(l.market.phase!=='offseason')return [];return l.teams.filter(t=>t.id!==l.userTeam).flatMap(t=>t.farm.filter(p=>!injured(p)&&p.draftYear&&l.season-p.draftYear+1>=(p.draftAge<=18?5:4)).map(p=>({p,team:t}))).sort((a,b)=>b.p.ovr-a.p.ovr||b.p.potential-a.p.potential);}
 export function rule5Pick(l,id){if(l.market.phase!=='offseason'||l.market.offseasonDay<30||l.market.rule5Done===l.season)return fail('오프시즌 30일 이후 Rule 5 지명이 가능합니다.');const t=l.teams[l.userTeam],x=rule5Candidates(l).find(x=>x.p.id===id);if(!x)return fail('지명 가능한 선수가 아닙니다.');if(count40(t)>=40||!affordable(l,t,MIN+100000))return fail('40인 로스터 공간과 예산이 필요합니다.');const {p,team}=x;const demote=t.roster.filter(q=>isPitcher(q)===isPitcher(p)&&canOption(l,q)).sort((a,b)=>a.ovr-b.ovr)[0];if(t.roster.filter(q=>isPitcher(q)===isPitcher(p)).length>=13&&!demote)return fail('26인 로스터에 자리를 마련하세요.');if(demote){remove(t,demote);t.reserve.push(demote);assignOption(l,demote);}remove(team,p);p.contract={...p.contract,status:'prearb',salary:MIN,aav:MIN,cbt:MIN,endYear:l.season+1,faYear:l.season+7,rule5:{original:team.id,season:l.season+1}};t.roster.push(p);t.cashBalance-=100000;team.cashBalance+=100000;l.market.rule5Done=l.season;reconcile(t);log(l,'RULE 5',p.name+' → '+clubCode(t));return {ok:true,reason:'Rule 5 지명 완료 · 다음 시즌 활성 로스터 유지'};}
@@ -446,8 +465,10 @@ export function advanceMarket(l,days=1,newBids=true){
 export function nextSeason(l){
  if(l.market.phase!=='offseason')return fail('오프시즌을 먼저 시작하세요.');
  resolveWaivers(l,true);advanceMarket(l,7,false);finishDevelopment(l);recoverHealth(l,Math.max(0,145-l.market.offseasonDay),true);
+ ensureDynasty(l);retirePlayers(l);
  for(const t of l.teams)fillClub(l,t,true);
- const r=random(l.rng),next=l.season+1;
+ const r=random(l.rng),next=l.season+1;rolloverStaff(l,next);
+ for(const t of l.teams){const pct=t.W/(t.W+t.L||1);t.budget=Math.round(Math.max(payroll(t)+8000000,Math.min(t.budget*1.07,Math.max(90000000,t.budget*(.98+(pct-.45)*.12))))/1000000)*1000000;}
  rolloverDevelopment(l);
  for(const t of l.teams){for(const p of allPlayers(t)){delete p.contract.arbPending;p.stats=emptyStats();p.fatigue=0;p.serviceThisSeason=0;}
   t.farm=t.farm.filter(p=>!p.draftYear||next-p.draftYear<7||p.ovr>=65||p.potential>=78);t.W=t.L=t.RS=t.RA=t.streak=0;t.games=[];t.rotationIndex=0;}

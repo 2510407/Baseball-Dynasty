@@ -1,11 +1,12 @@
-import {upgradeLife,recoverHealth,gameInjuries,minorInjuries,developmentTick} from './franchise-life.mjs?v=0.8.0';
-import {advanceMinorDay} from './farm.mjs?v=0.8.0';
+import {dynastyTick} from './dynasty.mjs?v=0.9.0';
+import {upgradeLife,recoverHealth,gameInjuries,minorInjuries,developmentTick} from './franchise-life.mjs?v=0.9.0';
+import {advanceMinorDay} from './farm.mjs?v=0.9.0';
 // BD27 — deterministic, dependency-free simulation core.
-import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.8.0';
-import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.8.0';
-import {pitchTypes,pickPitch} from './pitch-model.mjs?v=0.8.0';
-import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.8.0';
-export const VERSION = '0.8.0';
+import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.9.0';
+import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.9.0';
+import {pitchTypes,pickPitch} from './pitch-model.mjs?v=0.9.0';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.9.0';
+export const VERSION = '0.9.0';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -231,10 +232,14 @@ export function simulateGame(league,fixture,r,record=false){
           else break;
           if(pitches>=40){result.type='groundout';break;}
         }while(true);
-        let type=result.type;
+        let type=result.type;const fieldType=type;
         // A fielding misplay can turn a batted-ball out into a reach-on-error.
         // The virtual inning tracks outs that should have been made for earned runs.
         if(['groundout','flyout'].includes(type)&&r()<clamp(.017+(65-fielding[1-side])*.0006,.006,.045))type='ROE';
+        if(['groundout','flyout'].includes(fieldType)){
+          const def=teams[1-side],roles=fieldType==='groundout'?['1B','2B','3B','SS']:['LF','CF','RF'],slots=def.lineupPositions.map((pos,i)=>roles.includes(pos)?i:-1).filter(i=>i>=0);
+          if(slots.length){const index=(((league.day+1)*13+inn*7+order[side]*3+outs*5+bs.PA*11+score[side])>>>0)%slots.length,f=player(def,battingOrders[1-side][slots[index]]);if(f){f.stats.FC=(f.stats.FC||0)+1;if(type==='ROE')f.stats.FE=(f.stats.FE||0)+1;}}
+        }
         if(record&&playByPlay.length)playByPlay.at(-1).type=type;
         bs.PA++;row.pa++;order[side]=(order[side]+1)%9;
         if(type==='BB'||type==='HBP'){
@@ -298,7 +303,7 @@ export function advanceDay(league){
     gameInjuries(league,[league.teams[fixture.away],league.teams[fixture.home]],game);
     if(watched)league.lastGame=game;
   }
-  advanceMinorDay(league);minorInjuries(league);league.day++;league.rng=r.state();if(league.market)developmentTick(league);return true;
+  advanceMinorDay(league);minorInjuries(league);league.day++;league.rng=r.state();if(league.market){developmentTick(league);dynastyTick(league,simulateGame,random);}return true;
 }
 export function advance(league,n=1){for(let i=0;i<n&&advanceDay(league);i++);return league;}
 export function standings(league){return [...league.teams].sort((a,b)=>b.W/(b.W+b.L||1)-a.W/(a.W+a.L||1)||(b.RS-b.RA)-(a.RS-a.RA)||a.id-b.id);}

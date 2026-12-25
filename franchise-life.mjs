@@ -1,7 +1,8 @@
+import {coachBonus,morale} from './dynasty.mjs?v=0.9.0';
 // Long-term player development and health. Deterministic, save-safe and
 // deliberately independent of the transaction engine (no circular imports).
-import {ensureClubManagement,fitsPosition,fieldPositions} from './club-management.mjs?v=0.8.0';
-import {ensureMinorAssignments,affiliateFor,affiliates} from './farm.mjs?v=0.8.0';
+import {ensureClubManagement,fitsPosition,fieldPositions} from './club-management.mjs?v=0.9.0';
+import {ensureMinorAssignments,affiliateFor,affiliates} from './farm.mjs?v=0.9.0';
 const limit=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pit=p=>p?.pos==='SP'||p?.pos==='RP';
 const rosterAll=t=>[...t.roster,...(t.reserve||[]),...(t.farm||[])];
@@ -60,19 +61,22 @@ function applySkills(p,delta,r,scale){
   if(age<=25&&mental)n+=signedRound(.10*scale,r);
   return bias[group]=limit(n,-3,3);
  };
- for(const key of Object.keys(s))if(key!=='velocity'&&Number.isFinite(s[key]))s[key]=limit(s[key]+change(key),20,99);
+ for(const key of Object.keys(s))if(key!=='velocity'&&Number.isFinite(s[key])){const focus=key.replace(/[LR]$/,'');s[key]=limit(s[key]+change(key)+(p.trainingFocus===focus&&!p.injury?signedRound(.28*scale,r):0),20,99);}
  if(pit(p)&&Number.isFinite(s.velocity)){
   const v=round1((age<=24?.10:age>=34?-.17:age>=30?-.08:0)*scale+(delta<0?-.04:delta>0?.035:0));
   if(v){s.velocity=round1(limit(s.velocity+v,75,105));for(const q of p.pitchArsenal||[]){if(Number.isFinite(q.mph))q.mph=round1(limit(q.mph+v,45,105));}}
   for(const q of p.pitchArsenal||[]){if(Number.isFinite(q.control))q.control=limit(q.control+(bias.command??delta),20,99);if(Number.isFinite(q.breakRating))q.breakRating=limit(q.breakRating+(bias.movement??delta),20,99);}
  }
 }
-export function developPlayer(l,p,step,scale=1,final=false){
+export function developPlayer(l,p,step,scale=1,final=false,club=null,pressure=0){
  if(!p.skills||!Number.isFinite(p.ovr)||!Number.isFinite(p.potential))return false;
  const oldOvr=p.ovr,oldPot=p.potential,age=p.age||27,r=playerRandom(l,p,step,0x7182);
  // Normal month-to-month variance, scaled for partial periods.
  const variation=(r()-.5)*.72;
- let movement=(growthExpectation(p)+variation)*scale;
+ let movement=(growthExpectation(p)+variation+(club?coachBonus(club,p)+(morale(p,club)-72)*.004:0))*scale;
+ // Near-ceiling development slows gradually and limits rating inflation.
+ if(movement>0&&oldOvr>=80)movement*=Math.max(.25,1-(oldOvr-80)*.044);
+ if(oldOvr>=84&&pressure>0)movement-=pressure*Math.min(1,(oldOvr-83)/7)*scale;
  // A player may exceed his ceiling, but it becomes harder to do so.
  if(p.potential<=p.ovr&&movement>0)movement*=.30;
  const delta=limit(signedRound(movement,r),-2,2);
@@ -88,7 +92,7 @@ export function developPlayer(l,p,step,scale=1,final=false){
 }
 const developmentPlayers=l=>[...l.teams.flatMap(rosterAll),...(l.market?.freeAgents||[]),...(l.market?.waivers||[]).map(w=>w.p)];
 function updateDevelopment(l,step,scale,final){
- const seen=new Set();for(const p of developmentPlayers(l)){if(seen.has(p.id))continue;seen.add(p.id);developPlayer(l,p,step,scale,final);}
+ const active=l.teams.flatMap(t=>t.roster),elite=active.filter(p=>p.ovr>=90).length/Math.max(1,active.length),pressure=limit((elite-.075)*5.8,0,.78);const seen=new Set();for(const t of l.teams)for(const p of rosterAll(t)){if(seen.has(p.id))continue;seen.add(p.id);developPlayer(l,p,step,scale,final,t,pressure);}for(const p of [...(l.market?.freeAgents||[]),...(l.market?.waivers||[]).map(w=>w.p)])if(!seen.has(p.id)){seen.add(p.id);developPlayer(l,p,step,scale,final,null,pressure);}
 }
 export function developmentTick(l){
  upgradeLife(l);const step=Math.floor(l.day/28);if(step<=l.life.lastStep||step===0)return;

@@ -1,10 +1,10 @@
-import {individualDevelopment} from './life-ui.mjs?v=0.8.0';
-import {injuryLabel} from './franchise-life.mjs?v=0.8.0';
-import {portraitAttrs} from './photo-cache.mjs?v=0.8.0';
-import {contractInfo,dollars} from './transactions.mjs?v=0.8.0';
-import {estimatedWAR} from './game-records.mjs?v=0.8.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.8.0';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.8.0';
+import {individualDevelopment} from './life-ui.mjs?v=0.9.0';
+import {injuryLabel} from './franchise-life.mjs?v=0.9.0';
+import {portraitAttrs} from './photo-cache.mjs?v=0.9.0';
+import {contractInfo,dollars} from './transactions.mjs?v=0.9.0';
+import {estimatedWAR} from './game-records.mjs?v=0.9.0';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.9.0';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.9.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
@@ -42,7 +42,7 @@ export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recording
  if(tab==='statistics')body=statistical(p,recordingSince,season);
  else if(tab==='development')body=individualDevelopment(p,season);
  else if(tab==='contract'){const c=contractInfo(p,season);body=statLine('CONTRACT',[['구단',team.name],['계약',c.status],['연봉',c.salary],['평균 연봉',c.aav],['FA',c.fa],['만료',c.end],['서비스 타임',c.service],['자료 기준',c.source],...((c.options||[]).map(o=>[o.year+' '+o.type,dollars(o.amount)]))]);}
- else if(tab==='morale')body=statLine('CONDITION',[['피로도',Math.round(p.fatigue)+'%'],['게임 출장',p.stats.G],['건강 상태',p.injury?injuryLabel(p):'정상'],...(p.injury?[['부상',p.injury.type]]:[])]);
+ else if(tab==='morale')body=statLine('CONDITION',[['피로도',Math.round(p.fatigue)+'%'],['게임 출장',p.stats.G],...(p.gameMorale!==undefined?[['사기',p.gameMorale],['계약 만족도',p.contractMood]]:[]),['건강 상태',p.injury?injuryLabel(p):'정상'],...(p.injury?[['부상',p.injury.type]]:[])]);
  else if(tab==='quirks')body='<div class="bd-player-note">등록된 특성 없음</div>';
  else body=attributes(p);
  return `<section class="bd-player-screen" role="dialog" aria-modal="true" aria-label="선수 프로필" style="--player-team:${esc(team.color)}">

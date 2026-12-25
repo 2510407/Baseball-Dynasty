@@ -1,14 +1,15 @@
-import {freeAgentSnapshot} from './contracts-data.mjs?v=0.8.0';
-import {loadFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.8.0';
-import {preloadPhotos} from './photo-cache.mjs?v=0.8.0';
-import {upgradeTransactions} from './transactions.mjs?v=0.8.0';
-import {loadMLBRoster} from './mlb-roster.mjs?v=0.8.0';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.8.0';
-import {isOrientationBlocked} from './orientation.mjs?v=0.8.0';
-import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.8.0';
-import {listSaves,createSave,careerOptions,deleteSave,savedActivePhotoIds} from './franchise-saves.mjs?v=0.8.0';
-import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.8.0';
-import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.8.0';
+import {playMenuSound} from './ui-sound.mjs?v=0.9.0';
+import {freeAgentSnapshot} from './contracts-data.mjs?v=0.9.0';
+import {loadFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.9.0';
+import {preloadPhotos} from './photo-cache.mjs?v=0.9.0';
+import {upgradeTransactions} from './transactions.mjs?v=0.9.0';
+import {loadMLBRoster} from './mlb-roster.mjs?v=0.9.0';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.9.0';
+import {isOrientationBlocked} from './orientation.mjs?v=0.9.0';
+import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.9.0';
+import {listSaves,createSave,careerOptions,deleteSave,savedActivePhotoIds,initCareerStorage,careerStoragePending,waitCareerStorage} from './franchise-saves.mjs?v=0.9.0';
+import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.9.0';
+import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.9.0';
 // Profile and franchise saves deliberately remain separate.
 const root=document.querySelector('#launcher'), app=document.querySelector('#app');
 const PROFILE='bd27-profile-v1';
@@ -146,7 +147,7 @@ function enterCareer(id){
  activeSlot=id;
  try{setScreen('franchise');}catch(e){careerError=e.message||'저장 데이터를 읽을 수 없습니다.';setScreen('career-setup');}
 }
-function persistNewCareer(data){try{upgradeTransactions(data);upgradeFarm(data);const slot=createSave(data);enterCareer(slot);}catch(e){careerError='신규 커리어 저장 실패 · 브라우저 저장 공간을 확인하세요.';render();}}
+function persistNewCareer(data){try{upgradeTransactions(data);upgradeFarm(data);const slot=createSave(data);if(careerStoragePending(slot)){waitCareerStorage(slot).then(ok=>{if(ok)enterCareer(slot);else{careerError='신규 커리어 저장 실패';render();}});}else enterCareer(slot);}catch(e){careerError='신규 커리어 저장 실패 · 브라우저 저장 공간을 확인하세요.';render();}}
 function startCareer(dataset){
  if(!dataset)throw Error("MLB 로스터가 필요합니다.");
  const seed=Date.now()>>>0;
@@ -192,11 +193,11 @@ function careerAction(a,b){
 
 function activate(id){
  const [a,b]=id.split(':');
- if(isOrientationBlocked()||screen==='loading'||screen==='franchise')return;
+ if(isOrientationBlocked()||screen==='loading'||screen==='franchise')return;playMenuSound();
  if(dialog?.kind==='delete-save'){
   if(a==='delete-cancel'){closeDeleteDialog();return;}
   if(a==='delete-confirm'&&!dialog.composing){
-   try{deleteSave(dialog.save.id,dialog.confirmation);if(activeSlot===dialog.save.id)activeSlot=null;dialog=null;render();}
+   try{const id=dialog.save.id,done=()=>{if(activeSlot===id)activeSlot=null;dialog=null;render();},result=deleteSave(id,dialog.confirmation);if(result?.then)result.then(done,e=>{if(dialog){dialog.notice=e.message;render();}});else done();}
    catch(e){dialog.notice=e.message||'삭제하지 못했습니다.';render();}
   }
   return;
@@ -302,9 +303,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.8.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
- progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.8.0');
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.9.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await Promise.all([delay(130),initCareerStorage()]);
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.9.0');
  progress(74,'메이저 · 마이너리그 로스터 로드 중');
  const [major,farm]=await Promise.all([loadMLBRoster(),loadFarmSnapshot()]);
  // Prioritize active MLB players completely before even starting the farm queue.
