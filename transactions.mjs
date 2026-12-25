@@ -165,10 +165,20 @@ export function extendPlayer(l,id,years,salary,option=''){
  if(start===contractYear(l)){deal(p,start,years,salary,option);delete p.contract.extension;}
  log(l,'EXTENSION',p.name+' · '+years+'Y / '+dollars(years*salary));return {ok:true,reason:'연장 계약 체결'};
 }
-export function placeWaiver(l,id){
+export function register40(l,id){
+ const t=l.teams[l.userTeam],p=t.farm.find(p=>p.id===id);
+ if(!p)return fail('40인 미등록 선수를 선택하세요.');
+ if(count40(t)>=40)return fail('40인 로스터가 가득 찼습니다.');
+ if(!affordable(l,t,MIN))return fail('구단 예산이 부족합니다.');
+ const c=p.contract||{},y=contractYear(l),service=c.service||0,rights=p.outrightRights;
+ p.contract={...c,status:service>=516?'arb':'prearb',salary:MIN,aav:MIN,cbt:MIN,endYear:y,faYear:Math.max(y+1,rights?.faYear||y+Math.max(1,6-Math.floor(service/172))),optionYears:c.optionYears??3,source:'game'};
+ remove(t,p);t.reserve.push(p);ensureMinorAssignments(t);
+ log(l,'40-MAN ADD',p.name+' · '+clubCode(t));return {ok:true,reason:p.name+' · 40인 로스터 등록 완료'};
+}
+export function placeWaiver(l,id,disposition='release'){
  const t=l.teams[l.userTeam],p=allPlayers(t).find(p=>p.id===id);if(!p||isMinor(p))return fail('40인 로스터 선수를 선택하세요.');
  if(l.market.phase==='regular'&&countAt(allPlayers(t).filter(x=>x!==p),isPitcher(p))<13)return fail('활성 로스터 구성 인원이 부족합니다.');
- remove(t,p);l.market.waivers.push({p,owner:t.id,day:l.day,offday:l.market.offseasonDay,claims:[]});reconcile(t);log(l,'DFA',p.name+' · '+clubCode(t));return {ok:true,reason:'DFA · 웨이버 등록'};
+ remove(t,p);l.market.waivers.push({p,owner:t.id,day:l.day,offday:l.market.offseasonDay,claims:[],disposition});reconcile(t);log(l,'DFA',p.name+' · '+clubCode(t));return {ok:true,reason:'DFA · 웨이버 등록'};
 }
 export function claimWaiver(l,id){
  const t=l.teams[l.userTeam],w=l.market.waivers.find(w=>w.p.id===id);if(!w||w.owner===t.id||w.claims.includes(t.id))return fail('클레임할 수 없습니다.');
@@ -181,6 +191,7 @@ export function resolveWaivers(l,force=false){
   const p=w.p,former=l.teams[w.owner],cpu=l.teams.filter(t=>t.id!==w.owner&&t.id!==l.userTeam&&p.ovr>=68&&count40(t)<40&&affordable(l,t,p.contract.salary)&&((p.id+t.id+l.day)%7===0)).map(t=>t.id),eligible=[...new Set([...w.claims,...cpu])].map(id=>l.teams[id]).filter(t=>count40(t)<40&&affordable(l,t,p.contract.salary)).sort((a,b)=>a.W/(a.W+a.L||1)-b.W/(b.W+b.L||1));
   if(eligible.length){p.teamSince=l.season;add(eligible[0],p);reconcile(eligible[0]);log(l,'WAIVER CLAIM',p.name+' → '+clubCode(eligible[0]));}
   else if(p.contract.rule5){const origin=l.teams[p.contract.rule5.original];p.contract={...p.contract,status:'minor',salary:0,aav:0,cbt:0,faYear:null,endYear:null,optionYears:3};delete p.contract.rule5;origin.farm.push(p);former.cashBalance=(former.cashBalance||0)+50000;origin.cashBalance=(origin.cashBalance||0)-50000;log(l,'RULE 5 RETURN',p.name+' → '+clubCode(origin));}
+  else if(w.disposition==='outright'&&p.contract.status!=='guaranteed'&&(p.contract.service||0)<516&&!p.outrightCount){p.outrightRights={faYear:p.contract.faYear};p.outrightCount=1;p.contract={...p.contract,status:'minor',salary:0,aav:0,cbt:0,faYear:null,endYear:null};former.farm.push(p);ensureMinorAssignments(former);log(l,'OUTRIGHT',p.name+' · '+clubCode(former));}
   else{if(p.contract.status==='guaranteed'){former.deadMoney+=(p.contract.salary||0);former.retained??=[];if(p.contract.endYear>contractYear(l))former.retained.push({name:p.name,annual:p.contract.aav||p.contract.salary,end:p.contract.endYear});}p.contract.status='fa';p.formerTeam=w.owner;l.market.freeAgents.push(p);log(l,'RELEASE',p.name+' · '+clubCode(former));}
  }
  l.market.waivers=l.market.waivers.filter(w=>!expired.includes(w));

@@ -1,7 +1,8 @@
+import {freeAgentSnapshot} from './contracts-data.mjs?v=0.6.0.1';
 import {loadFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.7.0';
-import {preloadPhotos} from './photo-cache.mjs?v=0.7.4';
-import {upgradeTransactions} from './transactions.mjs?v=0.7.3';
-import {loadMLBRoster} from './mlb-roster.mjs?v=0.7.4';
+import {preloadPhotos} from './photo-cache.mjs?v=0.7.5';
+import {upgradeTransactions} from './transactions.mjs?v=0.7.5';
+import {loadMLBRoster} from './mlb-roster.mjs?v=0.7.5';
 import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.4.9';
 import {isOrientationBlocked} from './orientation.mjs?v=0.4.9';
 import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.4.9';
@@ -303,7 +304,7 @@ async function boot(){
  try{
  progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.7.0');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await delay(130);
- progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.7.4');
+ progress(70,'프랜차이즈 모듈 로드 중');franchise=await import('./app.mjs?v=0.7.5');
  progress(74,'메이저 · 마이너리그 로스터 로드 중');
  const [major,farm]=await Promise.all([loadMLBRoster(),loadFarmSnapshot()]);
  // Prioritize active MLB players completely before even starting the farm queue.
@@ -312,7 +313,9 @@ async function boot(){
  const order=[...major.teams].sort((a,b)=>Number(b===major.teams[chosen])-Number(a===major.teams[chosen]));
  const mlbIds=unique([...(order[0]?.players||[]).map(p=>p.mlbId),...savedActivePhotoIds(),...order.flatMap(t=>t.players.map(p=>p.mlbId))]);
  const mlbSet=new Set(mlbIds);
- const reserveIds=unique(Object.values(farm.registry||{}).map(p=>p[0])).filter(id=>!mlbSet.has(id));
+ const nameKey=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const faIds=freeAgentSnapshot.map(p=>farm.registry?.[nameKey(p[0])]?.[0]);
+ const reserveIds=unique([...faIds,...Object.values(farm.registry||{}).map(p=>p[0])]).filter(id=>!mlbSet.has(id));
  const prioritySet=new Set([...mlbIds,...reserveIds]);
  const minorIds=unique(farm.teams.flatMap(t=>t.players.map(p=>p[0]))).filter(id=>!prioritySet.has(id));
  let showPhotoProgress=true;

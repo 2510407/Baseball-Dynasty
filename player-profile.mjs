@@ -1,7 +1,7 @@
-import {portraitAttrs} from './photo-cache.mjs?v=0.7.4';
-import {contractInfo,dollars} from './transactions.mjs?v=0.7.3';
+import {portraitAttrs} from './photo-cache.mjs?v=0.7.5';
+import {contractInfo,dollars} from './transactions.mjs?v=0.7.5';
 import {estimatedWAR} from './game-records.mjs?v=0.5.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.4';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.5';
 import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.7.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);

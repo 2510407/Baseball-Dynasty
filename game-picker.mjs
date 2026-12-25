@@ -18,11 +18,11 @@ export function wheelSector(i,n=30){
  const deg=i*360/n,rotation=deg<=180?deg-90:deg+90;
  return {clip:'polygon('+[...outer,...inner].map(coords).join(',')+')',lx,ly,tx,ty,rotation};
 }
-export function teamWheel(teams,current,visual,mark,teamName){
+export function teamWheel(teams,current,visual,mark,teamName,exclude=null){
  const selected=teams.find(t=>t.id===current)||teams[0],d=visual(selected);
  return '<div class="bd-wheel-shade" data-action="wheel-close"><section class="bd-wheel-dialog" role="dialog" aria-modal="true" aria-label="MLB 구단 선택"><button type="button" class="bd-wheel-close" data-action="wheel-close" aria-label="닫기">×</button><div class="bd-wheel-ring">'+teams.map((t,i)=>{
   const v=visual(t),s=wheelSector(i,teams.length),active=t.id===current;
-  return '<button type="button" class="bd-wheel-sector '+(active?'active':'')+'" data-action="roster-team:'+t.id+'" aria-label="'+esc(teamName(t))+'" aria-pressed="'+active+'" title="'+esc(teamName(t))+'" style="--wheel-club:'+esc(v.color)+';clip-path:'+s.clip+'"><span class="bd-wheel-logo" style="left:'+s.lx+'%;top:'+s.ly+'%">'+mark(t)+'</span><span class="bd-wheel-name" style="left:'+s.tx+'%;top:'+s.ty+'%;--wheel-rotate:'+s.rotation+'deg"><span class="bd-wheel-full">'+esc(v.name)+'</span><span class="bd-wheel-abbr">'+esc(v.abbr)+'</span></span></button>';
+  return '<button type="button" class="bd-wheel-sector '+(active?'active':'')+'" data-action="roster-team:'+t.id+'" '+(t.id===exclude?'disabled':'')+' aria-label="'+esc(teamName(t))+'" aria-pressed="'+active+'" title="'+esc(teamName(t))+'" style="--wheel-club:'+esc(v.color)+';clip-path:'+s.clip+'"><span class="bd-wheel-logo" style="left:'+s.lx+'%;top:'+s.ly+'%">'+mark(t)+'</span><span class="bd-wheel-name" style="left:'+s.tx+'%;top:'+s.ty+'%;--wheel-rotate:'+s.rotation+'deg"><span class="bd-wheel-full">'+esc(v.name)+'</span><span class="bd-wheel-abbr">'+esc(v.abbr)+'</span></span></button>';
  }).join('')+'<div class="bd-wheel-center" style="--wheel-club:'+esc(d.color)+'">'+mark(selected)+'<strong>'+esc(teamName(selected))+'</strong><span>구단 선택</span></div></div></section></div>';
 }
 // Short pointer click is left to normal dispatch. Long hold opens once; cancel

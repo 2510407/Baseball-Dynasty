@@ -34,7 +34,7 @@ async function cacheOpen(name){try{return await globalThis.caches?.open(name);}c
 async function metadata(){
  if(!metadataPromise)metadataPromise=(async()=>{
  const read=async file=>{try{const {blob}=await timedFetch(new URL(file,base),{cache:'force-cache'});return JSON.parse(await blob.text());}catch{return {};}}
- const [old,extra]=await Promise.all([read('mlb-portraits-v1.json'),read('player-portraits-v2.json?v=0.7.4')]);
+ const [old,extra]=await Promise.all([read('mlb-portraits-v1.json'),read('player-portraits-v2.json?v=0.7.5')]);
  const oldParts=Array.isArray(old.parts)?old.parts:[],newParts=Array.isArray(extra.parts)?extra.parts:[];
  for(const part of newParts)for(const id of part.ids||[])partById.set(id,part);
  for(const id of extra.unavailable||[])missingKnown.add(id);
@@ -99,7 +99,7 @@ async function loadOne(id,{cache,priority=false,group='mlb',force=false,bundleOn
  // Never block play on a full farm scan. Unpack every bundled photo, then
  // fetch other portraits when that player is actually displayed.
  if(bundleOnly)return 'deferred';
- const last=lastFailure.get(id);if(!force&&last&&(last.result==='unavailable'||Date.now()-last.at<30000))return last.result;
+ const last=lastFailure.get(id);if(!force&&last&&((last.result==='unavailable'?Date.now()-last.at<604800000:Date.now()-last.at<30000)))return last.result;
  const candidates=group==='farm'?[espnPhoto(id),minorPhoto(id)]:[espnPhoto(id),officialPhoto(id),minorPhoto(id)];
  let transient=false;
  for(const url of [...new Set(candidates.filter(Boolean))]){

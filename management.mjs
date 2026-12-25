@@ -1,9 +1,9 @@
-import {portraitAttrs} from './photo-cache.mjs?v=0.7.4';
+import {portraitAttrs} from './photo-cache.mjs?v=0.7.5';
 import {affiliates,affiliateFor,minorPlayers,blankMinorStats,LEVELS} from './farm.mjs?v=0.7.0';
-import {gamePicker} from './game-picker.mjs?v=0.7.1';
-import {assignment} from './club-management.mjs?v=0.7.0.3';
+import {gamePicker} from './game-picker.mjs?v=0.7.5';
+import {assignment} from './club-management.mjs?v=0.7.5';
 import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.7.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.4';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.7.5';
 import {visualImage} from './visual-pack.mjs?v=0.4.9';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const average=ps=>ps.length?Math.round(ps.reduce((n,p)=>n+p.ovr,0)/ps.length):0;
@@ -65,8 +65,8 @@ export function rosterLocation(t,p){
  return {major,forty,affiliate:a,level,label:major?'MLB':LEVELS[level]||'MiLB'};
 }
 const leagueOrder=loc=>loc.major?0:Number(loc.level)||99;
-export function managementRoster({t,filter,sort,selected,mark,teamName,visual,affiliateId=null,mode='roster',userTeam,season=2027,destination=null,minorContent=''}){
- const {players,clubs}=rosterPool(t),d=visual(t),own=t.id===userTeam;
+export function managementRoster({t,filter,sort,selected,mark,teamName,visual,affiliateId=null,mode='roster',userTeam,season=2027,destination=null,minorContent='',fortyOnly=false,dfaId=null}){
+ const {players:org,clubs}=rosterPool(t),d=visual(t),own=t.id===userTeam,players=fortyOnly?org.filter(p=>rosterLocation(t,p).forty):org;
  const locations=new Map(players.map(p=>[p.id,rosterLocation(t,p)])),location=p=>locations.get(p.id);
  const group=p=>rosterPosition(t,p,!location(p).major);
  const counts=Object.fromEntries(rosterPositions.map(k=>[k,players.filter(p=>group(p)===k).length]));
@@ -74,7 +74,7 @@ export function managementRoster({t,filter,sort,selected,mark,teamName,visual,af
  const ps=players.filter(p=>group(p)===pos).slice().sort((a,b)=>sort==='league'?leagueOrder(location(a))-leagueOrder(location(b))||b.ovr-a.ovr||a.name.localeCompare(b.name):sort==='age'?agNum(a)-agNum(b)||b.ovr-a.ovr:sort==='pos'?(a.primaryPos||a.pos).localeCompare(b.primaryPos||b.pos)||b.ovr-a.ovr:sort==='pot'?b.potential-a.potential||b.ovr-a.ovr:sort==='name'?a.name.localeCompare(b.name):b.ovr-a.ovr||a.name.localeCompare(b.name));
  const p=select(ps,selected),loc=p?location(p):null;
  const sortChoices=[['ovr','OVR ↓'],['pot','POT ↓'],['league','리그 ↑'],['age','나이 ↑'],['pos','포지션'],['name','이름']];
- const controls='<button type="button" class="bd-team-switch" style="--wheel-club:'+esc(d.color)+'" data-team-hold data-action="roster-next-team" aria-label="'+esc(teamName(t)+' · 탭하여 다음 구단, 길게 눌러 구단 선택')+'" aria-haspopup="dialog">'+mark(t)+'<span><strong>'+esc(d.name)+'</strong><small>길게 눌러 구단 선택</small></span><i aria-hidden="true">›</i></button>'+gamePicker('rosterSort','선수 정렬',sortChoices,sort);
+ const controls='<button type="button" class="bd-team-switch" style="--wheel-club:'+esc(d.color)+'" data-team-hold data-action="roster-next-team" aria-label="'+esc(teamName(t)+' · 탭하여 다음 구단, 길게 눌러 구단 선택')+'" aria-haspopup="dialog">'+mark(t)+'<span><strong>'+esc(d.name)+'</strong><small>길게 눌러 구단 선택</small></span><i aria-hidden="true">›</i></button>'+gamePicker('rosterSort','선수 정렬',sortChoices,sort)+act(fortyOnly?'40-MAN ✓':'40-MAN','roster-40-toggle',fortyOnly?'primary':'');
  const countsByLeague=rosterLevels.map(([key,label])=>[label,players.filter(x=>location(x).level===key).length]);
  const extraCount=players.length-countsByLeague.reduce((sum,[,n])=>sum+n,0);if(extraCount)countsByLeague.push(['MiLB',extraCount]);
  const summary='<div class="bd-org-counts" aria-label="소속 리그별 선수 수">'+countsByLeague.map(([label,n])=>'<span><small>'+label+'</small><b>'+n+'</b></span>').join('')+'</div>';
@@ -86,11 +86,12 @@ export function managementRoster({t,filter,sort,selected,mark,teamName,visual,af
  if(p&&loc){
   if(!loc.major){actions='<div class="bd-roster-actions">'+(own?(target?gamePicker('rosterDestination','이동할 산하 구단',destinations.map(a=>[a.id,LEVELS[a.level]+' · '+a.name]),target.id)+act('이동','roster-move:'+p.id,'primary'):'')+act('MLB 콜업','roster-callup:'+p.id,'primary'):'')+(loc.affiliate?act('산하 구단 관리','roster-affiliate-manage:'+loc.affiliate.id):'')+'</div>';}
   else if(own&&clubs.length)actions='<div class="bd-roster-actions">'+act('마이너 옵션','roster-option:'+p.id,'primary')+'</div>';
+  if(own)actions+='<div class="bd-roster-actions bd-roster-40-actions">'+(loc.forty?(dfaId===p.id?'<span>웨이버 등록 · 타 구단이 클레임할 수 있습니다.</span>'+act('DFA 확정','roster-dfa-confirm:'+p.id,'danger')+act('취소','roster-dfa-cancel'):act('40인 제외 (DFA)','roster-dfa:'+p.id,'danger')):act('40인 등록','roster-register:'+p.id,'primary'))+'</div>';
  }
  const affiliate=clubs.find(a=>a.id===affiliateId);
  const manage=affiliate&&mode!=='roster'&&minorContent;
  const minorbar=manage?'<div class="bd-roster-minorbar">'+act('‹ 전체 로스터','roster-mode:roster')+gamePicker('rosterAffiliate','산하 구단 선택',clubs.map(a=>[a.id,LEVELS[a.level]+' · '+a.name]),affiliate.id)+'<span>'+esc(affiliate.league)+' · '+affiliate.W+'W '+affiliate.L+'L</span>'+[['lineup','LINEUP'],['rotation','PITCHING'],['standings','STANDINGS']].map(([k,l])=>'<button class="fm-button '+(mode===k?'active':'')+'" data-action="roster-mode:'+k+'" aria-pressed="'+(mode===k)+'">'+l+'</button>').join('')+'</div>':'';
- const heading=header(t,()=>teamName(t),mark,players.length+'명 · MLB '+t.roster.length+'명 · 40-MAN '+players.filter(x=>location(x).forty).length+'/40',controls);
+ const heading=header(t,()=>teamName(t),mark,org.length+'명 · MLB '+t.roster.length+'명 · 40-MAN '+(t.roster.length+t.reserve.length)+'/40',controls);
  return '<div class="bd-management bd-management-roster bd-roster-shell bd-org-roster">'+heading+(manage?minorbar+minorContent:summary+'<div class="mg-workspace">'+section('ORGANIZATION ROSTER',ps.length+'명',filters+'<div class="mg-list-head mg-roster-cols"><span>POS</span><span>PLAYER</span><span>LEAGUE</span><span>AGE</span><span>OVR</span><span>POT</span><span>40-MAN</span></div>',rows,'mg-primary mg-roster-panel','primary')+preview(t,p?statsPlayer(p):null,actions,season,loc?!loc.major:false,loc?.label)+'</div>')+'</div>';
 }
 const agNum=p=>p.ageKnown===false?Infinity:p.age;

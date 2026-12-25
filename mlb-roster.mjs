@@ -1,4 +1,4 @@
-import {photoURL,photoMissing,espnPhoto} from './photo-cache.mjs?v=0.7.4';
+import {photoURL,photoMissing,espnPhoto} from './photo-cache.mjs?v=0.7.5';
 import {RATING_HISTORY} from './rating-history.mjs?v=2';
 import {buildPitchProfile} from './pitch-model.mjs?v=3';
 import {MATCHUP_DATA} from './matchup-data.mjs?v=2';
