@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague,advanceDay,isPitcher} from './engine.mjs?v=0.10.1';
-import {allPlayers,upgradeTransactions,marketTick,finishSeason,enterOffseason,nextSeason,count40} from './transactions.mjs?v=0.10.1';
-import {setFarmSnapshot,upgradeFarm,compactFarmSave,expandFarmSave} from './farm.mjs?v=0.10.1';
-import {growthExpectation,developPlayer,developmentDelta,placeInjury,recoverHealth,startRehab,activateFromIL} from './franchise-life.mjs?v=0.10.1';
-import {developmentView,injuryView,individualDevelopment} from './life-ui.mjs?v=0.10.1';
+import {createLeague,advanceDay,isPitcher} from './engine.mjs?v=0.10.2';
+import {allPlayers,upgradeTransactions,marketTick,finishSeason,enterOffseason,nextSeason,count40} from './transactions.mjs?v=0.10.2';
+import {setFarmSnapshot,upgradeFarm,compactFarmSave,expandFarmSave} from './farm.mjs?v=0.10.2';
+import {growthExpectation,developPlayer,developmentDelta,placeInjury,recoverHealth,startRehab,activateFromIL} from './franchise-life.mjs?v=0.10.2';
+import {developmentView,injuryView,individualDevelopment} from './life-ui.mjs?v=0.10.2';
 const manifest=JSON.parse(fs.readFileSync('data/farm-2026.json'));setFarmSnapshot({...manifest,registry:JSON.parse(fs.readFileSync('data/reserve-photo-ids.json')),teams:manifest.parts.flatMap(p=>JSON.parse(gunzipSync(fs.readFileSync('data/'+p))))});
 const major=JSON.parse(gunzipSync(fs.readFileSync('data/mlb-roster-2026.json.gz'))),l=createLeague(2510407,25,major);l.options={unlimitedBudget:true};upgradeTransactions(l);upgradeFarm(l);
 const t=l.teams[l.userTeam],young=t.farm.find(p=>p.age<=23&&p.ovr<75),base={...young,ovr:65,age:21,stats:{},mstats:{}};

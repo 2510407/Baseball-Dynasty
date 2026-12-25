@@ -1,4 +1,4 @@
-import {PITCH_DATA} from './pitch-data.mjs?v=0.10.1';
+import {PITCH_DATA} from './pitch-data.mjs?v=0.10.2';
 // Keep the original seven indexes stable for old and fictional careers.
 export const pitchTypes=[
  {code:'FF',name:'4-Seam',speed:0,move:-4,whiff:.015},
@@ -23,7 +23,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const round=v=>Math.round(v*10)/10;
 // Pitch-level command and break are conservative estimates using whole-player
 // ratings, usage and pitch type, not falsely presented as tracked measurements.
-function gradeArsenal(arsenal,ratings){
+export function gradeArsenal(arsenal,ratings){
  const baseControl=ratings?.command??65,baseBreak=ratings?.movement??65;
  return arsenal.map(x=>({...x,
   control:Math.round(clamp(baseControl+clamp((x.usage-25)*.12,-6,6),35,99)),

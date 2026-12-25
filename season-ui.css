@@ -67,3 +67,5 @@
 
 /* League thumbnails have only 94×118 original pixels. Avoid aggressive cover crops. */
 #app .bd-player-photo.bd-photo-original-small{object-fit:contain;object-position:center bottom;max-width:150px;max-height:190px;margin:auto auto 0;mask-image:linear-gradient(to bottom,#000 88%,transparent 100%)}
+
+.bd-pitch-source{font-size:clamp(8px,.9vw,12px);color:#b7cbdc;margin:-2px 0 6px}.bd-velocity-row strong small{color:#b7cbdc;font-size:.72em;white-space:nowrap}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {createKboLeague,upgradeKboLeague} from './kbo-franchise.mjs?v=0.10.1';
-import {applyKboCutout,KBO_PHOTO_REVISION,kboPortraitById} from './kbo-cutouts.mjs?v=0.10.1';
-import {portraitAttrs} from './photo-cache.mjs?v=0.10.1';
+import {createKboLeague,upgradeKboLeague} from './kbo-franchise.mjs?v=0.10.2';
+import {applyKboCutout,KBO_PHOTO_REVISION,kboPortraitById} from './kbo-cutouts.mjs?v=0.10.2';
+import {portraitAttrs} from './photo-cache.mjs?v=0.10.2';
 const league=createKboLeague(2027),players=league.teams.flatMap(t=>[...t.roster,...t.reserve]);
 assert.equal(league.photoRevision,KBO_PHOTO_REVISION);
 assert.equal(players.length,521);

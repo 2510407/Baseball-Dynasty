@@ -1,4 +1,4 @@
-import {KBO_OFFICIAL_BY_TEAM_NAME,KBO_OFFICIAL_RECORDS,KBO_LOGOS} from './kbo-official.mjs?v=0.10.1';
+import {KBO_OFFICIAL_BY_TEAM_NAME,KBO_OFFICIAL_RECORDS,KBO_LOGOS} from './kbo-official.mjs?v=0.10.2';
 const clamp=(x,min=25,max=99)=>Math.round(Math.min(max,Math.max(min,x)));
 export {KBO_LOGOS,KBO_OFFICIAL_RECORDS};
 export function officialRecord(team,name){return KBO_OFFICIAL_BY_TEAM_NAME.get(team+':'+name.replace(/\(\d{4}\)$/,''))||null;}

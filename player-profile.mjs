@@ -1,10 +1,10 @@
-import {individualDevelopment} from './life-ui.mjs?v=0.10.1';
-import {injuryLabel} from './franchise-life.mjs?v=0.10.1';
-import {portraitAttrs} from './photo-cache.mjs?v=0.10.1';
-import {contractInfo,dollars} from './transactions.mjs?v=0.10.1';
-import {estimatedWAR} from './game-records.mjs?v=0.10.1';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.1';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.10.1';
+import {individualDevelopment} from './life-ui.mjs?v=0.10.2';
+import {injuryLabel} from './franchise-life.mjs?v=0.10.2';
+import {portraitAttrs} from './photo-cache.mjs?v=0.10.2';
+import {contractInfo,dollars} from './transactions.mjs?v=0.10.2';
+import {estimatedWAR} from './game-records.mjs?v=0.10.2';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.2';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.10.2';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
@@ -30,7 +30,8 @@ function attributes(p){
 function velocityPanel(p){
  const arsenal=p.pitchArsenal?.length?p.pitchArsenal:(p.repertoire||[]).map(type=>({type,mph:(p.skills.velocity||92)+(pitchTypes[type]?.speed||0)}));
  if(!arsenal.length)return '';
- return '<aside class="bd-velocity-panel"><h2>PITCH VELOCITY</h2>'+arsenal.map(x=>{const mph=Number(x.mph),width=Math.max(0,Math.min(100,(mph-55)/50*100));return '<div class="bd-velocity-row"><strong>'+esc(pitchTypes[x.type]?.name||'—')+'</strong><span class="bd-velocity-track"><i style="width:'+width+'%"></i></span><b>'+mph.toFixed(1).replace(/\.0$/,'')+' <small>mph</small></b></div>';}).join('')+'</aside>';
+ const source=p.pitchSource?.type==='kbo-pbp'?p.pitchSource.season+' KBO 실제 평속 · '+p.pitchSource.pitchCount.toLocaleString()+'구':p.pitchSource?.type==='statcast'?p.pitchSource.season+' MLB Statcast 평균':p.pitchSource?.type==='kbo-estimated'?'추정 평속 · 실제 투구 데이터 없음':'';
+ return '<aside class="bd-velocity-panel"><h2>PITCH VELOCITY</h2>'+(source?'<p class="bd-pitch-source">'+esc(source)+'</p>':'')+arsenal.map(x=>{const mph=Number(x.mph),width=Math.max(0,Math.min(100,(mph-55)/50*100));return '<div class="bd-velocity-row"><strong>'+esc(pitchTypes[x.type]?.name||'—')+(x.usage!==undefined?' <small>'+Number(x.usage).toFixed(1).replace(/\.0$/,'')+'%</small>':'')+'</strong><span class="bd-velocity-track"><i style="width:'+width+'%"></i></span><b>'+mph.toFixed(1).replace(/\.0$/,'')+' <small>mph</small></b></div>';}).join('')+'</aside>';
 }
 
 export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recordingSince='',season=2027}){

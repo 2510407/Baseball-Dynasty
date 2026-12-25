@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague,advanceDay,advance,upgradeMLBLeague,isPitcher,pitchTypes,standings} from './engine.mjs?v=0.10.1';
-import {playerProfile} from './player-profile.mjs?v=0.10.1';
-import {pickPitch} from './pitch-model.mjs?v=0.10.1';
-import {PITCH_DATA} from './pitch-data.mjs?v=0.10.1';
+import {createLeague,advanceDay,advance,upgradeMLBLeague,isPitcher,pitchTypes,standings} from './engine.mjs?v=0.10.2';
+import {playerProfile} from './player-profile.mjs?v=0.10.2';
+import {pickPitch} from './pitch-model.mjs?v=0.10.2';
+import {PITCH_DATA} from './pitch-data.mjs?v=0.10.2';
 const roster=JSON.parse(gunzipSync(fs.readFileSync('data/mlb-roster-2026.json.gz')));
 const league=createLeague(42,25,roster);
 const ps=league.teams.flatMap(t=>t.roster),byName=name=>ps.find(p=>p.name===name);
