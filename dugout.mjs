@@ -1,5 +1,5 @@
-import {isPitcher,battingAverage,era,innings,standings} from './engine.mjs?v=0.10.2';
-import {assignment,fitsPosition} from './club-management.mjs?v=0.10.2';
+import {isPitcher,battingAverage,era,innings,standings} from './engine.mjs?v=0.10.3';
+import {assignment,fitsPosition} from './club-management.mjs?v=0.10.3';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const find=(t,id)=>t.roster.find(p=>p.id===id);
 const valid=v=>typeof v==='number'&&Number.isFinite(v);

@@ -32,7 +32,7 @@ export function ensureManagerCareer(l,input){
  for(const {league,team} of clubs(l))c.clubs[key(league,team.id)]=newAI(l,league,team);
  c.clubs[key(lg,id)].user=true;installStaff(l);event(c,l,'HIRED',profile.name+' 감독 부임',lg,id);
  // Existing offseason saves start their manager career in the next season, not retrospectively.
- if(l.market?.phase!=='regular'){c.reviewedYear=l.season;c.baseline=null;c.contract.start=l.season+1;c.contract.end=l.season+2;}
+ if(!['regular','playoffs'].includes(l.market?.phase)){c.reviewedYear=l.season;c.baseline=null;c.contract.start=l.season+1;c.contract.end=l.season+2;}
  return true;
 }
 export function updateManagerProfile(l,input){const c=l.managerCareer;if(!c||c.status==='retired')return false;const p=managerProfile({...c.profile,...input,age:c.profile.age,style:c.profile.style});p.age=c.profile.age;c.profile=p;installStaff(l);return true;}
@@ -70,11 +70,11 @@ export function recordManagerSeason(l){
 }
 export function managerCanOperate(l){return !l.managerCareer||['employed','renewal'].includes(l.managerCareer.status);}
 export function managerCanAdvance(l){const c=l.managerCareer;return !c||c.status==='employed'&&c.contract.end>=l.season+1;}
-export function searchManagerJobs(l){const c=l.managerCareer;if(!c||l.market.phase==='regular'||c.status==='retired')return {ok:false,reason:'감독 시장은 시즌 종료 후 열립니다.'};c.searchRound++;marketOffers(l);return {ok:true,reason:'구단 감독 시장을 확인했습니다.'};}
-export function resignManager(l){const c=l.managerCareer;if(!c||l.market.phase==='regular'||!managerCanOperate(l))return {ok:false,reason:'시즌 종료 후에만 사임할 수 있습니다.'};const {league,teamId}=c.contract;c.status='seeking';const ai=c.clubs[key(league,teamId)];ai.user=false;ai.vacant=true;restoreStaff(l,league,teamId);c.offers=c.offers.filter(o=>o.kind!=='renew');event(c,l,'RESIGNED','감독직 사임',league,teamId);marketOffers(l);return {ok:true,reason:'사임 완료 · 감독 시장에서 새 구단을 선택하세요.'};}
+export function searchManagerJobs(l){const c=l.managerCareer;if(!c||['regular','playoffs'].includes(l.market.phase)||c.status==='retired')return {ok:false,reason:'감독 시장은 시즌 종료 후 열립니다.'};c.searchRound++;marketOffers(l);return {ok:true,reason:'구단 감독 시장을 확인했습니다.'};}
+export function resignManager(l){const c=l.managerCareer;if(!c||['regular','playoffs'].includes(l.market.phase)||!managerCanOperate(l))return {ok:false,reason:'시즌 종료 후에만 사임할 수 있습니다.'};const {league,teamId}=c.contract;c.status='seeking';const ai=c.clubs[key(league,teamId)];ai.user=false;ai.vacant=true;restoreStaff(l,league,teamId);c.offers=c.offers.filter(o=>o.kind!=='renew');event(c,l,'RESIGNED','감독직 사임',league,teamId);marketOffers(l);return {ok:true,reason:'사임 완료 · 감독 시장에서 새 구단을 선택하세요.'};}
 export function acceptManagerOffer(l,id){
  const c=l.managerCareer,o=c?.offers.find(x=>x.id===id&&x.status==='open');
- if(!c||!o||c.status==='retired'||l.market.phase==='regular'||o.start!==l.season+1)return {ok:false,reason:'유효한 감독 계약 제안이 아닙니다.'};
+ if(!c||!o||c.status==='retired'||['regular','playoffs'].includes(l.market.phase)||o.start!==l.season+1)return {ok:false,reason:'유효한 감독 계약 제안이 아닙니다.'};
  const old=c.contract,changed=old.league!==o.league||old.teamId!==o.teamId,oldK=key(old.league,old.teamId),newK=key(o.league,o.teamId);
  if(changed){c.clubs[oldK].user=false;c.clubs[oldK].vacant=true;restoreStaff(l,old.league,old.teamId);const incoming=c.clubs[newK];if(incoming.seasons)c.formerManagers.push({...incoming,end:l.season});c.clubs[newK]=newAI(l,o.league,managerClub(l,o.league,o.teamId),l.season+1);c.trust=65;}
  c.clubs[newK].user=true;c.clubs[newK].vacant=false;c.contract={league:o.league,teamId:o.teamId,start:o.start,end:o.end,years:o.years,salary:o.salary,targetWins:o.targetWins};c.status='employed';
@@ -86,6 +86,6 @@ export function acceptManagerOffer(l,id){
 export function beginManagerSeason(l){const c=l.managerCareer;if(!c||c.status!=='employed')return;for(const {league,team} of clubs(l)){const k=key(league,team.id),ai=c.clubs[k];if(!ai.user&&ai.vacant){if(ai.seasons)c.formerManagers.push({...ai,end:l.season-1});c.clubs[k]=newAI(l,league,team,l.season);if(league==='MLB'&&team.staff){const replacement=c.clubs[k];team.staff=team.staff.map(s=>s.role==='Manager'?{id:'ai-manager-'+replacement.id,name:replacement.name,role:'Manager',rating:65,salary:1200000,end:replacement.end}:s);}}c.clubs[k].targetWins=target(l,league,team);}
  c.profile.age=Math.min(99,c.profile.age+1);c.baseline=baseline(l,c.contract.league,managerClub(l,c.contract.league,c.contract.teamId));c.contract.targetWins=c.baseline.targetWins;c.offers=[];installStaff(l);
 }
-export function retireManager(l){const c=l.managerCareer;if(!c||l.market.phase==='regular'||c.status==='retired')return {ok:false,reason:'시즌 종료 이후 은퇴할 수 있습니다.'};const {league,teamId}=c.contract;c.status='retired';c.clubs[key(league,teamId)].user=false;restoreStaff(l,league,teamId);c.offers=[];event(c,l,'RETIRED','감독 은퇴',league,teamId);return {ok:true,reason:'감독 커리어가 종료되었습니다. 기록은 보존됩니다.'};}
+export function retireManager(l){const c=l.managerCareer;if(!c||['regular','playoffs'].includes(l.market.phase)||c.status==='retired')return {ok:false,reason:'시즌 종료 이후 은퇴할 수 있습니다.'};const {league,teamId}=c.contract;c.status='retired';c.clubs[key(league,teamId)].user=false;restoreStaff(l,league,teamId);c.offers=[];event(c,l,'RETIRED','감독 은퇴',league,teamId);return {ok:true,reason:'감독 커리어가 종료되었습니다. 기록은 보존됩니다.'};}
 export function managerTotals(c){return c.history.reduce((a,x)=>({W:a.W+x.W,L:a.L+x.L,T:a.T+x.T,seasons:a.seasons+1,titles:a.titles+Number(x.champion),awards:a.awards+Number(x.award)}),{W:0,L:0,T:0,seasons:0,titles:0,awards:0});}
 export function managerLeaderboard(c){const own={...managerTotals(c),name:c.profile.name,id:'user',user:true},ais=[...Object.values(c.clubs).filter(x=>!x.user),...c.formerManagers].filter(x=>x.seasons);return [own,...ais].sort((a,b)=>b.titles-a.titles||b.W-a.W||b.awards-a.awards);}

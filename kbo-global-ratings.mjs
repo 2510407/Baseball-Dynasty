@@ -1,7 +1,7 @@
 // The OVR scale is shared with MLB. KBO statistics are translated *before*
 // applying MLB-style tools/quality weights; league-local ranks are not OVRs.
-import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.10.2';
-import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.10.2';
+import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.10.3';
+import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.10.3';
 export const KBO_RATING_REVISION=2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),round=(x,a=25,b=99)=>Math.round(clamp(x,a,b)),arm=p=>['SP','RP'].includes(p.pos);
 const skills=x=>round(65+(x-65)*1.24),norm=x=>round(65+(x-65)*1.08);

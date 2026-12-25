@@ -1,18 +1,18 @@
-import {ensureManagerCareer,managerProfile} from './manager-career.mjs?v=0.10.2';
-import {KBO_CLUBS,loadKbo} from './kbo-franchise.mjs?v=0.10.2';
-import {ensureUniverse} from './universe.mjs?v=0.10.2';
-import {playMenuSound} from './ui-sound.mjs?v=0.10.2';
-import {freeAgentSnapshot} from './contracts-data.mjs?v=0.10.2';
-import {loadFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.10.2';
-import {preloadPhotos} from './photo-cache.mjs?v=0.10.2';
-import {upgradeTransactions,marketTick,finishSeason,enterOffseason} from './transactions.mjs?v=0.10.2';
-import {loadMLBRoster} from './mlb-roster.mjs?v=0.10.2';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.10.2';
-import {isOrientationBlocked} from './orientation.mjs?v=0.10.2';
-import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.10.2';
-import {listSaves,createSave,careerOptions,deleteSave,savedActivePhotoIds,initCareerStorage,careerStoragePending,waitCareerStorage,isLegacyKboSlot,legacyKboKey} from './franchise-saves.mjs?v=0.10.2';
-import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.10.2';
-import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.10.2';
+import {ensureManagerCareer,managerProfile} from './manager-career.mjs?v=0.10.3';
+import {KBO_CLUBS,loadKbo} from './kbo-franchise.mjs?v=0.10.3';
+import {ensureUniverse} from './universe.mjs?v=0.10.3';
+import {playMenuSound} from './ui-sound.mjs?v=0.10.3';
+import {freeAgentSnapshot} from './contracts-data.mjs?v=0.10.3';
+import {loadFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.10.3';
+import {preloadPhotos} from './photo-cache.mjs?v=0.10.3';
+import {upgradeTransactions,marketTick,finishSeason,startPostseason,enterOffseason} from './transactions.mjs?v=0.10.3';
+import {loadMLBRoster} from './mlb-roster.mjs?v=0.10.3';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.10.3';
+import {isOrientationBlocked} from './orientation.mjs?v=0.10.3';
+import {displayTeam,activeVisualPack,visualState,installVisualPack,toggleVisualPack,removeVisualPack,logoMarkup,portraitMarkup,bindVisualImages} from './visual-pack.mjs?v=0.10.3';
+import {listSaves,createSave,careerOptions,deleteSave,savedActivePhotoIds,initCareerStorage,careerStoragePending,waitCareerStorage,isLegacyKboSlot,legacyKboKey} from './franchise-saves.mjs?v=0.10.3';
+import {createDraft,pickPlayer,autoPick,autoComplete,availablePlayers,remainingSlots} from './fantasy-draft.mjs?v=0.10.3';
+import {careerScreen,DRAFT_PAGE} from './franchise-start.mjs?v=0.10.3';
 // Profile and franchise saves deliberately remain separate.
 const root=document.querySelector('#launcher'), app=document.querySelector('#app');
 const PROFILE='bd27-profile-v1';
@@ -173,8 +173,9 @@ async function migrateOldKbo(id){
   const l=engine.createLeague(old.seed,0,dataset);l.season=old.season;l.options=careerOptions({unlimitedBudget:old.unlimited});upgradeTransactions(l);upgradeFarm(l);
   while(l.schedule.length<old.schedule.length)l.schedule.push([]);
   const end=old.phase==='season'?old.day:l.schedule.length;while(l.day<end){engine.advanceDay(l);marketTick(l);if(l.day%7===0){rosterProgress=Math.min(99,Math.round(l.day/Math.max(1,end)*100));render(false);await new Promise(r=>setTimeout(r,0));if(token!==rosterRequest)return;}}
-  if(old.phase!=='season'){finishSeason(l);if(old.phase==='offseason')enterOffseason(l);}
+  if(old.phase==='offseason'){finishSeason(l);enterOffseason(l);}
   ensureUniverse(l,{control:{league:'KBO',teamId:old.userTeam},existingKbo:old,legacyKboKey:key});
+  if(old.phase==='playoffs')startPostseason(l);
   const slot=createSave(l);if(careerStoragePending(slot)&&!await waitCareerStorage(slot))throw Error('통합 슬롯을 저장할 수 없습니다.');enterCareer(slot);
  }catch(e){if(token!==rosterRequest)return;careerStep='saves';careerError='기존 KBO 세이브 통합 실패: '+e.message;render();}
 }
@@ -325,9 +326,9 @@ function progress(value,text){const b=document.querySelector('#bd-progress'),l=d
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
  try{
- progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.10.2');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
+ progress(12,'시뮬레이션 엔진 로드 중');engine=await import('./engine.mjs?v=0.10.3');if(!Array.isArray(engine.clubs))throw new Error('Engine module is outdated');await delay(130);
  progress(45,'로컬 프로필 확인 중');profile=readProfile();chosen=profile?.favoriteTeam??0;await Promise.all([delay(130),initCareerStorage()]);
- progress(70,'감독 커리어 모듈 로드 중');franchise=await import('./app.mjs?v=0.10.2');
+ progress(70,'감독 커리어 모듈 로드 중');franchise=await import('./app.mjs?v=0.10.3');
  progress(74,'메이저 · 마이너리그 로스터 로드 중');
  const [major,farm]=await Promise.all([loadMLBRoster(),loadFarmSnapshot()]);
  // Prioritize active MLB players completely before even starting the farm queue.

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {createKboLeague,upgradeKboLeague,advanceKbo} from './kbo-franchise.mjs?v=0.10.2';
-import {KBO_PITCH_DATA,KBO_PITCH_INPUT} from './kbo-pitch-data.mjs?v=0.10.2';
-import {applyKboPitchProfile,kmhToMph,KBO_PITCH_REVISION} from './kbo-pitch-model.mjs?v=0.10.2';
-import {pickPitch,pitchTypes} from './pitch-model.mjs?v=0.10.2';
+import {createKboLeague,upgradeKboLeague,advanceKbo} from './kbo-franchise.mjs?v=0.10.3';
+import {KBO_PITCH_DATA,KBO_PITCH_INPUT} from './kbo-pitch-data.mjs?v=0.10.3';
+import {applyKboPitchProfile,kmhToMph,KBO_PITCH_REVISION} from './kbo-pitch-model.mjs?v=0.10.3';
+import {pickPitch,pitchTypes} from './pitch-model.mjs?v=0.10.3';
 const arms=l=>l.teams.flatMap(t=>[...t.roster,...t.reserve]).filter(p=>['SP','RP'].includes(p.pos));
 const l=createKboLeague(2027),ps=arms(l);
 assert.equal(Object.values(KBO_PITCH_INPUT).reduce((s,x)=>s+x.rows,0),882837);
