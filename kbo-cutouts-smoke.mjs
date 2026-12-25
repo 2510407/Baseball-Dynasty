@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createKboLeague,upgradeKboLeague} from './kbo-franchise.mjs?v=0.10.1';
+import {applyKboCutout,KBO_PHOTO_REVISION,kboPortraitById} from './kbo-cutouts.mjs?v=0.10.1';
+import {portraitAttrs} from './photo-cache.mjs?v=0.10.1';
+const league=createKboLeague(2027),players=league.teams.flatMap(t=>[...t.roster,...t.reserve]);
+assert.equal(league.photoRevision,KBO_PHOTO_REVISION);
+assert.equal(players.length,521);
+const sources=players.reduce((a,p)=>(a[p.photoSource]=(a[p.photoSource]||0)+1,a),{});
+assert.equal(sources.club,92);assert.equal(sources.naver,415);assert.equal(sources.mlb,6);
+const moon=players.find(p=>p.name==='문현빈'),kia=players.find(p=>p.name==='김도영'),ssg=players.find(p=>p.name==='최정');
+assert.equal(moon.photo,'https://sports-phinf.pstatic.net/player/kbo/default/53764.png');
+assert(kia.photoWidth>=500&&kia.photoHeight>=500);
+assert(ssg.photoWidth>=700&&ssg.photoHeight>=900);
+for(const p of players.filter(p=>p.photoSource==='club')){
+ assert(p.photoSmall.includes('sports-phinf.pstatic.net'));
+ assert(p.photoFallback.split('|').includes(p.photoSmall));
+ assert(!p.photoFallback.split('|').includes(p.photo));
+}
+assert.equal(portraitAttrs({...moon,mlbId:123},'photo'),'');
+assert.equal(kboPortraitById(0),null);
+const old=structuredClone(league);old.photoRevision=1;old.day=42;
+const op=old.teams.flatMap(t=>[...t.roster,...t.reserve]).find(p=>p.name==='문현빈');
+op.photo='old';delete op.photoSource;op.stats.G=14;op.salary=400;
+const stat=structuredClone(op.stats),ovr=op.ovr,pot=op.potential;upgradeKboLeague(old);
+assert.equal(op.photo,moon.photo);assert.equal(op.ovr,ovr);assert.equal(op.potential,pot);assert.equal(op.salary,400);assert.equal(old.day,42);assert.deepEqual(op.stats,stat);
+const saved=JSON.stringify(old);upgradeKboLeague(old);assert.equal(JSON.stringify(old),saved);
+const posted={...moon,photo:'old',photoSource:undefined,fromKboId:moon.id,originLeague:'KBO'};delete posted.realName;
+assert(applyKboCutout(posted));assert.equal(posted.photo,moon.photo);
+assert.equal(applyKboCutout({name:'문현빈',realName:false}),false);
+console.log('KBO cutout coverage / source selection / save migration:',sources);

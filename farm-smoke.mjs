@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague,advanceDay} from './engine.mjs?v=0.10.0';
-import {upgradeTransactions,allPlayers,moveRoster,nextSeason} from './transactions.mjs?v=0.10.0';
-import {setFarmSnapshot,upgradeFarm,affiliateFor,minorDepth,moveAffiliate,minorSwap,advanceMinorDay,resetMinorSeason,compactFarmSave,expandFarmSave} from './farm.mjs?v=0.10.0';
-import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.0';
-import {farmView,newFarmState} from './farm-ui.mjs?v=0.10.0';
+import {createLeague,advanceDay} from './engine.mjs?v=0.10.1';
+import {upgradeTransactions,allPlayers,moveRoster,nextSeason} from './transactions.mjs?v=0.10.1';
+import {setFarmSnapshot,upgradeFarm,affiliateFor,minorDepth,moveAffiliate,minorSwap,advanceMinorDay,resetMinorSeason,compactFarmSave,expandFarmSave} from './farm.mjs?v=0.10.1';
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.1';
+import {farmView,newFarmState} from './farm-ui.mjs?v=0.10.1';
 const manifest=JSON.parse(fs.readFileSync('data/farm-2026.json'));const d=setFarmSnapshot({...manifest,registry:JSON.parse(fs.readFileSync("data/reserve-photo-ids.json")),teams:manifest.parts.flatMap(p=>JSON.parse(gunzipSync(fs.readFileSync('data/'+p))))});
 assert.equal(d.teams.length,201);assert.equal(d.teams.reduce((n,t)=>n+t.players.length,0),6536);
 const major=JSON.parse(gunzipSync(fs.readFileSync('data/mlb-roster-2026.json.gz')));const l=createLeague(123,25,major);upgradeTransactions(l);assert(upgradeFarm(l));assert(!upgradeFarm(l));

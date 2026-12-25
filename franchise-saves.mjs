@@ -1,7 +1,7 @@
-import {kboSaves,loadKbo,deleteKbo} from './kbo-franchise.mjs?v=0.10.0';
-import {controlledLeague,isKboControl} from './universe.mjs?v=0.10.0';
-import {compactFarmSave,expandFarmSave} from './farm.mjs?v=0.10.0';
-import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.0';
+import {kboSaves,loadKbo,deleteKbo} from './kbo-franchise.mjs?v=0.10.1';
+import {controlledLeague,isKboControl} from './universe.mjs?v=0.10.1';
+import {compactFarmSave,expandFarmSave} from './farm.mjs?v=0.10.1';
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.1';
 // Each career occupies a separate localStorage key; the old single-slot save is kept in place.
 const PREFIX='bd27-franchise-slot-v2:', LEGACY='bd27-save-v1';
 // Large saves use browser IndexedDB rather than its small localStorage quota.

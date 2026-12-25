@@ -1,7 +1,7 @@
-import {KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.10.0';
+import {kboPortraitById} from './kbo-cutouts.mjs?v=0.10.1';
 // The default MLB visual theme and optional custom themes are display-only.
-import {KBO_LOGOS,KBO_LOGO_FALLBACKS,KBO_OFFICIAL_RECORDS} from './kbo-official.mjs?v=0.10.0';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.10.0';
+import {KBO_LOGOS,KBO_LOGO_FALLBACKS,KBO_OFFICIAL_RECORDS} from './kbo-official.mjs?v=0.10.1';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.10.1';
 // Earlier versions stored the manually installed MLB package as a custom theme.
 // Start the new optional-override namespace empty; leave the old data untouched.
 const KEY='bd27-custom-visuals-v2';
@@ -37,7 +37,7 @@ function persist(){try{globalThis.localStorage.setItem(KEY,JSON.stringify(state)
 export function visualState(){return {...state,usingDefault:!(state.enabled&&state.pack),storageError};}
 export function activeVisualPack(){return state.enabled&&state.pack?state.pack:defaultPack;}
 export function displayTeam(t){
- if(t.league==='KBO'){const top=KBO_OFFICIAL_RECORDS.find(p=>p.team===t.abbr&&p.photo);return {...t,logo:KBO_LOGOS[t.abbr],logoFallback:KBO_LOGO_FALLBACKS[t.abbr],portrait:KBO_HI_PORTRAITS[top?.id]||top?.photo,portraitFallback:top?.photo,playerName:top?.name,portraitType:'portrait'};}
+ if(t.league==='KBO'){const top=KBO_OFFICIAL_RECORDS.find(p=>p.team===t.abbr&&p.photo);const pic=kboPortraitById(top?.id);return {...t,logo:KBO_LOGOS[t.abbr],logoFallback:KBO_LOGO_FALLBACKS[t.abbr],portrait:pic?.photo||top?.photo,portraitFallback:pic?.photoFallback||top?.photo,playerName:top?.name,portraitType:'portrait'};}
  return {...t,...(activeVisualPack()?.teams[t.id]||{})};
 }
 export function installVisualPack(raw){const pack=validateVisualPack(raw);state={pack,enabled:true};persist();return visualState();}

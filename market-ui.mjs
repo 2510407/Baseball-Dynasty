@@ -1,11 +1,11 @@
-import {scoutReport} from './dynasty.mjs?v=0.10.0';
-import {rosterPosition,rosterPositions,rosterLocation} from './management.mjs?v=0.10.0';
-import {portraitAttrs} from './photo-cache.mjs?v=0.10.0';
-import {gamePicker} from './game-picker.mjs?v=0.10.0';
-import {allPlayers,count40,payroll,taxPayroll,taxEstimate,CBT,dollars,MIN,contractInfo,contractLabel,tradeOpen,assetValue,emptyTrade,evaluateTrade,offerDemand,submitFAOffer,submitTradeOffer,withdrawOffer,respondIncoming,clubOffers,faOffers,offerInterest,extendPlayer,placeWaiver,claimWaiver,nonTender,moveRoster,finishSeason,enterOffseason,advanceMarket,nextSeason,startDraft,draftPick,autoDraft,qualifyingOffer,qualifyingAmount,decideOption,arbitrate,rule5Candidates,rule5Pick} from './transactions.mjs?v=0.10.0';
-import {displayTeam,logoMarkup,visualImage} from './visual-pack.mjs?v=0.10.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.0';
-import {dateAt,isPitcher} from './engine.mjs?v=0.10.0';
+import {scoutReport} from './dynasty.mjs?v=0.10.1';
+import {rosterPosition,rosterPositions,rosterLocation} from './management.mjs?v=0.10.1';
+import {portraitAttrs} from './photo-cache.mjs?v=0.10.1';
+import {gamePicker} from './game-picker.mjs?v=0.10.1';
+import {allPlayers,count40,payroll,taxPayroll,taxEstimate,CBT,dollars,MIN,contractInfo,contractLabel,tradeOpen,assetValue,emptyTrade,evaluateTrade,offerDemand,submitFAOffer,submitTradeOffer,withdrawOffer,respondIncoming,clubOffers,faOffers,offerInterest,extendPlayer,placeWaiver,claimWaiver,nonTender,moveRoster,finishSeason,enterOffseason,advanceMarket,nextSeason,startDraft,draftPick,autoDraft,qualifyingOffer,qualifyingAmount,decideOption,arbitrate,rule5Candidates,rule5Pick} from './transactions.mjs?v=0.10.1';
+import {displayTeam,logoMarkup,visualImage} from './visual-pack.mjs?v=0.10.1';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.1';
+import {dateAt,isPitcher} from './engine.mjs?v=0.10.1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(label,action,cl='',disabled=false)=>'<button class="mk-button '+cl+'" data-action="mk:'+esc(action)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
 const profile=(p,label=p.name)=>'<button class="mk-player-link" data-action="player:'+p.id+'">'+esc(label)+'</button>';
@@ -57,7 +57,7 @@ const manage40=()=>'<button class="mk-button mk-manage40" data-action="roster-40
 const pendingCount=l=>clubOffers(l).filter(o=>o.status==='pending').length;
 const advanceButtons=l=>l.market.phase==='offseason'?btn('1일 진행','market-day')+btn('7일 진행','market-week'):l.market.phase==='regular'&&l.day<l.schedule.length?'<button class="mk-button" data-action="sim:1">1일 진행</button><button class="mk-button" data-action="sim:7">7일 진행</button>':'';
 const tier=p=>p.ovr>=90?'diamond':p.ovr>=80?'gold':p.ovr>=70?'silver':p.ovr>=60?'bronze':'base';
-const playerPhoto=(p,cl='')=>'<span class="mk-fa-photo '+cl+'"'+portraitAttrs(p,'mk-fa-headshot')+'><span class="mk-fa-initials">'+esc(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join(''))+'</span>'+visualImage(headshot(p.mlbId),p.name,'mk-fa-headshot',headshotFallback(p.mlbId))+'</span>';
+const playerPhoto=(p,cl='')=>'<span class="mk-fa-photo '+cl+'"'+portraitAttrs(p,'mk-fa-headshot')+'><span class="mk-fa-initials">'+esc(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join(''))+'</span>'+visualImage(p.photoSource==='unavailable'?null:(p.photoSmall||p.photo||headshot(p.mlbId)),p.name,'mk-fa-headshot',p.photoSmallFallback||p.photoFallback||headshotFallback(p.mlbId))+'</span>';
 const teamLogo=t=>'<span class="mk-bid-logo" style="--team:'+esc(displayTeam(t).color)+'">'+logoMarkup(displayTeam(t))+'</span>';
 const ageOf=p=>p.ageKnown===false?'—':p.age;
 const ownBid=(l,p)=>faOffers(l,p.id).find(o=>o.team===l.userTeam);

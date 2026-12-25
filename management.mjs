@@ -1,11 +1,11 @@
-import {injuryLabel} from './franchise-life.mjs?v=0.10.0';
-import {portraitAttrs} from './photo-cache.mjs?v=0.10.0';
-import {affiliates,affiliateFor,minorPlayers,blankMinorStats,LEVELS} from './farm.mjs?v=0.10.0';
-import {gamePicker} from './game-picker.mjs?v=0.10.0';
-import {assignment} from './club-management.mjs?v=0.10.0';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.10.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.0';
-import {visualImage} from './visual-pack.mjs?v=0.10.0';
+import {injuryLabel} from './franchise-life.mjs?v=0.10.1';
+import {portraitAttrs} from './photo-cache.mjs?v=0.10.1';
+import {affiliates,affiliateFor,minorPlayers,blankMinorStats,LEVELS} from './farm.mjs?v=0.10.1';
+import {gamePicker} from './game-picker.mjs?v=0.10.1';
+import {assignment} from './club-management.mjs?v=0.10.1';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.10.1';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.1';
+import {visualImage} from './visual-pack.mjs?v=0.10.1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const average=ps=>ps.length?Math.round(ps.reduce((n,p)=>n+p.ovr,0)/ps.length):0;
 const value=v=>Number.isFinite(v)?v:'—';
@@ -28,7 +28,7 @@ function section(title,count,head,body,cl,key){return '<section class="mg-panel 
 function header(t,teamName,mark,info,controls=''){return '<header class="mg-heading"><div class="mg-club">'+mark(t)+'<div><h1>'+esc(teamName(t))+'</h1><small>'+info+'</small></div></div><div class="mg-tools">'+controls+'</div></header>';}
 function preview(t,p,extra='',season=2027,minor=false,location=''){
  if(!p)return '<aside class="mg-panel mg-preview"><p class="mg-empty">선수를 선택하세요.</p></aside>';
- const pit=isPitcher(p), photo=p.photo||headshot(p.mlbId), alt=p.photoFallback||headshotFallback(p.mlbId), s=p.stats, k=p.skills;
+ const pit=isPitcher(p), photo=p.photoSource==='unavailable'?null:(p.photo||headshot(p.mlbId)), alt=p.photoFallback||headshotFallback(p.mlbId), s=p.stats, k=p.skills;
  const bars=pit?[['구위',k.stuff],['제구',k.command],['무브먼트',k.movement],['스태미나',k.stamina]]:[['컨택',k.contact],['파워',k.power],['선구안',k.discipline],['주력',k.speed],['수비',k.fielding]];
  const game=pit?[['ERA',gameStat(p)],['IP',innings(p)],['K',s.KA]]:[['AVG',gameStat(p)],['HR',s.HR],['OPS',s.PA?decimal(ops(p)):'—']];
  const pitches=pit?(p.pitchArsenal?.length?p.pitchArsenal.map(x=>[pitchTypes[x.type]?.name,Number(x.mph).toFixed(1)]):(p.repertoire||[]).map(i=>[pitchTypes[i]?.name,Math.round((k.velocity||0)+(pitchTypes[i]?.speed||0))])):[];

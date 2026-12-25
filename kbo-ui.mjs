@@ -1,11 +1,11 @@
-import {KBO_LOGO_FALLBACKS} from './kbo-official.mjs?v=0.10.0';
-import {KBO_CLUBS,KBO_RULES,createKboLeague,kboSaves,saveKbo,loadKbo,deleteKbo,kboDate,kboStandings,advanceKbo,completeKboPlayoffs,openKboDraft,pickKboDraft,autoKboDraft,nextKboSeason,payroll,quota,swapKbo,autoKboRoster,signKbo,quoteKbo,postKbo,acceptKboPosting,cancelPosting,KBO_LOGOS,releaseKbo,tradeKbo,isArm,battingAverage,ops,era} from './kbo-franchise.mjs?v=0.10.0';
-import {futuresStandings} from './kbo-futures.mjs?v=0.10.0';
-import {postingEligible} from './kbo-office.mjs?v=0.10.0';
+import {KBO_LOGO_FALLBACKS} from './kbo-official.mjs?v=0.10.1';
+import {KBO_CLUBS,KBO_RULES,createKboLeague,kboSaves,saveKbo,loadKbo,deleteKbo,kboDate,kboStandings,advanceKbo,completeKboPlayoffs,openKboDraft,pickKboDraft,autoKboDraft,nextKboSeason,payroll,quota,swapKbo,autoKboRoster,signKbo,quoteKbo,postKbo,acceptKboPosting,cancelPosting,KBO_LOGOS,releaseKbo,tradeKbo,isArm,battingAverage,ops,era} from './kbo-franchise.mjs?v=0.10.1';
+import {futuresStandings} from './kbo-futures.mjs?v=0.10.1';
+import {postingEligible} from './kbo-office.mjs?v=0.10.1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(text,id,cls='',disabled=false)=>'<button type="button" class="kb-btn '+cls+'" data-bd-action="kb:'+id+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
 const team=id=>KBO_CLUBS[id],money=n=>(n/100).toFixed(2)+'억',fmt=n=>Number(n).toFixed(3).replace(/^0\./,'.'),tag=p=>p.quota==='foreign'?'외국인':p.quota==='asia'?'아시아':p.realName===false?'가상':'국내';
-const portrait=(p,large=false)=>'<span class="kb-portrait '+(large?'large':'')+'"><span>'+esc(p.name.slice(0,2))+'</span>'+(p.photo?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(p.photo)+'" alt="" data-visual-image data-fallback="'+esc(p.photoFallback||'')+'">':'')+'</span>';
+const portrait=(p,large=false)=>{const src=large?p.photo:(p.photoSmall||p.photo),fallback=large?p.photoFallback:(p.photoSmallFallback||p.photoFallback);return '<span class="kb-portrait '+(large?'large':'')+'"><span>'+esc(p.name.slice(0,2))+'</span>'+(src?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(src)+'" alt="" data-visual-image data-fallback="'+esc(fallback||'')+'">':'')+'</span>';};
 const name=p=>portrait(p)+esc(p.name)+(p.quota==='domestic'?'':' <small class="kb-tag">'+tag(p)+'</small>');
 const emblem=t=>'<span class="kb-emblem" style="--kb-team:'+t.color+'"><span>'+esc(t.abbr)+'</span>'+(KBO_LOGOS[t.abbr]?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(KBO_LOGOS[t.abbr])+'" data-visual-image data-fallback="'+esc(KBO_LOGO_FALLBACKS[t.abbr]||'')+'">':'')+'</span>';
 const lookup=(t,id)=>[...t.roster,...t.reserve].find(p=>p.id===id);

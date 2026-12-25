@@ -35,7 +35,7 @@ globalThis.fetch=async url=>{
  if(u.protocol==='file:')return new Response(fs.readFileSync(u));
  cdnRequests.push(String(url));return new Response(null,{status:404});
 };
-const {preloadPhotos,photoURL,photoMissing,requestPhoto,minorPhoto}=await import('./photo-cache.mjs?v=0.10.0');
+const {preloadPhotos,photoURL,photoMissing,requestPhoto,minorPhoto}=await import('./photo-cache.mjs?v=0.10.1');
 const m=await preloadPhotos(ids,()=>{},{priority:true,group:'mlb'});assert.equal(m.ok,ids.filter(id=>known.has(id)).length);assert.equal(m.missing.length,ids.length-m.ok);
 const r=await preloadPhotos(reserve,()=>{},{group:'reserve'});assert.equal(r.ok,reserve.filter(id=>known.has(id)).length);
 cdnRequests=[];

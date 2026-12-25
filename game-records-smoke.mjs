@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague,simulateGame,random,advanceDay,isPitcher} from './engine.mjs?v=0.10.0';
-import {swapPitchers} from './club-management.mjs?v=0.10.0';
-import {extraStats,estimatedWAR,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.10.0';
+import {createLeague,simulateGame,random,advanceDay,isPitcher} from './engine.mjs?v=0.10.1';
+import {swapPitchers} from './club-management.mjs?v=0.10.1';
+import {extraStats,estimatedWAR,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.10.1';
 const data=JSON.parse(gunzipSync(readFileSync(new URL('./data/mlb-roster-2026.json.gz',import.meta.url))));
 const league=createLeague(2027,25,data),home=league.teams[25],away=league.teams[24];
 const r=random(777),sum=(xs,k)=>xs.reduce((v,x)=>v+x[k],0);

@@ -1,4 +1,4 @@
-import {dateAt,isPitcher,battingAverage,ops,era} from './engine.mjs?v=0.10.0';
+import {dateAt,isPitcher,battingAverage,ops,era} from './engine.mjs?v=0.10.1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=86400000;
 const dayIndex=(d,year)=>Math.round((d.getTime()-Date.parse(dateAt(0,year)+'T00:00:00Z'))/DAY);

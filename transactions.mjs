@@ -1,17 +1,17 @@
-import {recordManagerSeason,managerCanAdvance,beginManagerSeason} from './manager-career.mjs?v=0.10.0';
-import {autoKboRoster,acceptKboPosting} from './kbo-franchise.mjs?v=0.10.0';
-import {postingEligible,recordOffice} from './kbo-office.mjs?v=0.10.0';
-import {finishKboYear,rollKboYear,onNewUniverseYear,isKboControl,refreshKboMLBMarket} from './universe.mjs?v=0.10.0';
-import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.10.0';
-import {worldTick,worldPostingCandidates,WORLD_RULES} from './world-leagues.mjs?v=0.10.0';
-import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.10.0';
-import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.10.0';
+import {recordManagerSeason,managerCanAdvance,beginManagerSeason} from './manager-career.mjs?v=0.10.1';
+import {autoKboRoster,acceptKboPosting} from './kbo-franchise.mjs?v=0.10.1';
+import {postingEligible,recordOffice} from './kbo-office.mjs?v=0.10.1';
+import {finishKboYear,rollKboYear,onNewUniverseYear,isKboControl,refreshKboMLBMarket} from './universe.mjs?v=0.10.1';
+import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.10.1';
+import {worldTick,worldPostingCandidates,WORLD_RULES} from './world-leagues.mjs?v=0.10.1';
+import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.10.1';
+import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.10.1';
 // BD27 franchise economy. 2022–26 rules carried forward until the next CBA is known.
 // All financial amounts are integer USD; no hard league salary cap.
-import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.10.0';
-import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.10.0';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.10.0';
-import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.10.0';
+import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.10.1';
+import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.10.1';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.10.1';
+import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.10.1';
 export const MIN=780000, CBT=244000000; // 2026 CBA baseline
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n)), integer=n=>Number.isSafeInteger(n)&&n>=0;
 const round=n=>Math.round(n/50000)*50000;
@@ -177,7 +177,7 @@ export function signWorldPosting(l,key,id){
  if(count40(t)>=40)return fail('40인 로스터 공간이 필요합니다.');
  if(!affordable(l,t,x.annual+x.fee))return fail('연봉 및 포스팅 비용 예산이 부족합니다.');
  let src=null;if(x.kboPlayerId){const k=l.kbo,kt=k.teams[x.club];src=[...kt.roster,...kt.reserve].find(p=>p.id===x.kboPlayerId);if(!src||!postingEligible(k,kt,src))return fail('KBO 포스팅 조건이 충족되지 않습니다.');kt.roster=kt.roster.filter(p=>p!==src);kt.reserve=kt.reserve.filter(p=>p!==src);kt.cash+=Math.round(x.fee*1400/1e6);src.abroad={from:kt.id,league:'MLB',club:clubCode(t),start:l.season+1,years:x.years,annual:x.annual,fee:x.fee,linkedMLB:true};k.office.abroad.push(src);k.office.postings.push({id:src.id,name:src.name,year:k.season,team:kt.id,destination:'MLB',offers:[],status:'signed'});autoKboRoster(kt);recordOffice(k,src.name+' → MLB '+clubCode(t),'posting');}
- const p=newPlayer(l,x.pos,x.ovr,x.potential,x.age,x.name);if(src){Object.assign(p,{kboId:src.kboId,photo:src.photo,photoFallback:src.photoFallback,fromKboId:src.id,primaryPos:src.primaryPos||src.pos,positions:[...(src.positions||[])],hand:src.hand,skills:{...src.skills},repertoire:[...(src.repertoire||[])],pitchArsenal:src.pitchArsenal?structuredClone(src.pitchArsenal):undefined,pitchSource:src.pitchSource,photoQuality:src.photoQuality,ovr:src.ovr,potential:src.potential});src.abroad.mlbPlayerId=p.id;}p.ageKnown=true;p.originLeague=key;p.worldPosting={id:x.id,league:key,club:WORLD_RULES[key].clubs[x.club][0],fee:x.fee,year:l.season+1};
+ const p=newPlayer(l,x.pos,x.ovr,x.potential,x.age,x.name);if(src){Object.assign(p,{kboId:src.kboId,photoKboId:src.photoKboId,photoMlbId:src.photoMlbId,photo:src.photo,photoFallback:src.photoFallback,photoSmall:src.photoSmall,photoSmallFallback:src.photoSmallFallback,photoSource:src.photoSource,photoQuality:src.photoQuality,photoWidth:src.photoWidth,photoHeight:src.photoHeight,fromKboId:src.id,primaryPos:src.primaryPos||src.pos,positions:[...(src.positions||[])],hand:src.hand,skills:{...src.skills},repertoire:[...(src.repertoire||[])],pitchArsenal:src.pitchArsenal?structuredClone(src.pitchArsenal):undefined,pitchSource:src.pitchSource,photoQuality:src.photoQuality,ovr:src.ovr,potential:src.potential});src.abroad.mlbPlayerId=p.id;}p.ageKnown=true;p.originLeague=key;p.worldPosting={id:x.id,league:key,club:WORLD_RULES[key].clubs[x.club][0],fee:x.fee,year:l.season+1};
  deal(p,l.season+1,x.years,x.annual,'');p.teamSince=l.season+1;t.cashBalance=(t.cashBalance||0)-x.fee;add(t,p);reconcile(t);
  l.market.worldPosting??=[];l.market.worldPosting.push({...p.worldPosting,name:p.name,team:t.id,playerId:p.id});l.market.worldPosting=l.market.worldPosting.slice(-250);
  log(l,'POSTING SIGN',p.name+' · '+key+' → '+clubCode(t)+' · '+x.years+'Y / '+dollars(x.years*x.annual)+' · FEE '+dollars(x.fee));return {ok:true,reason:'포스팅 계약 완료 · 이적료 '+dollars(x.fee),player:p};
@@ -191,7 +191,7 @@ export function acceptUniversePosting(l,id,index){
  const t=l.teams.find(t=>clubCode(t)===o.club||(o.club==='ARI'&&clubCode(t)==='AZ'));
  if(!t||count40(t)>=40||!affordable(l,t,o.annual+o.fee))throw Error('해당 MLB 구단의 40인 로스터 또는 예산이 부족합니다.');
  const src=acceptKboPosting(k,id,index),ovr=src.ovr,p=newPlayer(l,src.pos,ovr,src.potential,src.age,src.name);
- Object.assign(p,{originLeague:'KBO',kboId:src.kboId,photo:src.photo,photoFallback:src.photoFallback,fromKboId:src.id,primaryPos:src.primaryPos||src.pos,positions:[...(src.positions||[])],hand:src.hand,skills:{...src.skills},repertoire:[...(src.repertoire||[])],pitchArsenal:src.pitchArsenal?structuredClone(src.pitchArsenal):undefined,pitchSource:src.pitchSource,photoQuality:src.photoQuality,ovr:src.ovr,potential:src.potential,ageKnown:true});
+ Object.assign(p,{originLeague:'KBO',kboId:src.kboId,photoKboId:src.photoKboId,photoMlbId:src.photoMlbId,photo:src.photo,photoFallback:src.photoFallback,photoSmall:src.photoSmall,photoSmallFallback:src.photoSmallFallback,photoSource:src.photoSource,photoQuality:src.photoQuality,photoWidth:src.photoWidth,photoHeight:src.photoHeight,fromKboId:src.id,primaryPos:src.primaryPos||src.pos,positions:[...(src.positions||[])],hand:src.hand,skills:{...src.skills},repertoire:[...(src.repertoire||[])],pitchArsenal:src.pitchArsenal?structuredClone(src.pitchArsenal):undefined,pitchSource:src.pitchSource,photoQuality:src.photoQuality,ovr:src.ovr,potential:src.potential,ageKnown:true});
  deal(p,l.season+1,o.years,o.annual,'');p.teamSince=l.season+1;t.cashBalance=(t.cashBalance||0)-o.fee;add(t,p);reconcile(t);
  src.abroad.linkedMLB=true;src.abroad.mlbPlayerId=p.id;log(l,'POSTING SIGN',p.name+' · KBO → '+clubCode(t));return p;
 }

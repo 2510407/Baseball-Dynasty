@@ -1,10 +1,10 @@
-import {individualDevelopment} from './life-ui.mjs?v=0.10.0';
-import {injuryLabel} from './franchise-life.mjs?v=0.10.0';
-import {portraitAttrs} from './photo-cache.mjs?v=0.10.0';
-import {contractInfo,dollars} from './transactions.mjs?v=0.10.0';
-import {estimatedWAR} from './game-records.mjs?v=0.10.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.0';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.10.0';
+import {individualDevelopment} from './life-ui.mjs?v=0.10.1';
+import {injuryLabel} from './franchise-life.mjs?v=0.10.1';
+import {portraitAttrs} from './photo-cache.mjs?v=0.10.1';
+import {contractInfo,dollars} from './transactions.mjs?v=0.10.1';
+import {estimatedWAR} from './game-records.mjs?v=0.10.1';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.1';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.10.1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
@@ -34,7 +34,7 @@ function velocityPanel(p){
 }
 
 export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recordingSince='',season=2027}){
- const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=p.photo||headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo ${p.photoQuality==='official'?'bd-photo-original-small':''}" data-visual-image data-fallback="${esc(p.photoFallback||headshotFallback(p.mlbId))}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`:'';
+ const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=p.photoSource==='unavailable'?null:(p.photo||headshot(p.mlbId)),photoHtml=photo?`<img class="bd-player-photo ${p.photoQuality==='official'?'bd-photo-original-small':''}" data-visual-image data-fallback="${esc(p.photoFallback||headshotFallback(p.mlbId))}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`:'';
  const displayPos=p.originalPos==='TWP'?'TWP':p.primaryPos==='P'?p.pos:p.primaryPos||p.pos;
  const tier=p.ovr>=90?'diamond':p.ovr>=80?'gold':p.ovr>=70?'silver':p.ovr>=60?'bronze':'black';
  const secondary=(p.positions||[]).filter(x=>x!==p.primaryPos&&x!=='P').join(', ');

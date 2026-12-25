@@ -1,7 +1,7 @@
 // The OVR scale is shared with MLB. KBO statistics are translated *before*
 // applying MLB-style tools/quality weights; league-local ranks are not OVRs.
-import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.10.0';
-import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.10.0';
+import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.10.1';
+import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.10.1';
 export const KBO_RATING_REVISION=2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),round=(x,a=25,b=99)=>Math.round(clamp(x,a,b)),arm=p=>['SP','RP'].includes(p.pos);
 const skills=x=>round(65+(x-65)*1.24),norm=x=>round(65+(x-65)*1.08);
@@ -31,6 +31,7 @@ function attach(p,d,initial){
  if(d.birth){p.birth=d.birth;if(initial&&p.ageEstimated){p.age=2027-Number(d.birth.slice(0,4));p.ageEstimated=false;}}
  if(d.registration){p.registrationPosition=d.registration;const hand=arm(p)?d.registration.match(/([우좌])투/):d.registration.match(/([우좌양])타/);if(hand)p.hand=hand[1]==='좌'?'L':hand[1]==='양'?'S':'R';}
  if(d.history[2026])p.real2026={...d.history[2026]};
+ if(p.photoSource==='club'||p.photoSource==='naver')return;
  const hi=KBO_HI_PORTRAITS[d.id],official='https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/';
  const low=[2026,2025,2024].map(y=>official+y+'/'+d.id+'.jpg');
  if(hi){p.photo=hi;p.photoFallback=low.join('|');p.photoQuality='high';}

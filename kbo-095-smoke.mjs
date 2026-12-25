@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague} from './engine.mjs?v=0.10.0';
-import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason} from './kbo-franchise.mjs?v=0.10.0';
-import {setFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.10.0';
-import {upgradeTransactions} from './transactions.mjs?v=0.10.0';
-import {worldPostingCandidates} from './world-leagues.mjs?v=0.10.0';
+import {createLeague} from './engine.mjs?v=0.10.1';
+import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason} from './kbo-franchise.mjs?v=0.10.1';
+import {setFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.10.1';
+import {upgradeTransactions} from './transactions.mjs?v=0.10.1';
+import {worldPostingCandidates} from './world-leagues.mjs?v=0.10.1';
 const manifest=JSON.parse(readFileSync('data/farm-2026.json'));setFarmSnapshot({...manifest,registry:JSON.parse(readFileSync('data/reserve-photo-ids.json')),teams:manifest.parts.flatMap(p=>JSON.parse(gunzipSync(readFileSync('data/'+p))))});
 const mlb=createLeague(2027,0,JSON.parse(gunzipSync(readFileSync('data/mlb-roster-2026.json.gz'))));upgradeTransactions(mlb);upgradeFarm(mlb);
 const k=createKboLeague(2027),pitch=p=>['SP','RP'].includes(p.pos),mean=ps=>ps.reduce((s,p)=>s+p.ovr,0)/ps.length;

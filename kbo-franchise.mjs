@@ -1,15 +1,16 @@
-import {applyGlobalKboRatings,KBO_RATING_REVISION} from './kbo-global-ratings.mjs?v=0.10.0';
-import {applyKboPortraits} from './kbo-portraits.mjs?v=0.10.0';
-import {random,emptyStats,simulateGame,battingAverage,ops,era} from './engine.mjs?v=0.10.0';
-import {ensureClubManagement,fieldPositions,fitsPosition,swapBatters,swapPitchers} from './club-management.mjs?v=0.10.0';
-import {WORLD_RULES} from './world-leagues.mjs?v=0.10.0';
-import {freeAgentSnapshot} from './contracts-data.mjs?v=0.10.0';
-import {KBO_DATA,KNOWN_BIRTH,POSITION_OVERRIDES} from './kbo-data.mjs?v=0.10.0';
-import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.0';
-import {officialRecord,applyKboRecord,KBO_OFFICIAL_RECORDS,KBO_LOGOS} from './kbo-ratings.mjs?v=0.10.0';
-import {WINTER_DATE,DOMESTIC_DEALS,WINTER_MOVES,UNSIGNED_FA,FOREIGN_DEALS} from './kbo-winter-data.mjs?v=0.10.0';
-import {ensureFutures,advanceFutures,archiveFutures,makeFutures,futuresDevelopment,archiveFuturesPlayer} from './kbo-futures.mjs?v=0.10.0';
-import {ensureOffice,creditService,prepareFA,compensationQuote,settleFA,canPay,recordOffice,rolloverAbroad,postPlayer,acceptPosting,cancelPosting} from './kbo-office.mjs?v=0.10.0';
+import {applyGlobalKboRatings,KBO_RATING_REVISION} from './kbo-global-ratings.mjs?v=0.10.1';
+import {upgradeKboCutouts,KBO_PHOTO_REVISION} from './kbo-cutouts.mjs?v=0.10.1';
+import {applyKboPortraits} from './kbo-portraits.mjs?v=0.10.1';
+import {random,emptyStats,simulateGame,battingAverage,ops,era} from './engine.mjs?v=0.10.1';
+import {ensureClubManagement,fieldPositions,fitsPosition,swapBatters,swapPitchers} from './club-management.mjs?v=0.10.1';
+import {WORLD_RULES} from './world-leagues.mjs?v=0.10.1';
+import {freeAgentSnapshot} from './contracts-data.mjs?v=0.10.1';
+import {KBO_DATA,KNOWN_BIRTH,POSITION_OVERRIDES} from './kbo-data.mjs?v=0.10.1';
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.1';
+import {officialRecord,applyKboRecord,KBO_OFFICIAL_RECORDS,KBO_LOGOS} from './kbo-ratings.mjs?v=0.10.1';
+import {WINTER_DATE,DOMESTIC_DEALS,WINTER_MOVES,UNSIGNED_FA,FOREIGN_DEALS} from './kbo-winter-data.mjs?v=0.10.1';
+import {ensureFutures,advanceFutures,archiveFutures,makeFutures,futuresDevelopment,archiveFuturesPlayer} from './kbo-futures.mjs?v=0.10.1';
+import {ensureOffice,creditService,prepareFA,compensationQuote,settleFA,canPay,recordOffice,rolloverAbroad,postPlayer,acceptPosting,cancelPosting} from './kbo-office.mjs?v=0.10.1';
 export {KBO_LOGOS,compensationQuote,cancelPosting};
 export const KBO_RULES=Object.freeze({maxInnings:11,ghostRunner:false,allowTie:true,active:29,gameRoster:27,organization:68,foreign:3,asia:1,minSalary:30,usdToKrw:1400}); // salary unit: million KRW
 export const KBO_CLUBS=WORLD_RULES.KBO.clubs.map(([abbr,name,city,color],id)=>({id,abbr,name,city,color}));
@@ -63,7 +64,7 @@ export function createKboLeague(seed=Date.now(),userTeam=0,unlimited=false){
   autoKboRoster(t);t.budget=Math.ceil((payroll(t)+2500)/500)*500;return t;
  });
  const l={schema:'bd27-kbo-1',season:2027,userTeam,seed:seed>>>0,rng:r.state(),day:0,recordVersion:2,recordingSinceDay:0,teams,schedule:kboSchedule(),rules:{...KBO_RULES},unlimited,phase:'season',history:[],news:[],freeAgents:[],nextId:200000,retired:[],lastGame:null};
- applyWinter(l);importMarket(l);applyKboPortraits(l,true);applyGlobalKboRatings(l,{initial:true});for(const t of l.teams)autoKboRoster(t);ensureOffice(l);ensureFutures(l);return l;
+ applyWinter(l);importMarket(l);applyKboPortraits(l,true);applyGlobalKboRatings(l,{initial:true});upgradeKboCutouts(l);for(const t of l.teams)autoKboRoster(t);ensureOffice(l);ensureFutures(l);return l;
 }
 // Update the new-career 2027 opening roster only. Existing saves keep their own timelines.
 function applyWinter(l){
@@ -100,7 +101,7 @@ export function upgradeKboLeague(l){
   for(const p of l.freeAgents)if(p.realName&&p.id>=100000&&p.id<110000)applyKboRecord(p,officialRecord(KBO_CLUBS[Math.floor((p.id-100000)/1000)]?.abbr,p.name));
   l.dataRevision=2;l.rosterData={date:WINTER_DATE,description:'이전 세이브 · 기존 선수단/계약 유지, 확인 가능한 공식 데이터만 연결'};
  }
- if(!l.photoRevision)applyKboPortraits(l);if(l.ratingRevision!==KBO_RATING_REVISION){const pristine=l.season===2027&&l.day===0;applyGlobalKboRatings(l,{initial:pristine});}ensureOffice(l);ensureFutures(l);return l;
+ if(!l.photoRevision)applyKboPortraits(l);if(l.ratingRevision!==KBO_RATING_REVISION){const pristine=l.season===2027&&l.day===0;applyGlobalKboRatings(l,{initial:pristine});}ensureOffice(l);if(l.photoRevision!==KBO_PHOTO_REVISION)upgradeKboCutouts(l);ensureFutures(l);return l;
 }
 export function postKbo(l,id,destination){const d=postPlayer(l,id,destination);news(l,d.name+' '+destination+' 포스팅 · '+d.offers.length+'개 제안');return d;}
 export function acceptKboPosting(l,id,index){const p=acceptPosting(l,id,index,autoKboRoster);news(l,p.name+' '+p.abroad.league+' '+p.abroad.club+' 이적');return p;}

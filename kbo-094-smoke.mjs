@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague} from './engine.mjs?v=0.10.0';
-import {createKboLeague,upgradeKboLeague,KBO_CLUBS} from './kbo-franchise.mjs?v=0.10.0';
-import {KBO_LOGOS,KBO_VECTOR_SOURCE} from './kbo-official.mjs?v=0.10.0';
-import {worldPostingCandidates} from './world-leagues.mjs?v=0.10.0';
-import {careerScreen} from './franchise-start.mjs?v=0.10.0';
-import {displayTeam,logoMarkup} from './visual-pack.mjs?v=0.10.0';
-import {KBO_VERIFIED} from './kbo-verified-data.mjs?v=0.10.0';
+import {createLeague} from './engine.mjs?v=0.10.1';
+import {createKboLeague,upgradeKboLeague,KBO_CLUBS} from './kbo-franchise.mjs?v=0.10.1';
+import {KBO_LOGOS,KBO_VECTOR_SOURCE} from './kbo-official.mjs?v=0.10.1';
+import {worldPostingCandidates} from './world-leagues.mjs?v=0.10.1';
+import {careerScreen} from './franchise-start.mjs?v=0.10.1';
+import {displayTeam,logoMarkup} from './visual-pack.mjs?v=0.10.1';
+import {KBO_VERIFIED} from './kbo-verified-data.mjs?v=0.10.1';
 const k=createKboLeague(2027),players=k.teams.flatMap(t=>[...t.roster,...t.reserve]),jung=players.find(p=>p.name==='정은원');
 assert.equal(jung.pos,'2B');assert.equal(jung.kboId,68743);assert(jung.positions.includes('2B'));assert(!jung.positions.includes('1B'));
 assert.equal(players.length,521);assert(players.filter(p=>p.ratingSource?.includes('translated')).length>=400);
-assert(players.filter(p=>p.photoQuality==='high').length>=125);assert(players.filter(p=>p.photo).length>=500);
+assert(players.filter(p=>['club','naver','mlb'].includes(p.photoSource)).length>=510);assert(players.filter(p=>p.photo).length>=500);
 assert(players.every(p=>p.ovr<=p.potential));assert(players.filter(p=>p.pos==='IF'||p.pos==='OF').every(p=>p.positionSource.includes('unverified')));
 assert.equal(new Set(players.filter(p=>p.kboId).map(p=>p.kboId)).size,players.filter(p=>p.kboId).length);
 for(const t of KBO_CLUBS){const mark=readFileSync(KBO_LOGOS[t.abbr],'utf8');assert(mark.includes('<svg'));assert(KBO_VECTOR_SOURCE[t.abbr].startsWith('https://'));}

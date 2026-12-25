@@ -1,6 +1,6 @@
 // Official portraits: packaged MLB images first, persistent browser cache second,
 // verified network/image fallback last. A response is ready only when it decodes.
-import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs?v=0.10.0';
+import {PLAYER_PHOTO_IDS} from './player-photo-map.mjs?v=0.10.1';
 const urls=new Map(),unavailable=new Set(),inflight=new Map(),missingKnown=new Set(),lastFailure=new Map(),groupById=new Map();
 export const photoMissing=id=>unavailable.has(Number(id));
 export const photoURL=id=>urls.get(Number(id))||'';
@@ -142,7 +142,7 @@ function pumpVisible(){while(visibleWorkers<4&&visibleQueue.length){const {id,re
  (async()=>{await metadata();const cache=await cacheOpen('bd27-portraits-v2');let result=await one(id,{cache,priority:true,group:groupById.get(id)||'view'});if(result==='deferred')result=await one(id,{cache,priority:true,group:groupById.get(id)||'view'});return photoURL(id);})().catch(()=> '').then(resolve).finally(()=>{visibleWorkers--;visiblePending.delete(id);pumpVisible();});
 }}
 export function portraitAttrs(p,cl){
- const id=Number(p?.mlbId);if(!Number.isInteger(id)||id<=0)return '';
+ const id=Number(p?.mlbId);if(p?.photoSource==='club'||p?.photoSource==='naver'||p?.photoSource==='mlb'||p?.photoSource==='unavailable'||!Number.isInteger(id)||id<=0)return '';
  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  return ' data-photo-id="'+id+'" data-photo-class="'+escape(cl)+'" data-photo-name="'+escape(p.name)+'"';
 }
