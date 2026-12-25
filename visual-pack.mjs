@@ -1,5 +1,6 @@
 // The default MLB visual theme and optional custom themes are display-only.
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.2';
+import {KBO_LOGOS,KBO_OFFICIAL_RECORDS} from './kbo-official.mjs?v=0.9.3';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.9.3';
 // Earlier versions stored the manually installed MLB package as a custom theme.
 // Start the new optional-override namespace empty; leave the old data untouched.
 const KEY='bd27-custom-visuals-v2';
@@ -34,7 +35,10 @@ try{const raw=JSON.parse(globalThis.localStorage?.getItem(KEY)||'null');if(raw?.
 function persist(){try{globalThis.localStorage.setItem(KEY,JSON.stringify(state));storageError=false;}catch{storageError=true;}}
 export function visualState(){return {...state,usingDefault:!(state.enabled&&state.pack),storageError};}
 export function activeVisualPack(){return state.enabled&&state.pack?state.pack:defaultPack;}
-export function displayTeam(t){return {...t,...(activeVisualPack()?.teams[t.id]||{})};}
+export function displayTeam(t){
+ if(t.league==='KBO'){const top=KBO_OFFICIAL_RECORDS.find(p=>p.team===t.abbr&&p.photo);return {...t,logo:KBO_LOGOS[t.abbr],portrait:top?.photo,playerName:top?.name,portraitType:'portrait'};}
+ return {...t,...(activeVisualPack()?.teams[t.id]||{})};
+}
 export function installVisualPack(raw){const pack=validateVisualPack(raw);state={pack,enabled:true};persist();return visualState();}
 export function toggleVisualPack(){if(state.pack){state={...state,enabled:!state.enabled};persist();}return visualState();}
 export function removeVisualPack(){state={pack:null,enabled:false};persist();return visualState();}
@@ -47,7 +51,7 @@ export function portraitMarkup(t,cl=''){return visualImage(t.portrait,t.playerNa
 export function bindVisualImages(root){
  root.addEventListener('error',e=>{
   const img=e.target;if(!img?.hasAttribute?.('data-visual-image'))return;
-  if(img.dataset.fallback){const next=img.dataset.fallback;img.dataset.fallback='';img.classList?.remove('bd-action-photo');img.src=next;return;}
+  if(img.dataset.fallback){const [next,...rest]=img.dataset.fallback.split('|');img.dataset.fallback=rest.join('|');img.classList?.remove('bd-action-photo');img.src=next;return;}
   img.hidden=true;
  },true);
 }

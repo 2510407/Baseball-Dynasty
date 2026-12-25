@@ -2,6 +2,15 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.9.3 — Unified Franchise World
+
+- 단일 프랜차이즈 진입, MLB 30개 / KBO 10개 구단 선택. 두 리그의 선수단·일정·경기 기록·포스트시즌·드래프트·시즌 넘김이 동일 세이브에서 진행됩니다. 직접 운영할 구단은 하나입니다.
+- 공통 홈 / 로스터 / 라인업 / 로테이션 / 달력 / 리더보드 / 경기 센터 / 선수 프로필. 로스터와 순위, 리더보드에서 MLB/KBO를 전환합니다. KBO의 쿼터, 계약, 퓨처스, 포스팅은 리그 고유 패널을 사용합니다.
+- KBO 등록 ID를 공식 선수 페이지와 대조하여 355명 추가 확인. 기존 등록 정보와 합쳐 새 KBO 선수단 521명 중 435명 사진 연결(MLB 공식 ID 3명 포함). 공식 CDN 연도별 대체 경로, 실패 시 이니셜을 표시합니다. 원격 이미지 실제 응답 여부는 브라우저/시점에 따라 달라집니다.
+- MLB FA의 KBO 계약 시 MLB 자유계약 풀에서 제거. 실제 커리어 KBO 포스팅 후보는 원소속 구단에서 해외 진출 처리, MLB 로스터 계약/이적료와 연결됩니다. NPB는 간소화 시뮬레이션 및 가상 포스팅으로 유지합니다. 초기 현실 로스터 스냅샷의 중복과 해외 진출 이후 복귀/은퇴 추적, KBO 부상·코치 등은 후속 개선 대상입니다.
+- 기존 MLB 세이브에 현재 시즌 KBO를 추가하고, 독립 KBO 저장은 새 통합 저장으로 변환하며 기존 저장은 복구용으로 보존합니다. 이전에 없었던 상대 리그의 과거 시즌 기록은 재구성하지 않습니다. KBO 날짜는 공통 개막일로 정렬됩니다.
+- 검사: `node universe-smoke.mjs`, `node launcher-smoke.mjs`, `node roster-ui-smoke.mjs`, `node kbo-092-smoke.mjs 1`.
+
 ## v0.9.2 — KBO Futures / Free Agency / International Posting
 
 - 2026 KBO 공식 기록실의 92명 프로필·성적·연봉 데이터, 확인된 선수 사진 URL 90개 및 10구단 엠블럼 연결. 실제 새 커리어에 남아 있는 선수만 연결되며 외부 이미지 실패 시 문자 대체 표시. [타자 기록](https://www.koreabaseball.com/Record/Player/HitterBasic/Basic1.aspx), [투수 기록](https://www.koreabaseball.com/Record/Player/PitcherBasic/Basic1.aspx).

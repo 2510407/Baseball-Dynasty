@@ -1,5 +1,7 @@
-import {compactFarmSave,expandFarmSave} from './farm.mjs?v=0.9.2';
-import {encodeSave,decodeSave} from './save-codec.mjs?v=0.9.2';
+import {kboSaves,loadKbo,deleteKbo} from './kbo-franchise.mjs?v=0.9.3';
+import {controlledLeague,isKboControl} from './universe.mjs?v=0.9.3';
+import {compactFarmSave,expandFarmSave} from './farm.mjs?v=0.9.3';
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.9.3';
 // Each career occupies a separate localStorage key; the old single-slot save is kept in place.
 const PREFIX='bd27-franchise-slot-v2:', LEGACY='bd27-save-v1';
 // Large saves use browser IndexedDB rather than its small localStorage quota.
@@ -45,14 +47,17 @@ function read(id,expand=true){
  const raw=rawFor(id);if(!raw)return null;
  try{const data=JSON.parse(decodeSave(raw));const league=id==='legacy'?data:data?.league;if(!validLeague(league))return null;if(expand)expandFarmSave(league);return {id,league,createdAt:id==='legacy'?0:Number(data.createdAt)||0,updatedAt:id==='legacy'?Number(league.savedAt)||0:Number(data.updatedAt)||0};}catch{return null;}
 }
-const summary=({id,league,createdAt,updatedAt})=>({id,teamId:league.userTeam,season:league.season,day:league.day,W:league.teams[league.userTeam].W,L:league.teams[league.userTeam].L,options:careerOptions(league.options),rosterData:league.rosterData||null,createdAt,updatedAt});
+const summary=({id,league,createdAt,updatedAt})=>{const active=controlledLeague(league),t=active.teams[active.userTeam];return {id,league:isKboControl(league)?'KBO':'MLB',teamId:active.userTeam,season:league.season,day:league.day,W:t.W,L:t.L,T:t.T||0,options:careerOptions(league.options),rosterData:league.rosterData||null,legacyKboKey:league.universe?.legacyKboKey||null,createdAt,updatedAt};};
+export const isLegacyKboSlot=id=>typeof id==='string'&&id.startsWith('kbo-legacy-');
+export const legacyKboKey=id=>id.slice('kbo-legacy-'.length);
+
 function metadata(id){
  const raw=rawFor(id);if(!raw){metaCache.delete(id);return null;}const cached=metaCache.get(id);if(cached?.raw===raw)return cached;
  const slot=read(id,false);if(!slot)return null;const l=slot.league,teams=[l.teams[l.userTeam],...l.teams.filter(t=>t.id!==l.userTeam)],active=teams.flatMap(t=>t.roster.map(p=>p.mlbId)).filter(n=>Number.isInteger(n)&&n>0),m={raw,summary:summary(slot),active};metaCache.set(id,m);return m;
 }
 export function listSaves(){
  const ids=new Set(['legacy',...dbCache.keys()]);try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(PREFIX))ids.add(k.slice(PREFIX.length));}}catch{}
- return [...ids].map(id=>metadata(id)?.summary).filter(Boolean).sort((a,b)=>b.updatedAt-a.updatedAt||b.createdAt-a.createdAt||a.id.localeCompare(b.id));
+ const current=[...ids].map(id=>metadata(id)?.summary).filter(Boolean),migrated=new Set(current.map(x=>x.legacyKboKey).filter(Boolean));try{for(const s of kboSaves())if(!migrated.has(s.key))current.push({id:'kbo-legacy-'+s.key,league:'KBO',teamId:s.team,season:s.season,day:s.day,W:s.W,L:s.L,T:s.T,options:careerOptions(),rosterData:{type:'kbo'},createdAt:0,updatedAt:0});}catch{}return current.sort((a,b)=>b.updatedAt-a.updatedAt||b.createdAt-a.createdAt||a.id.localeCompare(b.id));
 }
 export function savedActivePhotoIds(){return [...new Set(listSaves().flatMap(s=>metadata(s.id)?.active||[]))];}
 export function loadSave(id){const slot=read(id);if(!slot)throw Error('저장 데이터를 읽을 수 없습니다.');slot.league.options=careerOptions(slot.league.options);return slot.league;}
@@ -85,6 +90,7 @@ export function createSave(league){
 // Delete one existing slot only, after exact explicit user confirmation.
 export function deleteSave(id,confirmation){
  if(confirmation!=='삭제')throw Error('삭제하려면 “삭제”를 정확히 입력하세요.');
+ if(isLegacyKboSlot(id)){deleteKbo(legacyKboKey(id),confirmation);return true;}
  if(!validId(id)||!read(id,false))throw Error('삭제할 저장 데이터를 찾을 수 없습니다.');
  const key=id==='legacy'?LEGACY:PREFIX+id;
  if(careerDB&&dbCache.has(id)){return new Promise((resolve,reject)=>{try{const tx=careerDB.transaction('slots','readwrite');tx.objectStore('slots').delete(id);tx.oncomplete=()=>{dbCache.delete(id);committedCache.delete(id);metaCache.delete(id);try{localStorage.removeItem(key);resolve(true);}catch(e){reject(e);}};tx.onerror=tx.onabort=()=>reject(Error('저장 데이터를 삭제하지 못했습니다.'));}catch(e){reject(e);}});}

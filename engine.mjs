@@ -1,12 +1,13 @@
-import {dynastyTick} from './dynasty.mjs?v=0.9.2';
-import {upgradeLife,recoverHealth,gameInjuries,minorInjuries,developmentTick} from './franchise-life.mjs?v=0.9.2';
-import {advanceMinorDay} from './farm.mjs?v=0.9.2';
+import {syncKboDay} from './universe.mjs?v=0.9.3';
+import {dynastyTick} from './dynasty.mjs?v=0.9.3';
+import {upgradeLife,recoverHealth,gameInjuries,minorInjuries,developmentTick} from './franchise-life.mjs?v=0.9.3';
+import {advanceMinorDay} from './farm.mjs?v=0.9.3';
 // BD27 — deterministic, dependency-free simulation core.
-import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.9.2';
-import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.9.2';
-import {pitchTypes,pickPitch} from './pitch-model.mjs?v=0.9.2';
-import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.9.2';
-export const VERSION = '0.9.2';
+import {ensureClubManagement,chooseReliever,preferredReliefRole,assignment,fitsPosition} from './club-management.mjs?v=0.9.3';
+import {extraStats,upgradeGameRecords,gameRecorder} from './game-records.mjs?v=0.9.3';
+import {pitchTypes,pickPitch} from './pitch-model.mjs?v=0.9.3';
+import {ratePlayer,validateRoster} from './mlb-roster.mjs?v=0.9.3';
+export const VERSION = '0.9.3';
 export const SCHEMA = 1;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
@@ -304,7 +305,7 @@ export function advanceDay(league){
     gameInjuries(league,[league.teams[fixture.away],league.teams[fixture.home]],game);
     if(watched)league.lastGame=game;
   }
-  advanceMinorDay(league);minorInjuries(league);league.day++;league.rng=r.state();if(league.market){developmentTick(league);dynastyTick(league,simulateGame,random);}return true;
+  advanceMinorDay(league);minorInjuries(league);league.day++;league.rng=r.state();if(league.kbo)syncKboDay(league);if(league.market){developmentTick(league);dynastyTick(league,simulateGame,random);}return true;
 }
 export function advance(league,n=1){for(let i=0;i<n&&advanceDay(league);i++);return league;}
 export function standings(league){return [...league.teams].sort((a,b)=>b.W/(b.W+b.L||1)-a.W/(a.W+a.L||1)||(b.RS-b.RA)-(a.RS-a.RA)||a.id-b.id);}

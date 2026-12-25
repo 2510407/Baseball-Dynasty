@@ -1,5 +1,5 @@
-import {random,emptyStats} from './engine.mjs?v=0.9.2';
-import {WORLD_RULES,postingFeeUSD} from './world-leagues.mjs?v=0.9.2';
+import {random,emptyStats} from './engine.mjs?v=0.9.3';
+import {WORLD_RULES,postingFeeUSD} from './world-leagues.mjs?v=0.9.3';
 const all=t=>[...t.roster,...t.reserve],arm=p=>['SP','RP'].includes(p.pos);
 export const payrollOf=t=>all(t).reduce((n,p)=>n+p.salary,0);
 const value=p=>p.ovr+.35*(p.potential-p.ovr)-Math.max(0,p.age-31)*.7;
@@ -69,6 +69,6 @@ export function cancelPosting(l,id){const d=l.office.postings.find(x=>x.id===id&
 function archive(p){for(const k of Object.keys(p.stats||{}))if(typeof p.stats[k]==='number')p.career[k]=(p.career[k]||0)+p.stats[k];p.stats=emptyStats();}
 export function rolloverAbroad(l){
  ensureOffice(l);for(const d of l.office.postings)if(d.status==='open')d.status='expired';
- l.office.abroad=l.office.abroad.filter(p=>{archive(p);p.age++;p.registeredDays=0;p.fatigue=0;if(l.season<p.abroad.start)return true;p.abroad.years--;p.ovr=Math.max(35,p.ovr-(p.age>=33?1:0));if(p.abroad.years>0)return true;const t=l.teams[p.abroad.from];p.outsideHistory??=[];p.outsideHistory.push({...p.abroad,end:l.season});delete p.abroad;p.years=1;p.salary=Math.max(30,Math.round((30+Math.max(0,p.ovr-52)**2*.69)/5)*5);if(p.age>=42){l.retired.push({id:p.id,name:p.name,age:p.age,year:l.season,career:p.career,futuresCareer:p.futuresCareer||emptyStats(),outsideHistory:p.outsideHistory||[]});return false;}p.returnRights=t.id;l.freeAgents.push(p);recordOffice(l,p.name+' 해외 계약 종료 · 국내 복귀 후보','return');return false;});
+ l.office.abroad=l.office.abroad.filter(p=>{archive(p);p.age++;p.registeredDays=0;p.fatigue=0;if(p.abroad.linkedMLB)return true;if(l.season<p.abroad.start)return true;p.abroad.years--;p.ovr=Math.max(35,p.ovr-(p.age>=33?1:0));if(p.abroad.years>0)return true;const t=l.teams[p.abroad.from];p.outsideHistory??=[];p.outsideHistory.push({...p.abroad,end:l.season});delete p.abroad;p.years=1;p.salary=Math.max(30,Math.round((30+Math.max(0,p.ovr-52)**2*.69)/5)*5);if(p.age>=42){l.retired.push({id:p.id,name:p.name,age:p.age,year:l.season,career:p.career,futuresCareer:p.futuresCareer||emptyStats(),outsideHistory:p.outsideHistory||[]});return false;}p.returnRights=t.id;l.freeAgents.push(p);recordOffice(l,p.name+' 해외 계약 종료 · 국내 복귀 후보','return');return false;});
 }
 export function canPay(l,t,annual,fee){return (budgetFree(l,t)||payrollOf(t)+annual<=t.budget)&&t.cash>=fee;}

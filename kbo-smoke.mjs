@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {createKboLeague,kboSchedule,advanceKbo,completeKboPlayoffs,openKboDraft,pickKboDraft,autoKboDraft,nextKboSeason,quota,saveKbo,loadKbo,kboSaves,deleteKbo,swapKbo,signKbo,releaseKbo,tradeKbo,isArm,payroll} from './kbo-franchise.mjs?v=0.9.2';
-import {createKboUI} from './kbo-ui.mjs?v=0.9.2';
+import {createKboLeague,kboSchedule,advanceKbo,completeKboPlayoffs,openKboDraft,pickKboDraft,autoKboDraft,nextKboSeason,quota,saveKbo,loadKbo,kboSaves,deleteKbo,swapKbo,signKbo,releaseKbo,tradeKbo,isArm,payroll} from './kbo-franchise.mjs?v=0.9.3';
+import {createKboUI} from './kbo-ui.mjs?v=0.9.3';
 const db=new Map(),storage={get length(){return db.size;},key:i=>[...db.keys()][i],getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)};
 globalThis.localStorage=storage;
 const l=createKboLeague(2510407,7),initial=l.teams.flatMap(t=>[...t.roster,...t.reserve]).length;

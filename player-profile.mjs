@@ -1,10 +1,10 @@
-import {individualDevelopment} from './life-ui.mjs?v=0.9.2';
-import {injuryLabel} from './franchise-life.mjs?v=0.9.2';
-import {portraitAttrs} from './photo-cache.mjs?v=0.9.2';
-import {contractInfo,dollars} from './transactions.mjs?v=0.9.2';
-import {estimatedWAR} from './game-records.mjs?v=0.9.2';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.9.2';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.9.2';
+import {individualDevelopment} from './life-ui.mjs?v=0.9.3';
+import {injuryLabel} from './franchise-life.mjs?v=0.9.3';
+import {portraitAttrs} from './photo-cache.mjs?v=0.9.3';
+import {contractInfo,dollars} from './transactions.mjs?v=0.9.3';
+import {estimatedWAR} from './game-records.mjs?v=0.9.3';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.9.3';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.9.3';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
@@ -17,7 +17,7 @@ function statLine(title,items){return `<section class="bd-player-stat-section"><
 function statistical(p,recordingSince,season){
  const pit=isPitcher(p),s=p.stats,war=estimatedWAR(p).toFixed(1);
  const simulated=pit?[['W',s.W??0],['L',s.L??0],['WAR',war],['SV',s.SV??0],['HLD',s.HLD??0],['G',s.G],['GS',s.GS],['IP',innings(p)],['ERA',s.IPouts?decimal(era(p),2):'—'],['WHIP',s.IPouts?(3*(s.HA+s.BBA)/s.IPouts).toFixed(2):'—'],['ER',s.ER],['H',s.HA],['K',s.KA],['BB',s.BBA],['HR',s.HRA]]:[['G',s.G],['PA',s.PA],['AVG',s.AB?decimal(battingAverage(p)):'—'],['OPS',s.PA?decimal(ops(p)):'—'],['HR',s.HR],['RBI',s.RBI],['SB',s.SB??0],['BB',s.BB],['SO',s.K],['WAR',war]];
- const past=(p.career||[]).slice().reverse();return statLine(season+' SEASON',simulated)+(past.length?'<section class="bd-player-stat-section bd-career-history"><h3>SEASON HISTORY</h3><table><thead><tr>'+['YEAR','TEAM',...(pit?['W','L','IP','ERA','K','SV','WAR']:['G','PA','AVG','HR','RBI','OPS','WAR'])].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+past.map(x=>{const q={...p,stats:x.stats},s=x.stats,abbr=['BOS','NYY','BAL','TB','TOR','CWS','CLE','DET','KC','MIN','HOU','TEX','SEA','ATH','LAA','PHI','NYM','ATL','MIA','WSH','CHC','STL','MIL','PIT','CIN','LAD','SD','SF','COL','AZ'][x.team]||'FA';return '<tr>'+[x.year,abbr,...(pit?[s.W||0,s.L||0,innings(q),s.IPouts?decimal(era(q),2):'—',s.KA,s.SV||0,estimatedWAR(q).toFixed(1)]:[s.G,s.PA,s.AB?decimal(battingAverage(q)):'—',s.HR,s.RBI,s.PA?decimal(ops(q)):'—',estimatedWAR(q).toFixed(1)])].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>';}).join('')+'</tbody></table></section>':'');
+ if(p.quota){const cs=p.career||{},fs=p.futuresStats||{},real=p.real2026;return statLine(season+' SEASON',simulated)+statLine('CAREER TOTAL',pit?[['W',cs.W||0],['IP',Math.floor((cs.IPouts||0)/3)+'.'+(cs.IPouts||0)%3],['K',cs.KA||0]]:[['G',cs.G||0],['H',cs.H||0],['HR',cs.HR||0],['RBI',cs.RBI||0]])+statLine('FUTURES',[['G',fs.G||0],['HR',fs.HR||0],['K',fs.KA||0]])+(real?statLine('2026 OFFICIAL',Object.entries(real)):'' );}const past=(p.career||[]).slice().reverse();return statLine(season+' SEASON',simulated)+(past.length?'<section class="bd-player-stat-section bd-career-history"><h3>SEASON HISTORY</h3><table><thead><tr>'+['YEAR','TEAM',...(pit?['W','L','IP','ERA','K','SV','WAR']:['G','PA','AVG','HR','RBI','OPS','WAR'])].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+past.map(x=>{const q={...p,stats:x.stats},s=x.stats,abbr=['BOS','NYY','BAL','TB','TOR','CWS','CLE','DET','KC','MIN','HOU','TEX','SEA','ATH','LAA','PHI','NYM','ATL','MIA','WSH','CHC','STL','MIL','PIT','CIN','LAD','SD','SF','COL','AZ'][x.team]||'FA';return '<tr>'+[x.year,abbr,...(pit?[s.W||0,s.L||0,innings(q),s.IPouts?decimal(era(q),2):'—',s.KA,s.SV||0,estimatedWAR(q).toFixed(1)]:[s.G,s.PA,s.AB?decimal(battingAverage(q)):'—',s.HR,s.RBI,s.PA?decimal(ops(q)):'—',estimatedWAR(q).toFixed(1)])].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>';}).join('')+'</tbody></table></section>':'');
 }
 
 function attributes(p){
@@ -34,13 +34,14 @@ function velocityPanel(p){
 }
 
 export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recordingSince='',season=2027}){
- const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo" data-visual-image data-fallback="${esc(headshotFallback(p.mlbId))}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`:'';
+ const isReal=Number.isInteger(p.mlbId),pit=isPitcher(p),photo=p.photo||headshot(p.mlbId),photoHtml=photo?`<img class="bd-player-photo" data-visual-image data-fallback="${esc(p.photoFallback||headshotFallback(p.mlbId))}" src="${esc(photo)}" alt="${esc(p.name)}" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`:'';
  const displayPos=p.originalPos==='TWP'?'TWP':p.primaryPos==='P'?p.pos:p.primaryPos||p.pos;
  const tier=p.ovr>=90?'diamond':p.ovr>=80?'gold':p.ovr>=70?'silver':p.ovr>=60?'bronze':'black';
  const secondary=(p.positions||[]).filter(x=>x!==p.primaryPos&&x!=='P').join(', ');
  let body;
  if(tab==='statistics')body=statistical(p,recordingSince,season);
- else if(tab==='development')body=individualDevelopment(p,season);
+ else if(tab==='development')body=p.quota?statLine('DEVELOPMENT',[['OVR',p.ovr],['POTENTIAL',p.potential],['AGE',p.age]]):individualDevelopment(p,season);
+ else if(tab==='contract'&&p.quota)body=statLine('CONTRACT',[['구단',team.name],['연봉',(p.salary/100).toFixed(2)+'억'],['계약 잔여',p.years+'년'],['등록 서비스',p.service+'년'+(p.serviceEstimated?' (추정)':'')],['쿼터',p.quota]]);
  else if(tab==='contract'){const c=contractInfo(p,season);body=statLine('CONTRACT',[['구단',team.name],['계약',c.status],['연봉',c.salary],['평균 연봉',c.aav],['FA',c.fa],['만료',c.end],['서비스 타임',c.service],['자료 기준',c.source],...((c.options||[]).map(o=>[o.year+' '+o.type,dollars(o.amount)]))]);}
  else if(tab==='morale')body=statLine('CONDITION',[['피로도',Math.round(p.fatigue)+'%'],['게임 출장',p.stats.G],...(p.gameMorale!==undefined?[['사기',p.gameMorale],['계약 만족도',p.contractMood]]:[]),['건강 상태',p.injury?injuryLabel(p):'정상'],...(p.injury?[['부상',p.injury.type]]:[])]);
  else if(tab==='quirks')body='<div class="bd-player-note">등록된 특성 없음</div>';
@@ -48,10 +49,10 @@ export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recording
  return `<section class="bd-player-screen" role="dialog" aria-modal="true" aria-label="선수 프로필" style="--player-team:${esc(team.color)}">
  <header class="bd-player-top"><button data-action="close" class="bd-player-back">‹ 뒤로</button><strong>PLAYER PROFILE</strong><div>${logo}<b>${esc(team.abbr)}</b></div></header>
  <div class="bd-player-hero ${(pit||p.pitchArsenal?.length)?'pitcher-hero':''}">
- <aside class="bd-player-art tier-${tier}"><div class="bd-card-tier tier-${tier}" aria-label="Overall ${p.ovr}"><b>${p.ovr}</b></div><div class="bd-player-art-brand">${logo}<span>${esc(team.abbr)}</span></div><div class="bd-player-portrait"${portraitAttrs(p,'bd-player-photo')}><div class="bd-player-initials" aria-hidden="true">${esc(p.name.split(/\s+/).map(v=>v[0]).slice(0,2).join(''))}</div>${photoHtml}</div><div class="bd-player-art-footer"><span>${displayPos}</span><b>${show(p.number?('#'+p.number):'')}</b></div></aside>
+ <aside class="bd-player-art tier-${tier}"><div class="bd-card-tier tier-${tier}" aria-label="Overall ${p.ovr}"><b>${p.ovr}</b></div><div class="bd-player-art-brand">${logo}<span>${esc(team.abbr)}</span></div><div class="bd-player-portrait"${portraitAttrs(p,'bd-player-photo')}><div class="bd-player-initials" aria-hidden="true">${esc(p.name.split(/\s+/).map(v=>v[0]).slice(0,2).join(''))}</div>${photoHtml}</div><div class="bd-player-art-footer"><span>${displayPos}</span><b>${show((p.jersey||p.number)?('#'+(p.jersey||p.number)):'')}</b></div></aside>
  <div class="bd-player-overview"><div class="bd-player-name-row"><span class="bd-player-role">${esc(displayPos)}</span><div><span class="bd-player-team-name">${esc([team.city,team.name].filter(Boolean).join(' '))}</span><h1 id="bd-player-name">${esc(p.name)}</h1></div></div>
  <div class="bd-player-ratings"><div><span>OVERALL</span><b>${p.ovr}</b></div><div><span>POTENTIAL</span><b>${grade(p.potential)} <small>${p.potential}</small></b></div><div><span>GAME ROLE</span><b>${esc(role)}</b></div></div>
- <div class="bd-player-bio">${bioCell('AGE',p.ageKnown===false?'—':p.age)}${bioCell('BATS',p.bats||(!pit?p.hand:''))}${bioCell('THROWS',p.throws||(pit?p.hand:''))}${bioCell('HEIGHT',p.height)}${bioCell('WEIGHT',p.weight?p.weight+' lbs':'')}${bioCell('SECONDARY',secondary)}${bioCell('BORN',p.birthPlace||p.birthDate)}${bioCell('MLB DEBUT',p.debut)}</div></div>
+ <div class="bd-player-bio">${bioCell('AGE',p.ageKnown===false?'—':p.age)}${bioCell('BATS',p.bats||(!pit?p.hand:''))}${bioCell('THROWS',p.throws||(pit?p.hand:''))}${bioCell('HEIGHT',p.height)}${bioCell('WEIGHT',p.weight?p.weight+(p.quota?' kg':' lbs'):'')}${bioCell('SECONDARY',secondary)}${bioCell('BORN',p.birthPlace||p.birthDate||p.birth)}${bioCell(p.quota?'KBO ID':'MLB DEBUT',p.quota?p.kboId:p.debut)}</div></div>
  ${(pit||p.pitchArsenal?.length)?velocityPanel(p):''}
  </div>
  <nav class="bd-player-tabs" aria-label="선수 프로필 메뉴">${profileTabs.map(([id,en,ko])=>`<button data-action="profile-tab:${id}" type="button" aria-pressed="${id===tab}" class="${tab===id?'active':''}"><strong>${en}</strong><small>${ko}</small></button>`).join('')}</nav>
