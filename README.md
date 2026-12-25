@@ -2,6 +2,15 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.10.5 — League-aware manager recruitment
+
+- 감독 시장은 실제 공석, 감독 명성, 완료한 리그별 시즌, 최근 포스트시즌 성과, 구단 전력/직전 승률을 함께 고려합니다. KBO 기본 명성 기준은 리빌딩 22 / 중위권 40 / 우승 경쟁 60, MLB는 38 / 55 / 75입니다. 우승 경쟁 구단은 별도의 리그 경력 및 최근 성과가 필요합니다.
+- MLB 경력이 없는 KBO 감독은 KBO 완료 시즌 5회 이상, 명성 80 이상, 한국시리즈 2회 우승 또는 1회 우승과 감독상 2회, 최근 3시즌 중 2회 포스트시즌 진출을 **모두** 충족해야 합니다. 해당 자격을 갖춰도 실제 공석인 MLB 리빌딩 구단에서 최대 한 건만 제안합니다.
+- 구직 반복으로 기준을 낮추거나 제안을 누적할 수 없습니다. 무소속 진행 기능이 없는 동안에는 전 소속 리그의 비우승권 구단에서 1년 복귀 계약을 제안하는 안전장치를 유지합니다. 확정한 다음 시즌 계약을 이용한 동일 오프시즌 재영입 우회는 금지합니다.
+- 명성 변화는 성적/목표 달성 중심으로 평가하며, KBO 성과 가중치와 MLB 우승·감독상 보너스를 차등 적용합니다. 감독 시장에 자격 진행 상태와 제안 구단 유형을 표시합니다.
+- 기존 저장은 최초 로드 시 미체결 영입 제안을 새 기준으로 다시 발행합니다. 이미 수락한 계약, 재계약 제안, 명성 및 과거 기록은 보존합니다. 제시된 채용 기준은 현실의 공식 규칙이 아니라 리그 수준 차이를 반영한 게임 밸런싱 기준입니다.
+- 검증: `node manager-market-smoke.mjs` (7위/명성 31, 5시즌 자격 조건, 구단 등급, 반복 검색 및 저장 이행), `node manager-career-smoke.mjs` (40구단 시즌, 양 리그 감독 이동 및 시즌 넘김).
+
 ## v0.10.4.1 — KBO front-office contrast hotfix
 
 - Shared KBO panels and tables now use dark navy text on light surfaces, with separate readable text colors for ratings, secondary labels, hover/selection, disabled controls and negotiation dialogs. Dark navigation and player cards retain light text.

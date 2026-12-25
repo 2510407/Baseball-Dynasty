@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createKboLeague} from './kbo-franchise.mjs?v=0.10.4';
-import {createKboUI} from './kbo-ui.mjs?v=0.10.4';
+import {createKboLeague} from './kbo-franchise.mjs?v=0.10.5';
+import {createKboUI} from './kbo-ui.mjs?v=0.10.5';
 
 // Exercise real shared-panel markup, then check every intended palette pair.
 // This dependency-free test checks declared colors, not browser-computed layout.
@@ -34,5 +34,5 @@ for(const sel of ['#app .bd-kbo-shared .kb-table th','#app .bd-kbo-shared .kb-bt
 }
 assert(rule('#app .bd-kbo-shared .kb-table .kb-name').includes('color:var(--kb-ink)'));
 assert(rule('#app .mk-screen>.bd-kbo-shared,#app .bd-detail-content[data-view="development"] .bd-kbo-shared').includes('overflow:auto'));
-assert(readFileSync(new URL('./index.html',import.meta.url),'utf8').includes('kbo.css?v=0.10.4.1'));
+assert(readFileSync(new URL('./index.html',import.meta.url),'utf8').includes('kbo.css?v=0.10.5'));
 console.log('KBO contrast: 11 shared panels rendered; minimum declared contrast',min.toFixed(2)+':1');

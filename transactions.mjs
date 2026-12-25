@@ -1,18 +1,18 @@
-import {createPostseason,stepPostseason,postseasonSummary} from './postseason.mjs?v=0.10.4';
-import {recordManagerSeason,managerCanAdvance,beginManagerSeason} from './manager-career.mjs?v=0.10.4';
-import {autoKboRoster,acceptKboPosting,advanceKbo,startKboPlayoffs,advanceKboPlayoffDay} from './kbo-franchise.mjs?v=0.10.4';
-import {postingEligible,recordOffice} from './kbo-office.mjs?v=0.10.4';
-import {finishKboYear,rollKboYear,onNewUniverseYear,isKboControl,refreshKboMLBMarket} from './universe.mjs?v=0.10.4';
-import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.10.4';
-import {worldTick,worldPostingCandidates,WORLD_RULES} from './world-leagues.mjs?v=0.10.4';
-import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.10.4';
-import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.10.4';
+import {createPostseason,stepPostseason,postseasonSummary} from './postseason.mjs?v=0.10.5';
+import {recordManagerSeason,managerCanAdvance,beginManagerSeason} from './manager-career.mjs?v=0.10.5';
+import {autoKboRoster,acceptKboPosting,advanceKbo,startKboPlayoffs,advanceKboPlayoffDay} from './kbo-franchise.mjs?v=0.10.5';
+import {postingEligible,recordOffice} from './kbo-office.mjs?v=0.10.5';
+import {finishKboYear,rollKboYear,onNewUniverseYear,isKboControl,refreshKboMLBMarket} from './universe.mjs?v=0.10.5';
+import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.10.5';
+import {worldTick,worldPostingCandidates,WORLD_RULES} from './world-leagues.mjs?v=0.10.5';
+import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.10.5';
+import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.10.5';
 // BD27 franchise economy. 2022–26 rules carried forward until the next CBA is known.
 // All financial amounts are integer USD; no hard league salary cap.
-import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.10.4';
-import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.10.4';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.10.4';
-import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.10.4';
+import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.10.5';
+import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.10.5';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.10.5';
+import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.10.5';
 export const MIN=780000, CBT=244000000; // 2026 CBA baseline
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n)), integer=n=>Number.isSafeInteger(n)&&n>=0;
 const round=n=>Math.round(n/50000)*50000;

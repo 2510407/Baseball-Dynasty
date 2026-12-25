@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague,advance,isPitcher,era,dateAt} from './engine.mjs?v=0.10.4';
-import {projectedStarters,calendarView,leaders,leaderCategories} from './season-ui.mjs?v=0.10.4';
-import {chooseReliever} from './club-management.mjs?v=0.10.4';
-import {playerProfile} from './player-profile.mjs?v=0.10.4';
+import {createLeague,advance,isPitcher,era,dateAt} from './engine.mjs?v=0.10.5';
+import {projectedStarters,calendarView,leaders,leaderCategories} from './season-ui.mjs?v=0.10.5';
+import {chooseReliever} from './club-management.mjs?v=0.10.5';
+import {playerProfile} from './player-profile.mjs?v=0.10.5';
 const data=JSON.parse(gunzipSync(readFileSync(new URL('./data/mlb-roster-2026.json.gz',import.meta.url))));
 const l=createLeague(2027,0,data),t=l.teams[0],rotation=t.rotation.slice();
 const marks=t=>'<span>'+t.abbr+'</span>', forecast=projectedStarters(l,t);
