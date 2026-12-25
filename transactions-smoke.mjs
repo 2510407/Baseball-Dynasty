@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague,advanceDay,isPitcher,dateAt} from './engine.mjs?v=0.10.3';
-import {upgradeTransactions,allPlayers,count40,payroll,contractInfo,emptyTrade,evaluateTrade,executeTrade,offerDemand,signFA,placeWaiver,resolveWaivers,qualifyingOffer,decideOption,arbitrate,tradeOpen,marketTick,finishSeason,enterOffseason,nextSeason,startDraft,draftPick,autoDraft,rule5Candidates,rule5Pick,moveRoster,advanceMarket} from './transactions.mjs?v=0.10.3';
-import {marketView,newMarketState,marketAction} from './market-ui.mjs?v=0.10.3';
-import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.3';
-import {createSave,loadSave,saveCareer,listSaves} from './franchise-saves.mjs?v=0.10.3';
+import {createLeague,advanceDay,isPitcher,dateAt} from './engine.mjs?v=0.10.4';
+import {upgradeTransactions,allPlayers,count40,payroll,contractInfo,emptyTrade,evaluateTrade,executeTrade,offerDemand,signFA,placeWaiver,resolveWaivers,qualifyingOffer,decideOption,arbitrate,tradeOpen,marketTick,finishSeason,enterOffseason,nextSeason,startDraft,draftPick,autoDraft,rule5Candidates,rule5Pick,moveRoster,advanceMarket} from './transactions.mjs?v=0.10.4';
+import {marketView,newMarketState,marketAction} from './market-ui.mjs?v=0.10.4';
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.4';
+import {createSave,loadSave,saveCareer,listSaves} from './franchise-saves.mjs?v=0.10.4';
 const roster=JSON.parse(gunzipSync(readFileSync('data/mlb-roster-2026.json.gz')));
 const l=createLeague(2027,24,roster);l.options={unlimitedBudget:true};upgradeTransactions(l);assert(!upgradeTransactions(l));
 const t=l.teams[l.userTeam],initial=l.teams.flatMap(allPlayers);

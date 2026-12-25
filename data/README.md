@@ -104,3 +104,15 @@ Derived from **KBO Play-by-Play, 2023–2026**, by **slothman3878**, [dataset ca
 Each season contains all 720 regular-season games. The input contains 882,837 rows across 2023–2026. Filter unmapped pitch types and speed outside 70–170 km/h. Select the most recent season with ≥30 valid pitches per pitcher, include pitch types with ≥5 pitches and ≥1% share, then normalize retained counts to usage. Convert km/h to mph using exactly 1.609344 km per mile, round for gameplay/UI to 0.1 mph. The velocity attribute is the mean of the most-used hard pitch, not a maximum; each pitch retains its separate average. Pitch-specific control and movement remain game estimates derived from existing skills. For pitchers without a qualifying measured season, use previously bundled MLB Statcast if available; otherwise estimate deterministically using observed 2026 KBO role/hand distributions and label it estimated. The original display names and player rating (OVR/POT) are not changed.
 
 Rebuild: download the four `v0/kbo_pbp_YYYY.parquet` files from the pinned dataset revision to a folder and run `python dev/build-kbo-pitch-data.py /path/to/folder` with pandas and pyarrow installed. The builder checks source SHA-256 and number of games before creating `kbo-pitch-data.mjs`. It includes 498 historical IDs, 248 of which match the current KBO club pitchers (239 from 2026, eight from 2025, one from 2023); one additional pitcher is covered by existing MLB Statcast, leaving 15 estimates among the 264 pitchers.
+
+## KBO player evidence update (0.10.4)
+
+`kbo-rating-evidence.mjs` supplements the verified identity registry with
+73 previously missing regular-season records, 276 Futures player IDs checked
+(275 with available totals), 284 official bio/draft profiles and 14 verified
+overseas player dates of birth. Source snapshot: 2026-12-26.
+
+- KBO regular totals: https://www.koreabaseball.com/Record/Player/HitterDetail/Total.aspx and https://www.koreabaseball.com/Record/Player/PitcherDetail/Total.aspx (playerId).
+- KBO Futures totals: https://www.koreabaseball.com/Futures/Player/HitterTotal.aspx and https://www.koreabaseball.com/Futures/Player/PitcherTotal.aspx (playerId).
+- Overseas dates: MLB Stats API (https://statsapi.mlb.com/api/v1/people/search), and NPB official player profiles (https://npb.jp/bis/players/).
+- Numbers are factual season aggregates; no copied rankings or proprietary game ratings. `kbo-global-ratings.mjs` applies a conservative MLB-equivalent scouting model. Grades and potential are gameplay estimates, not KBO/MLB official skill ratings. Age is the exact age at March 30 of each simulated season, where full date is known.

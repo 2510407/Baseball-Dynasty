@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague} from './engine.mjs?v=0.10.3';
-import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason} from './kbo-franchise.mjs?v=0.10.3';
-import {setFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.10.3';
-import {upgradeTransactions} from './transactions.mjs?v=0.10.3';
-import {worldPostingCandidates} from './world-leagues.mjs?v=0.10.3';
+import {createLeague} from './engine.mjs?v=0.10.4';
+import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason} from './kbo-franchise.mjs?v=0.10.4';
+import {setFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.10.4';
+import {upgradeTransactions} from './transactions.mjs?v=0.10.4';
+import {worldPostingCandidates} from './world-leagues.mjs?v=0.10.4';
 const manifest=JSON.parse(readFileSync('data/farm-2026.json'));setFarmSnapshot({...manifest,registry:JSON.parse(readFileSync('data/reserve-photo-ids.json')),teams:manifest.parts.flatMap(p=>JSON.parse(gunzipSync(readFileSync('data/'+p))))});
 const mlb=createLeague(2027,0,JSON.parse(gunzipSync(readFileSync('data/mlb-roster-2026.json.gz'))));upgradeTransactions(mlb);upgradeFarm(mlb);
 const k=createKboLeague(2027),pitch=p=>['SP','RP'].includes(p.pos),mean=ps=>ps.reduce((s,p)=>s+p.ovr,0)/ps.length;
@@ -17,6 +17,6 @@ assert(mean(b.h)>mean(aa.filter(p=>!pitch(p))));assert(mean(b.h)<mean(aaa.filter
 assert(b.bench.length===50&&b.bench.filter(p=>p.ovr<60).length>=45);assert(mean(b.reserve)<50);assert(Math.max(...b.active.map(p=>p.ovr))<=75);
 const saved=structuredClone(k);saved.ratingRevision=1;saved.day=20;const t=saved.teams.find(t=>t.roster.some(p=>p.name==='문현빈')),old=t.roster.find(p=>p.name==='문현빈');old.ovr=76;old.potential=87;old.skills.contact=77;delete old.kboCalibration;old.stats.H=13;old.salary=1000;
 const pre={lineup:[...t.lineup],players:t.roster.map(p=>p.id),stats:structuredClone(old.stats),salary:old.salary};
-upgradeKboLeague(saved);assert.equal(old.ovr,64);assert.equal(old.skills.contact,66);assert.equal(old.potential,75);assert.deepEqual({lineup:t.lineup,players:t.roster.map(p=>p.id),stats:old.stats,salary:old.salary},pre);upgradeKboLeague(saved);assert.equal(old.ovr,64);
+upgradeKboLeague(saved);assert.equal(old.ovr,moon.ovr);assert.equal(old.skills.contact,moon.skills.contact);assert.equal(old.potential,moon.potential);assert.deepEqual({lineup:t.lineup,players:t.roster.map(p=>p.id),stats:old.stats,salary:old.salary},pre);upgradeKboLeague(saved);assert.equal(old.ovr,moon.ovr);
 console.log('Initial', {AAH:mean(aa.filter(p=>!pitch(p))).toFixed(1),AAAH:mean(aaa.filter(p=>!pitch(p))).toFixed(1),KBOH:mean(b.h).toFixed(1),KBOP:mean(b.p).toFixed(1),starter:mean(b.starters).toFixed(1),bench:mean(b.bench).toFixed(1),reserve:mean(b.reserve).toFixed(1),benchUnder60:b.bench.filter(p=>p.ovr<60).length,moon:moon.ovr,kim:kim.ovr});
 k.humanManaged=false;const years=Number(process.argv[2]||1);for(let i=0;i<years;i++){const x=bands(k);advanceKbo(k,k.schedule.length);const sums=x.h.reduce((a,p)=>{for(const key of ['AB','H','HR','PA','K'])a[key]=(a[key]||0)+(p.stats[key]||0);return a},{});const runs=k.teams.reduce((a,t)=>a+t.RS,0)/1440;console.log(k.season,'H/P/bench',mean(x.h).toFixed(1),mean(x.p).toFixed(1),mean(x.bench).toFixed(1),'AVG',(sums.H/sums.AB).toFixed(3),'R/G',runs.toFixed(2));assert(k.teams.every(t=>t.games.length===144));assert(runs>2.5&&runs<6.8);assert(mean(x.h)<62&&mean(x.p)<63&&mean(x.bench)<60);completeKboPlayoffs(k);nextKboSeason(k);assert(k.teams.every(t=>t.roster.length===27));}console.log('AA calibration passed',years,'seasons');
