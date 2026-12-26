@@ -36,8 +36,8 @@ import {startPostseason,advancePostseason,enterOffseason,nextSeason,acceptUniver
 import {nextPostseasonFixture} from "./postseason.mjs?v=0.11.0";
 import {postseasonView} from "./postseason-ui.mjs?v=0.11.0";
 import {startQuickManage,resumeQuickManage} from './quick-manage.mjs?v=0.11.0';
-import {renderQuickManage} from './quick-manage-ui.mjs?v=0.11.0';
-let quickSession=null,quickTimer=null,quickAuto=false,quickPanel='log',quickPending=0;
+import {renderQuickManage} from './quick-manage-ui.mjs?v=0.11.0.1';
+let quickSession=null,quickTimer=null,quickAuto=false,quickPanel='field',quickPending=0;
 let postBrowse="MLB",viewedPostGame=null,calendarPost=true;
 const kbUI=createKboUI();let rosterBrowse='MLB',standingLeague='MLB';
 const $=s=>document.querySelector(s), root=$('#app');
@@ -58,7 +58,7 @@ function repairFreeAgentIds(l){
 }
 function bindKboCareerUI(){kbUI.shared(league.kbo,{save,sign:(id,offer)=>signUniverseKbo(league,id,offer),posting:(id,index)=>acceptUniversePosting(league,id,index),profile:p=>{modal={player:p,tab:'attributes'};},finish:()=>{if(league.market.phase==='regular'){let r=startPostseason(league);if(!r.ok)throw Error(r.reason);}if(league.market.phase==='playoffs'){postBrowse=kbo()?'KBO':'MLB';goView('postseason');}else if(league.market.phase==='postseason'){enterOffseason(league);}},next:()=>{let r=nextSeason(league);if(!r.ok)throw Error(r.reason);view='hub';hubTab='home';viewHistory=[];}});}
 export function openFranchise(id,preferredTeam=0){
-  stopQuickAuto();quickSession=null;quickPanel="log";quickPending=0;league=loadSave(id);slotId=id;
+  stopQuickAuto();quickSession=null;quickPanel="field";quickPending=0;league=loadSave(id);slotId=id;
   const ratingsChanged=upgradeMLBLeague(league),assignmentsChanged=upgradeClubManagement(league),recordsChanged=upgradeGameRecords(league);
   const marketChanged=upgradeTransactions(league),farmChanged=upgradeFarm(league),faChanged=repairFreeAgentIds(league);marketState=newMarketState();farmState=newFarmState();dyState={tab:'news',ops:'staff',world:'KBO'};
   const universeChanged=ensureUniverse(league),managerChanged=ensureManagerCareer(league);managerTab='profile';postBrowse=rosterBrowse=standingLeague=isKboControl(league)?'KBO':'MLB';viewedPostGame=null;bindKboCareerUI();
@@ -240,7 +240,7 @@ function pregame(){
  const next=nextFixture();
  return matchupHero(next,true);
 }
-const views={quick:()=>renderQuickManage(quickSession?.state,[team(quickSession?.meta.away),team(quickSession?.meta.home)],{mark,abbr,auto:quickAuto,panel:quickPanel,series:nextFixture()?.label}),manager:()=>managerView(league,managerTab,mark,teamName),dashboard,roster,lineup,rotation,league:leagueView,stats,schedule:scheduleView,postseason:postseasonPage,game,settings,planned,pregame,market,development:()=>kbo()?kbUI.sharedPanel('development'):developmentView(league,lifeScope,lifeSort),injury:()=>kbo()?panel('INJURED LIST','<div class="empty">KBO 부상자 시스템은 준비 중입니다.</div>'):injuryView(league),legacy:()=>kbo()?kbUI.sharedPanel('history'):legacyView(league,dyState),operations:()=>kbo()?kbUI.sharedPanel('futures'):operationsView(league,dyState),world:()=>worldView(league,dyState)};
+const views={quick:()=>renderQuickManage(quickSession?.state,[team(quickSession?.meta.away),team(quickSession?.meta.home)],{mark,abbr,name,auto:quickAuto,panel:quickPanel,series:nextFixture()?.label,date:currentDate(displayDay()),saveStatus}),manager:()=>managerView(league,managerTab,mark,teamName),dashboard,roster,lineup,rotation,league:leagueView,stats,schedule:scheduleView,postseason:postseasonPage,game,settings,planned,pregame,market,development:()=>kbo()?kbUI.sharedPanel('development'):developmentView(league,lifeScope,lifeSort),injury:()=>kbo()?panel('INJURED LIST','<div class="empty">KBO 부상자 시스템은 준비 중입니다.</div>'):injuryView(league),legacy:()=>kbo()?kbUI.sharedPanel('history'):legacyView(league,dyState),operations:()=>kbo()?kbUI.sharedPanel('futures'):operationsView(league,dyState),world:()=>worldView(league,dyState)};
 const viewNames={quick:'QUICK MANAGE',manager:'MANAGER CAREER',dashboard:'CLUBHOUSE',roster:'ROSTER',lineup:'LINEUPS',rotation:'PITCHING ROTATION',league:'STANDINGS',stats:'PLAYER STATS',schedule:'CALENDAR',postseason:'POSTSEASON',game:'GAME CENTER',settings:'GAME SETTINGS',pregame:'PLAY NEXT GAME',market:'FRONT OFFICE',development:'DEVELOPMENT',injury:'INJURED LIST',legacy:'LEAGUE ARCHIVE',operations:'CLUB OPERATIONS',world:'WORLD LEAGUES'};
 function goView(id,plannedName=''){
  chooser=null;if(id==='farm')id='roster';
@@ -297,6 +297,7 @@ function render(){
  const t=user(),done=league.day>=league.schedule.length;
  const oldContent=root.querySelector?.('.bd-detail-content');
  const previousLineupFocus=root.querySelector?.('.sc-lineup')?.dataset?.focus;
+ const previousQuickInnings=root.querySelector?.('.qm-score-table')?.dataset?.innings;
  const renderKey=view+':'+(view==='manager'?managerTab:view==='hub'?hubTab:view==='planned'?plannedView:view==='market'?marketState.tab+':'+(marketState.tab==='fa'?marketState.faId:''):view==='league'?divisionIndex:view==='stats'?statsFilter+statsSort+statsGroup:view==='schedule'?calendarMonth:view==='legacy'?dyState.tab+':'+(dyState.year??league.season):view==='operations'?dyState.ops:view==='world'?dyState.world+':'+(dyState.worldTab||'standings')+':'+(dyState.worldGroup||''):view==='roster'?rosterBrowse+':'+rosterTeam+':'+rosterAffiliate+':'+rosterFilter+':'+rosterMode+':'+roster40Only:'');
  const transition=renderKey!==lastRenderKey;
  const paneScroll=transition?new Map():new Map(Array.from(root.querySelectorAll?.('[data-scroll-key]')||[],el=>[el.dataset.scrollKey,{top:el.scrollTop,left:el.scrollLeft}]));
@@ -312,6 +313,7 @@ function render(){
  </section>${overlay()}`;
  const newContent=root.querySelector?.('.bd-detail-content');if(newContent)newContent.scrollTop=scroll;
  for(const el of root.querySelectorAll?.('[data-scroll-key]')||[])if(paneScroll.has(el.dataset.scrollKey)){const pos=paneScroll.get(el.dataset.scrollKey);el.scrollTop=pos.top;el.scrollLeft=pos.left;}
+ if(view==='quick'&&quickSession?.state?.inning>9){const scoreTable=root.querySelector?.('.qm-score-table');if(scoreTable&&previousQuickInnings!==scoreTable.dataset.innings)scoreTable.scrollLeft=scoreTable.scrollWidth;}
  if(focusAction&&!modal)Array.from(root.querySelectorAll?.('.bd-management button')||[]).find(el=>el.dataset.action===focusAction&&!el.disabled)?.focus({preventScroll:true});
  if(transition)animatePanel(newContent,pendingMotion);else if(view==='lineup')animateLineupFocus(root,previousLineupFocus);if(chooser)root.querySelector?.(chooser.type==='wheel'?'.bd-wheel-sector.active':'.bd-picker-options button.active')?.focus({preventScroll:true});lastRenderKey=renderKey;pendingMotion=0;
 }
@@ -329,7 +331,7 @@ async function runSim(n,showResult=false){
 }
 function stopQuickAuto(){quickAuto=false;if(quickTimer!==null){clearTimeout(quickTimer);quickTimer=null;}}
 function commitQuick(){
- stopQuickAuto();league=quickSession.work;quickSession=null;quickPanel='log';quickPending=0;bindKboCareerUI();
+ stopQuickAuto();league=quickSession.work;quickSession=null;quickPanel='field';quickPending=0;bindKboCareerUI();
  viewedPostGame=null;view='game';plannedView='';if(viewHistory.at(-1)?.view==='pregame')viewHistory.pop();gameTab='box';gameTeam=active().lastGame?.home===active().userTeam?1:0;
  busy=false;message='';save();render();
 }
@@ -340,7 +342,7 @@ async function runQuick(){
  try{
   await new Promise(r=>setTimeout(r,0));
   while(displayDay()<next.day){if(postActive()){if(!advancePostseason(league,1,true))throw Error('일정을 진행할 수 없습니다.');}else{if(!advanceDay(league))throw Error('일정을 진행할 수 없습니다.');marketTick(league);}}
-  quickSession=startQuickManage(league);quickPanel='log';quickPending=0;goView('quick');save();
+  quickSession=startQuickManage(league);quickPanel='field';quickPending=0;goView('quick');save();
  }catch(e){console.error(e);message='퀵 매니지 시작 오류: '+e.message;if(!quickSession)save();}
  busy=false;render();
 }
@@ -368,21 +370,21 @@ function quickAction(action,arg,extra){
  if(action==='exit')return quickExit();
  if(action==='auto'){
   if(quickAuto){stopQuickAuto();persistQuick();render();}
-  else{quickAuto=true;quickPanel='log';render();quickTimer=setTimeout(quickLoop,300);}
+  else{quickAuto=true;quickPanel='field';render();quickTimer=setTimeout(quickLoop,300);}
   return;
  }
  stopQuickAuto();message='';
  try{
-  if(action==='panel'){quickPanel=arg;persistQuick();}
+  if(action==='panel'){if(!['field','intervene','pitcher','pinch','runner','lineup','log','advance'].includes(arg))return;quickPanel=quickPanel===arg?'field':arg;persistQuick();}
   else if(action==='inning'||action==='finish'){
    const inning=quickSession.state.inning;
    let steps=0;while(quickSession&&(action==='finish'||quickSession.state.inning===inning)&&steps++<3000){if(!quickStep({type:'auto'},{batch:true}))break;}
-   if(quickSession)persistQuick();quickPanel='log';
+   if(quickSession)persistQuick();quickPanel='field';
   }else{
    const command={type:action};
    if(action==='pitcher'||action==='pinch')command.id=Number(arg);
    if(action==='runner'){command.base=Number(arg);command.id=Number(extra);}
-   if(quickStep(command))quickPanel='log';else message='현재 상황에서는 선택할 수 없습니다.';
+   if(quickStep(command))quickPanel='field';else message='현재 상황에서는 선택할 수 없습니다.';
   }
  }catch(e){console.error(e);message='경기 진행 오류: '+e.message;}
  if(quickSession)render();
@@ -526,7 +528,7 @@ root.addEventListener('change',e=>{if(isOrientationBlocked())return;if(e.target.
 
 root.addEventListener('keydown',e=>{
  if(isOrientationBlocked()||root.hidden||busy)return;
- if(view==='quick'&&e.key==='Escape'){e.preventDefault();quickExit();return;}
+ if(view==='quick'&&e.key==='Escape'){e.preventDefault();if(quickPanel!=='field')quickAction('panel','field');else quickExit();return;}
  if(chooser){
   if(e.key==='Escape'){e.preventDefault();chooser=null;render();return;}
   const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'];

@@ -2,6 +2,13 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.11.0.1 — Field-first Quick Manage UI
+
+- Replaced the permanently split panels with a full-width original stadium view, compact line score, outs, live defender positions, batter/pitcher/on-deck portraits and occupied bases. Existing player photo sources and fallback handling are reused in both leagues.
+- Only recent plays and core match controls remain visible. The full log, both lineups, manual tactics, substitutions and inning/game completion open as temporary panels. Opening a panel pauses auto-play; closing it returns to the live field. Game simulation, commands and saves are unchanged.
+- Responsive landscape UI uses a compact score header and toolbar; the existing fullscreen control remains accessible. The generated stadium background is a neutral venue shared by MLB and KBO, not an exact recreation of a real ballpark.
+- Tests: `node quick-manage-field-smoke.mjs`, `node quick-manage-app-smoke.mjs`.
+
 ## v0.11.0 — Quick Manage
 
 - Next-game preview offers two modes: Quick Manage (live plate appearances) and full simulation (skip). Both use the same deterministic pitch/game engine and write the same season/postseason records.
