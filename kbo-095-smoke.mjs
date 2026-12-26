@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague} from './engine.mjs?v=0.11.0';
-import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason} from './kbo-franchise.mjs?v=0.11.0';
-import {setFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.11.0';
-import {upgradeTransactions} from './transactions.mjs?v=0.11.0';
-import {worldPostingCandidates} from './world-leagues.mjs?v=0.11.0';
+import {createLeague} from './engine.mjs?v=0.11.1';
+import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason} from './kbo-franchise.mjs?v=0.11.1';
+import {setFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.11.1';
+import {upgradeTransactions} from './transactions.mjs?v=0.11.1';
+import {worldPostingCandidates} from './world-leagues.mjs?v=0.11.1';
 const manifest=JSON.parse(readFileSync('data/farm-2026.json'));setFarmSnapshot({...manifest,registry:JSON.parse(readFileSync('data/reserve-photo-ids.json')),teams:manifest.parts.flatMap(p=>JSON.parse(gunzipSync(readFileSync('data/'+p))))});
 const mlb=createLeague(2027,0,JSON.parse(gunzipSync(readFileSync('data/mlb-roster-2026.json.gz'))));upgradeTransactions(mlb);upgradeFarm(mlb);
 const k=createKboLeague(2027),pitch=p=>['SP','RP'].includes(p.pos),mean=ps=>ps.reduce((s,p)=>s+p.ovr,0)/ps.length;
@@ -15,7 +15,7 @@ const b=bands(k),moon=b.active.find(p=>p.name==='문현빈'),kim=b.active.find(p
 assert(moon.ovr>=62&&moon.ovr<=65);assert(kim.ovr<=75&&kim.ovr>=70&&kim.potential>=82);
 assert(mean(b.h)>mean(aa.filter(p=>!pitch(p))));assert(mean(b.h)<mean(aaa.filter(p=>!pitch(p))));assert(mean(b.p)>mean(aa.filter(pitch))&&mean(b.p)<mean(aaa.filter(pitch)));
 assert(b.bench.length===50&&b.bench.filter(p=>p.ovr<60).length>=45);assert(mean(b.reserve)<50);assert(Math.max(...b.active.map(p=>p.ovr))<=75);
-const saved=structuredClone(k);saved.ratingRevision=1;saved.day=20;const t=saved.teams.find(t=>t.roster.some(p=>p.name==='문현빈')),old=t.roster.find(p=>p.name==='문현빈');old.ovr=76;old.potential=87;old.skills.contact=77;delete old.kboCalibration;old.stats.H=13;old.salary=1000;
+const saved=structuredClone(k);saved.ratingRevision=1;delete saved.developmentRevision;for(const t of saved.teams)for(const p of [...t.roster,...t.reserve])delete p.kboDevelopmentRevision;saved.day=20;const t=saved.teams.find(t=>t.roster.some(p=>p.name==='문현빈')),old=t.roster.find(p=>p.name==='문현빈');old.ovr=76;old.potential=87;old.skills.contact=77;delete old.kboCalibration;old.stats.H=13;old.salary=1000;
 const pre={lineup:[...t.lineup],players:t.roster.map(p=>p.id),stats:structuredClone(old.stats),salary:old.salary};
 upgradeKboLeague(saved);assert.equal(old.ovr,moon.ovr);assert.equal(old.skills.contact,moon.skills.contact);assert.equal(old.potential,moon.potential);assert.deepEqual({lineup:t.lineup,players:t.roster.map(p=>p.id),stats:old.stats,salary:old.salary},pre);upgradeKboLeague(saved);assert.equal(old.ovr,moon.ovr);
 console.log('Initial', {AAH:mean(aa.filter(p=>!pitch(p))).toFixed(1),AAAH:mean(aaa.filter(p=>!pitch(p))).toFixed(1),KBOH:mean(b.h).toFixed(1),KBOP:mean(b.p).toFixed(1),starter:mean(b.starters).toFixed(1),bench:mean(b.bench).toFixed(1),reserve:mean(b.reserve).toFixed(1),benchUnder60:b.bench.filter(p=>p.ovr<60).length,moon:moon.ovr,kim:kim.ovr});

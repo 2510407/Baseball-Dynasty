@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createKboLeague} from './kbo-franchise.mjs?v=0.11.0';
-import {createKboUI} from './kbo-ui.mjs?v=0.11.0';
+import {createKboLeague} from './kbo-franchise.mjs?v=0.11.1';
+import {createKboUI} from './kbo-ui.mjs?v=0.11.1';
 
 // Exercise real shared-panel markup, then check every intended palette pair.
 // This dependency-free test checks declared colors, not browser-computed layout.

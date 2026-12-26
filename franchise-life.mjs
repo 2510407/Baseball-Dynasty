@@ -1,8 +1,8 @@
-import {coachBonus,morale} from './dynasty.mjs?v=0.11.0';
+import {coachBonus,morale} from './dynasty.mjs?v=0.11.1';
 // Long-term player development and health. Deterministic, save-safe and
 // deliberately independent of the transaction engine (no circular imports).
-import {ensureClubManagement,fitsPosition,fieldPositions} from './club-management.mjs?v=0.11.0';
-import {ensureMinorAssignments,affiliateFor,affiliates} from './farm.mjs?v=0.11.0';
+import {ensureClubManagement,fitsPosition,fieldPositions} from './club-management.mjs?v=0.11.1';
+import {ensureMinorAssignments,affiliateFor,affiliates} from './farm.mjs?v=0.11.1';
 const limit=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pit=p=>p?.pos==='SP'||p?.pos==='RP';
 const rosterAll=t=>[...t.roster,...(t.reserve||[]),...(t.farm||[])];

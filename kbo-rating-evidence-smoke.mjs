@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {createKboLeague,upgradeKboLeague,saveKbo,loadKbo} from './kbo-franchise.mjs?v=0.11.0';
-import {KBO_MAJOR_UPDATES,KBO_FUTURES_HISTORY,KBO_PROFILE_UPDATES} from './kbo-rating-evidence.mjs?v=0.11.0';
-import {migrateKboEvidencePlayer} from './kbo-global-ratings.mjs?v=0.11.0';
+import {createKboLeague,upgradeKboLeague,saveKbo,loadKbo} from './kbo-franchise.mjs?v=0.11.1';
+import {KBO_MAJOR_UPDATES,KBO_FUTURES_HISTORY,KBO_PROFILE_UPDATES} from './kbo-rating-evidence.mjs?v=0.11.1';
+import {migrateKboEvidencePlayer} from './kbo-global-ratings.mjs?v=0.11.1';
 const all=l=>l.teams.flatMap(t=>[...t.roster,...t.reserve]),pitch=p=>['SP','RP'].includes(p.pos);
 const l=createKboLeague(2510407),players=all(l),next=all(createKboLeague(2027));
 assert.equal(players.length,521);
@@ -14,11 +14,11 @@ for(const p of players){
  assert.equal(p.ageEstimated,false);assert.equal(p.ageKnown,true);assert(p.potential>=p.ovr);
  if(p.quota==='domestic'){assert(p.kboId);assert(p.ratingEvidence);assert.equal(p.ovr,next.find(x=>x.id===p.id).ovr,p.name);if(p.ratingEvidence.firstTeam)assert(p.ovr>=(pitch(p)?49:48),p.name);}
 }
-const targets={'오재원':['2007-01-21',20,52,74,167], '한지윤':['2006-04-10',20,50,67,119], '유민':['2003-01-20',24,51,60], '강건우':['2007-07-19',19,49,70]};
+const targets={'오재원':['2007-01-21',20,52,78,167], '한지윤':['2006-04-10',20,50,69,119], '유민':['2003-01-20',24,51,63], '강건우':['2007-07-19',19,49,70]};
 for(const [name,[birth,age,ovr,pot,pa]] of Object.entries(targets)){
  const p=players.find(p=>p.name===name);assert.equal(p.birth,birth);assert.equal(p.age,age);assert.equal(p.ovr,ovr);assert.equal(p.potential,pot);assert(p.ratingEvidence.firstTeam);assert(p.ratingEvidence.futures>0);if(pa)assert.equal(p.real2026.PA,pa);
 }
-function legacy(){const k=structuredClone(l);k.ratingRevision=2;k.day=30;for(const p of all(k))if(targets[p.name]){p.kboCalibration=2;p.age=28;delete p.birth;delete p.birthDate;delete p.birthYear;p.ovr=37;p.potential=53;p.stats.G=4;p.salary=330;}return k;}
+function legacy(){const k=structuredClone(l);k.ratingRevision=2;delete k.developmentRevision;k.day=30;for(const p of all(k))delete p.kboDevelopmentRevision;for(const p of all(k))if(targets[p.name]){p.kboCalibration=2;p.age=28;delete p.birth;delete p.birthDate;delete p.birthYear;p.ovr=37;p.potential=53;p.stats.G=4;p.salary=330;}return k;}
 const saved=legacy(),metadata=k=>k.teams.map(t=>({roster:t.roster.map(p=>[p.id,p.stats,p.salary,p.years,p.pitchArsenal]),reserve:t.reserve.map(p=>[p.id,p.stats,p.salary,p.years,p.pitchArsenal]),lineup:t.lineup,rotation:t.rotation,W:t.W,RS:t.RS}));
 const before=structuredClone(metadata(saved));upgradeKboLeague(saved);assert.equal(saved.ratingRevision,3);assert.deepEqual(metadata(saved),before);
 for(const p of all(saved))if(targets[p.name]){assert.equal(p.ovr,targets[p.name][2]);assert.equal(p.age,targets[p.name][1]);}

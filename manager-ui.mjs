@@ -1,4 +1,4 @@
-import {managerClub,managerRank,managerTotals,managerLeaderboard,managerCanAdvance,managerMarketProfile,managerContractLocked,MANAGER_JOB_TIERS,MANAGER_STYLES} from './manager-career.mjs?v=0.11.0';
+import {managerClub,managerRank,managerTotals,managerLeaderboard,managerCanAdvance,managerMarketProfile,managerContractLocked,MANAGER_JOB_TIERS,MANAGER_STYLES} from './manager-career.mjs?v=0.11.1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(s,a,cl='',disabled=false)=>'<button class="btn '+cl+'" data-action="manager:'+a+'" '+(disabled?'disabled':'')+'>'+esc(s)+'</button>';
 const box=(label,val,small='')=>'<div class="mc-metric"><small>'+esc(label)+'</small><b>'+esc(val)+'</b>'+ (small?'<span>'+esc(small)+'</span>':'')+'</div>';

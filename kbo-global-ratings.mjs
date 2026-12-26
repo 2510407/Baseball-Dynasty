@@ -1,9 +1,9 @@
 // The OVR scale is shared with MLB. KBO statistics are translated *before*
 // applying MLB-style tools/quality weights; league-local ranks are not OVRs.
-import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.11.0';
-import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.11.0';
-import {KBO_PROFILE_UPDATES,KBO_MAJOR_UPDATES,KBO_FUTURES_HISTORY,KBO_EXTRA_ALIASES,KBO_FOREIGN_BIRTH} from './kbo-rating-evidence.mjs?v=0.11.0';
-import {FOREIGN_DEALS} from './kbo-winter-data.mjs?v=0.11.0';
+import {KBO_VERIFIED,KBO_VERIFIED_ALIASES,KBO_HI_PORTRAITS} from './kbo-verified-data.mjs?v=0.11.1';
+import {POSITION_OVERRIDES,KBO_DATA} from './kbo-data.mjs?v=0.11.1';
+import {KBO_PROFILE_UPDATES,KBO_MAJOR_UPDATES,KBO_FUTURES_HISTORY,KBO_EXTRA_ALIASES,KBO_FOREIGN_BIRTH} from './kbo-rating-evidence.mjs?v=0.11.1';
+import {FOREIGN_DEALS} from './kbo-winter-data.mjs?v=0.11.1';
 export const KBO_RATING_REVISION=3;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),round=(x,a=25,b=99)=>Math.round(clamp(x,a,b)),arm=p=>['SP','RP'].includes(p.pos);
 const skills=x=>round(65+(x-65)*1.24),norm=x=>round(65+(x-65)*1.08);

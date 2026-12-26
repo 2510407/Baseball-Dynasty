@@ -1,7 +1,7 @@
 // Full-field broadcast-style Quick Manage. The live simulation state is read-only here.
-import {portraitAttrs} from './photo-cache.mjs?v=0.11.0';
-import {headshot} from './mlb-roster.mjs?v=0.11.0';
-import {visualImage} from './visual-pack.mjs?v=0.11.0';
+import {portraitAttrs} from './photo-cache.mjs?v=0.11.1';
+import {headshot} from './mlb-roster.mjs?v=0.11.1';
+import {visualImage} from './visual-pack.mjs?v=0.11.1';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={K:'삼진',BB:'볼넷',IBB:'고의4구',HBP:'몸에 맞는 공','1B':'안타','2B':'2루타','3B':'3루타',HR:'홈런',groundout:'땅볼 아웃',flyout:'뜬공 아웃',ROE:'실책 출루',DP:'병살타',SF:'희생플라이',SH:'희생번트',SB:'도루 성공',CS:'도루 실패',PH:'대타',PR:'대주자',PITCH:'투수 교체'};
 const eventText=x=>esc(x).replace(/\b(groundout|flyout|IBB|HBP|ROE|BB|HR|[123]B|DP|SF|SH|K)\b/g,k=>labels[k]);

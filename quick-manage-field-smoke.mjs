@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {renderQuickManage} from './quick-manage-ui.mjs?v=0.11.0.1';
-import {createLeague,advanceDay} from './engine.mjs?v=0.11.0';
-import {ensureUniverse,controlledLeague} from './universe.mjs?v=0.11.0';
-import {upgradeTransactions,marketTick} from './transactions.mjs?v=0.11.0';
-import {quickFixture,startQuickManage} from './quick-manage.mjs?v=0.11.0';
+import {renderQuickManage} from './quick-manage-ui.mjs?v=0.11.1';
+import {createLeague,advanceDay} from './engine.mjs?v=0.11.1';
+import {ensureUniverse,controlledLeague} from './universe.mjs?v=0.11.1';
+import {upgradeTransactions,marketTick} from './transactions.mjs?v=0.11.1';
+import {quickFixture,startQuickManage} from './quick-manage.mjs?v=0.11.1';
 for(const kind of ['MLB','KBO']){
  const l=createLeague(631,0);upgradeTransactions(l);ensureUniverse(l,{control:{league:kind,teamId:0}});
  const f=quickFixture(l);while(l.day<f.day){advanceDay(l);marketTick(l);}

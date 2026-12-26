@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createLeague} from './engine.mjs?v=0.11.0';
-import {upgradeTransactions,allPlayers} from './transactions.mjs?v=0.11.0';
-import {ensureUniverse} from './universe.mjs?v=0.11.0';
-import {marketView,marketAction,newMarketState,setMarketField,changeTradeOpponent} from './market-ui.mjs?v=0.11.0';
-import {kboMarketView,kboMarketAction,setKboMarketField} from './kbo-market-ui.mjs?v=0.11.0';
-import {kboTradeRights} from './kbo-franchise.mjs?v=0.11.0';
+import {createLeague} from './engine.mjs?v=0.11.1';
+import {upgradeTransactions,allPlayers} from './transactions.mjs?v=0.11.1';
+import {ensureUniverse} from './universe.mjs?v=0.11.1';
+import {marketView,marketAction,newMarketState,setMarketField,changeTradeOpponent} from './market-ui.mjs?v=0.11.1';
+import {kboMarketView,kboMarketAction,setKboMarketField} from './kbo-market-ui.mjs?v=0.11.1';
+import {kboTradeRights} from './kbo-franchise.mjs?v=0.11.1';
 const root=createLeague(271,0);upgradeTransactions(root);ensureUniverse(root,{control:{league:'KBO',teamId:7}});
 const occurrences=(html,part)=>html.split(part).length-1;
 for(const league of ['MLB','KBO']){

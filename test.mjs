@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createLeague,advance,standings,isPitcher} from './engine.mjs?v=0.11.0';
+import {createLeague,advance,standings,isPitcher} from './engine.mjs?v=0.11.1';
 const l=createLeague(2027,0);
 assert.equal(l.teams.length,30);assert.equal(l.teams.flatMap(t=>t.roster).length,780);
 const home=Array(30).fill(0),away=Array(30).fill(0),pairs=Array.from({length:30},()=>Array(30).fill(0));

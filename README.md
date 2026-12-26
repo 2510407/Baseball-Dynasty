@@ -2,6 +2,15 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.11.1 — KBO player development and generational turnover
+
+- Preserve existing shared-scale OVR, skills, contracts and statistics when migrating saves. Young domestic players receive individualized potential estimates using their current grade, age, draft pedigree and stable scouting variance.
+- Annual rookie generation has four potential bands: ordinary 55–65 (60%), promising 66–76 (30%), elite 77–86 (9%), generational 87–95 (1%). Rare ceiling grades are not guaranteed career peaks.
+- Annual changes use age, headroom to potential, first-team and Futures playing time, sample-adjusted performance relative to each competition, and stochastic development. Veterans decline naturally; strong young performers may revise their potential upward, while stalled prospects can lose potential. Velocity and stamina remain independent of OVR changes.
+- Offseason organization trimming weighs age and potential, reserves capacity for incoming draft picks, and keeps required pitching/catching depth. Player profiles display up to 12 seasons of OVR/POT changes and first-team/Futures playing time.
+- All rates and prospect grading are fictional game-balance assumptions, not real-world predictions. Growth is evaluated at offseason rollover, not every game.
+- Test: `node kbo-development-smoke.mjs 30 2027`; an optional third argument changes the simulation seed.
+
 ## v0.11.0.1 — Field-first Quick Manage UI
 
 - Replaced the permanently split panels with a full-width original stadium view, compact line score, outs, live defender positions, batter/pitcher/on-deck portraits and occupied bases. Existing player photo sources and fallback handling are reused in both leagues.

@@ -1,10 +1,10 @@
-import {individualDevelopment} from './life-ui.mjs?v=0.11.0';
-import {injuryLabel} from './franchise-life.mjs?v=0.11.0';
-import {portraitAttrs} from './photo-cache.mjs?v=0.11.0';
-import {contractInfo,dollars} from './transactions.mjs?v=0.11.0';
-import {estimatedWAR} from './game-records.mjs?v=0.11.0';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.11.0';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.11.0';
+import {individualDevelopment} from './life-ui.mjs?v=0.11.1';
+import {injuryLabel} from './franchise-life.mjs?v=0.11.1';
+import {portraitAttrs} from './photo-cache.mjs?v=0.11.1';
+import {contractInfo,dollars} from './transactions.mjs?v=0.11.1';
+import {estimatedWAR} from './game-records.mjs?v=0.11.1';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.11.1';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.11.1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
@@ -14,6 +14,13 @@ const abilityLabels={contact:['CONTACT','컨택'],power:['POWER','파워'],conta
 const bioCell=(label,value)=>`<div class="bd-player-bio-cell"><small>${label}</small><b>${show(value)}</b></div>`;
 const metric=(name,val)=>`<div class="bd-player-metric"><span>${name}</span><b>${show(val)}</b></div>`;
 function statLine(title,items){return `<section class="bd-player-stat-section"><h3>${title}</h3><div class="bd-player-stat-grid">${items.map(([name,val])=>metric(name,val)).join('')}</div></section>`;}
+function kboDevelopment(p,season){
+ const history=(p.kboDevelopmentHistory||[]).slice().reverse(),latest=history[0];
+ const delta=n=>n>0?'+'+n:String(n);
+ return statLine('DEVELOPMENT',[['OVR',p.ovr],['POTENTIAL',p.potential],['AGE',p.age],['최근 OVR 변화',latest?delta(latest.ovr-latest.ovrFrom):'—'],['최근 POT 변화',latest?delta(latest.potential-latest.potFrom):'—']])+
+ '<section class="bd-player-stat-section bd-career-history"><h3>SEASON HISTORY · '+(isPitcher(p)?'IP':'PA')+'</h3>'+
+ (history.length?'<table><thead><tr>'+['YEAR','OVR','Δ','POT','1군','퓨처스'].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+history.map(x=>'<tr>'+[x.year,x.ovrFrom+' → '+x.ovr,delta(x.ovr-x.ovrFrom),x.potFrom+' → '+x.potential,x.major,x.futures].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>시즌 종료 후 성장 기록이 표시됩니다.</p>')+'</section>';
+}
 function statistical(p,recordingSince,season){
  const pit=isPitcher(p),s=p.stats,war=estimatedWAR(p).toFixed(1);
  const simulated=pit?[['W',s.W??0],['L',s.L??0],['WAR',war],['SV',s.SV??0],['HLD',s.HLD??0],['G',s.G],['GS',s.GS],['IP',innings(p)],['ERA',s.IPouts?decimal(era(p),2):'—'],['WHIP',s.IPouts?(3*(s.HA+s.BBA)/s.IPouts).toFixed(2):'—'],['ER',s.ER],['H',s.HA],['K',s.KA],['BB',s.BBA],['HR',s.HRA]]:[['G',s.G],['PA',s.PA],['AVG',s.AB?decimal(battingAverage(p)):'—'],['OPS',s.PA?decimal(ops(p)):'—'],['HR',s.HR],['RBI',s.RBI],['SB',s.SB??0],['BB',s.BB],['SO',s.K],['WAR',war]];
@@ -41,7 +48,7 @@ export function playerProfile({p,team,logo,tab='attributes',role=p.pos,recording
  const secondary=(p.positions||[]).filter(x=>x!==p.primaryPos&&x!=='P').join(', ');
  let body;
  if(tab==='statistics')body=statistical(p,recordingSince,season);
- else if(tab==='development')body=p.quota?statLine('DEVELOPMENT',[['OVR',p.ovr],['POTENTIAL',p.potential],['AGE',p.age]]):individualDevelopment(p,season);
+ else if(tab==='development')body=p.quota?kboDevelopment(p,season):individualDevelopment(p,season);
  else if(tab==='contract'&&p.quota)body=statLine('CONTRACT',[['구단',team.name],['연봉',(p.salary/100).toFixed(2)+'억'],['계약 잔여',p.years+'년'],['등록 서비스',p.service+'년'+(p.serviceEstimated?' (추정)':'')],['쿼터',p.quota]]);
  else if(tab==='contract'){const c=contractInfo(p,season);body=statLine('CONTRACT',[['구단',team.name],['계약',c.status],['연봉',c.salary],['평균 연봉',c.aav],['FA',c.fa],['만료',c.end],['서비스 타임',c.service],['자료 기준',c.source],...((c.options||[]).map(o=>[o.year+' '+o.type,dollars(o.amount)]))]);}
  else if(tab==='morale')body=statLine('CONDITION',[['피로도',Math.round(p.fatigue)+'%'],['게임 출장',p.stats.G],...(p.gameMorale!==undefined?[['사기',p.gameMorale],['계약 만족도',p.contractMood]]:[]),['건강 상태',p.injury?injuryLabel(p):'정상'],...(p.injury?[['부상',p.injury.type]]:[])]);
