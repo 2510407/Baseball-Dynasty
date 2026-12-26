@@ -1,11 +1,11 @@
 // One coordinated franchise: MLB is the root state for existing save compatibility;
 // KBO is a full player-level league in the same object, not a second career slot.
-import {createKboLeague,upgradeKboLeague,advanceKbo,advanceKboSteps,startKboPlayoffs,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.11.3';
-import {applyKboPitchProfile} from './kbo-pitch-model.mjs?v=0.11.3';
-import {applyKboCutout} from './kbo-cutouts.mjs?v=0.11.3';
-import {rebaseKboAARating,migrateKboEvidencePlayer} from './kbo-global-ratings.mjs?v=0.11.3';
-import {emptyStats} from './engine.mjs?v=0.11.3';
-import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.11.3';
+import {createKboLeague,upgradeKboLeague,advanceKbo,advanceKboSteps,startKboPlayoffs,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.11.4';
+import {applyKboPitchProfile} from './kbo-pitch-model.mjs?v=0.11.4';
+import {applyKboCutout} from './kbo-cutouts.mjs?v=0.11.4';
+import {rebaseKboAARating,migrateKboEvidencePlayer} from './kbo-global-ratings.mjs?v=0.11.4';
+import {emptyStats} from './engine.mjs?v=0.11.4';
+import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.11.4';
 export const isKboControl=l=>l?.universe?.control?.league==='KBO';
 export const controlledLeague=l=>isKboControl(l)?l.kbo:l;
 export const controlClub=l=>controlledLeague(l).teams[controlledLeague(l).userTeam];

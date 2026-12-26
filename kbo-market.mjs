@@ -1,7 +1,7 @@
-import {quoteKbo,quoteKboRenewal,signKbo,renewKbo,autoKboRoster,kboDate,kboTradeRights,isArm,payroll,quota} from './kbo-franchise.mjs?v=0.11.3';
-import {recordOffice} from './kbo-office.mjs?v=0.11.3';
-import {renewalDemand} from './kbo-contracts.mjs?v=0.11.3';
-import {refreshKboMLBMarket,settleKboMLBSignings} from './universe.mjs?v=0.11.3';
+import {quoteKbo,quoteKboRenewal,signKbo,renewKbo,reconcileKboRoster,kboDate,kboTradeRights,isArm,payroll,quota} from './kbo-franchise.mjs?v=0.11.4';
+import {recordOffice} from './kbo-office.mjs?v=0.11.4';
+import {renewalDemand} from './kbo-contracts.mjs?v=0.11.4';
+import {refreshKboMLBMarket,settleKboMLBSignings} from './universe.mjs?v=0.11.4';
 const all=t=>[...t.roster,...t.reserve],fail=reason=>({ok:false,reason}),ok=reason=>({ok:true,reason});
 export function ensureKboMarket(k){const o=k.office;o.offers??=[];o.offerClock??=0;o.nextOfferId??=1;return o;}
 export const kboClubOffers=k=>ensureKboMarket(k).offers.filter(o=>o.team===k.userTeam||o.kind==='trade'&&o.trade.other===k.userTeam);
@@ -29,7 +29,7 @@ export function evaluateKboTrade(k,trade,team=k.userTeam,judge=true){
 }
 function applyTrade(k,trade,team,judge=true){
  const v=evaluateKboTrade(k,trade,team,judge);if(!v.ok)return v;const t=k.teams[team],u=k.teams[trade.other],{a,b}=v;
- for(const [club,out,inc] of [[t,a,b],[u,b,a]]){club.roster=club.roster.filter(p=>!out.players.includes(p));club.reserve=club.reserve.filter(p=>!out.players.includes(p)).concat(inc.players);club.cash+=inc.cash-out.cash;for(const x of inc.picks)x.owner=club.id;autoKboRoster(club);}
+ for(const [club,out,inc] of [[t,a,b],[u,b,a]]){club.roster=club.roster.filter(p=>!out.players.includes(p));club.reserve=club.reserve.filter(p=>!out.players.includes(p)).concat(inc.players);club.cash+=inc.cash-out.cash;for(const x of inc.picks)x.owner=club.id;reconcileKboRoster(k,club);}
  recordOffice(k,t.name+' ↔ '+u.name+' · '+[...a.players.map(p=>p.name),...a.picks.map(p=>'R'+p.round),a.cash?'현금 '+a.cash/100+'억':''].filter(Boolean).join(' + ')+' / '+[...b.players.map(p=>p.name),...b.picks.map(p=>'R'+p.round),b.cash?'현금 '+b.cash/100+'억':''].filter(Boolean).join(' + '),'trade');
  return ok('트레이드 성사');
 }

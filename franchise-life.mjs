@@ -1,8 +1,8 @@
-import {coachBonus,morale} from './dynasty.mjs?v=0.11.3';
+import {coachBonus,morale} from './dynasty.mjs?v=0.11.4';
 // Long-term player development and health. Deterministic, save-safe and
 // deliberately independent of the transaction engine (no circular imports).
-import {ensureClubManagement,fitsPosition,fieldPositions} from './club-management.mjs?v=0.11.3';
-import {ensureMinorAssignments,affiliateFor,affiliates} from './farm.mjs?v=0.11.3';
+import {ensureClubManagement,fitsPosition,preserveClubAssignments} from './club-management.mjs?v=0.11.4';
+import {ensureMinorAssignments,affiliateFor,affiliates} from './farm.mjs?v=0.11.4';
 const limit=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pit=p=>p?.pos==='SP'||p?.pos==='RP';
 const rosterAll=t=>[...t.roster,...(t.reserve||[]),...(t.farm||[])];
@@ -148,12 +148,7 @@ export function placeInjury(l,t,p,type,days){
  }else noteHealth(l,t,p,'IL',type);
  return true;
 }
-function repairLineup(t){
- const bat=t.roster.filter(p=>!pit(p)),arms=t.roster.filter(pit),used=new Set(),old=t.lineup.slice(),fields=t.lineupPositions||fieldPositions;
- t.lineup=fields.map((pos,i)=>{const p=bat.find(q=>q.id===old[i]&&!used.has(q.id))||bat.filter(q=>!used.has(q.id)).sort((a,b)=>Number(fitsPosition(b,pos))-Number(fitsPosition(a,pos))||b.ovr-a.ovr)[0];if(p)used.add(p.id);return p?.id;}).filter(x=>x!==undefined);
- const current=t.rotation.filter(id=>arms.some(p=>p.id===id));t.rotation=current.concat(arms.filter(p=>!current.includes(p.id)).sort((a,b)=>Number(b.pos==='SP')-Number(a.pos==='SP')||b.ovr-a.ovr).map(p=>p.id)).slice(0,5);
- t.rotationIndex=(t.rotationIndex||0)%Math.max(1,t.rotation.length);ensureClubManagement(t);ensureMinorAssignments(t);
-}
+function repairLineup(t){preserveClubAssignments(t);ensureMinorAssignments(t);}
 export function activateFromIL(l,t,id){
  const p=t.reserve?.find(q=>q.id===id),i=p?.injury;
  if(!i?.mlbIL)return {ok:false,reason:'MLB 부상자 명단 선수를 선택하세요.'};
@@ -179,7 +174,7 @@ function healthOne(l,t,p,days,auto){
  if(!t){delete p.injury;return;}
  if(i.rehab>0){i.rehab=Math.max(0,i.rehab-days);if(i.rehab>0)return;i.readyDays=2;}
  else i.readyDays=(i.readyDays||0)+days;
- if(auto&&(t.id!==l.userTeam||i.readyDays>=3))activateFromIL(l,t,p.id);
+ if(auto&&(t.id!==l.userTeam||l.universe?.control?.league==='KBO'))activateFromIL(l,t,p.id);
 }
 export function recoverHealth(l,days=1,auto=true){
  if(!l.market)return;upgradeLife(l);l.life.clock+=days;

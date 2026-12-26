@@ -35,6 +35,38 @@ function initialBullpen(t){
  byValue.sort((a,b)=>b.ovr-a.ovr||a.id-b.id);
  return [long,...byValue,...setup,closer].filter(Boolean).map((p,i)=>({role:bullpenRoles[i]||'MRP',id:p.id}));
 }
+// A roster transaction can invalidate one assignment. Repair only that slot,
+// without ranking or shifting the other players. Used for human-managed clubs.
+export function preserveClubAssignments(t){
+ const bats=t.roster.filter(p=>!pitcher(p)),arms=t.roster.filter(pitcher),byGrade=(a,b)=>b.ovr-a.ovr||a.id-b.id;
+ const keep=(old,pool,n,used)=>Array.from({length:n},(_,i)=>{
+  const id=old?.[i];if(pool.some(p=>p.id===id)&&!used.has(id)){used.add(id);return id;}return null;
+ });
+ const used=new Set(),usedFields=new Set(),n=Math.min(9,bats.length);
+ const fields=Array.from({length:n},(_,i)=>{
+  const pos=t.lineupPositions?.[i];if(fieldPositions.includes(pos)&&!usedFields.has(pos)){usedFields.add(pos);return pos;}return null;
+ });
+ for(let i=0;i<n;i++)if(!fields[i]){fields[i]=fieldPositions.find(pos=>!usedFields.has(pos));usedFields.add(fields[i]);}
+ const lineup=keep(t.lineup,bats,n,used);
+ for(let i=0;i<n;i++)if(lineup[i]===null){
+  const p=bats.filter(p=>!used.has(p.id)).sort((a,b)=>Number(fitsPosition(b,fields[i]))-Number(fitsPosition(a,fields[i]))||byGrade(a,b))[0];
+  if(p){lineup[i]=p.id;used.add(p.id);}
+ }
+ t.lineup=lineup;t.lineupPositions=fields;
+ const taken=new Set(),rotCount=Math.min(5,arms.length),relCount=arms.length-rotCount;
+ const rotation=keep(t.rotation,arms,rotCount,taken),relief=keep(t.bullpen?.map(x=>x.id),arms,relCount,taken);
+ for(let i=0;i<rotation.length;i++)if(rotation[i]===null){
+  // First take an unassigned arm; do not move an existing reliever if avoidable.
+  let p=arms.filter(p=>!taken.has(p.id)).sort((a,b)=>Number(b.pos==='SP')-Number(a.pos==='SP')||(b.skills.stamina||0)-(a.skills.stamina||0)||byGrade(a,b))[0];
+  if(!p){const j=relief.findIndex(id=>id!==null);if(j>=0){p=arms.find(p=>p.id===relief[j]);relief[j]=null;}}
+  if(p){rotation[i]=p.id;taken.add(p.id);}
+ }
+ for(let i=0;i<relief.length;i++)if(relief[i]===null){
+  const p=arms.filter(p=>!taken.has(p.id)).sort(byGrade)[0];if(p){relief[i]=p.id;taken.add(p.id);}
+ }
+ t.rotation=rotation;t.bullpen=relief.map((id,i)=>({id,role:bullpenRoles[i]||'MRP'}));
+ t.rotationIndex=((Number.isInteger(t.rotationIndex)?t.rotationIndex:0)%Math.max(1,rotation.length)+Math.max(1,rotation.length))%Math.max(1,rotation.length);
+}
 export function ensureClubManagement(t){
  let changed=false;
  if(!Array.isArray(t.lineupPositions)||t.lineupPositions.length!==t.lineup.length||new Set(t.lineupPositions).size!==t.lineup.length||!t.lineupPositions.every(x=>fieldPositions.includes(x))){
@@ -42,7 +74,9 @@ export function ensureClubManagement(t){
  }
  const relief=t.roster.filter(p=>pitcher(p)&&!t.rotation.includes(p.id)).map(p=>p.id);
  if(!Array.isArray(t.bullpen)||t.bullpen.length!==relief.length||new Set(t.bullpen.map(x=>x.id)).size!==relief.length||!t.bullpen.every((x,i)=>x.role===(bullpenRoles[i]||'MRP')&&relief.includes(x.id))){
-  t.bullpen=initialBullpen(t);changed=true;
+  if(Array.isArray(t.bullpen)&&t.bullpen.length&&t.rotation.length===Math.min(5,t.roster.filter(pitcher).length)){
+   preserveClubAssignments(t);
+  }else t.bullpen=initialBullpen(t);changed=true;
  }
  return changed;
 }

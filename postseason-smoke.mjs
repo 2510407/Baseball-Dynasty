@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {createLeague,advanceDay} from './engine.mjs?v=0.11.3';
-import {ensureUniverse} from './universe.mjs?v=0.11.3';
-import {upgradeTransactions,startPostseason,advancePostseason,enterOffseason,nextSeason} from './transactions.mjs?v=0.11.3';
-import {ensureManagerCareer,searchManagerJobs} from './manager-career.mjs?v=0.11.3';
-import {nextPostseasonFixture} from './postseason.mjs?v=0.11.3';
-import {postseasonView} from './postseason-ui.mjs?v=0.11.3';
-import {createSave,loadSave,saveCareer} from './franchise-saves.mjs?v=0.11.3';
+import {createLeague,advanceDay} from './engine.mjs?v=0.11.4';
+import {ensureUniverse} from './universe.mjs?v=0.11.4';
+import {upgradeTransactions,startPostseason,advancePostseason,enterOffseason,nextSeason} from './transactions.mjs?v=0.11.4';
+import {ensureManagerCareer,searchManagerJobs} from './manager-career.mjs?v=0.11.4';
+import {nextPostseasonFixture} from './postseason.mjs?v=0.11.4';
+import {postseasonView} from './postseason-ui.mjs?v=0.11.4';
+import {createSave,loadSave,saveCareer} from './franchise-saves.mjs?v=0.11.4';
 const store=new Map();globalThis.localStorage={get length(){return store.size},key:i=>[...store.keys()][i],getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
 let l=createLeague(417,0);upgradeTransactions(l);ensureUniverse(l,{control:{league:'KBO',teamId:7}});ensureManagerCareer(l);
 while(advanceDay(l)){}

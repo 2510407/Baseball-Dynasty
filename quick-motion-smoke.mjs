@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {runnerMoves,planRunnerMotion,runnerAnchor} from './quick-motion.mjs?v=0.11.3';
-import {renderQuickManage} from './quick-manage-ui.mjs?v=0.11.3';
-import {createLeague,advanceDay} from './engine.mjs?v=0.11.3';
-import {ensureUniverse,controlledLeague} from './universe.mjs?v=0.11.3';
-import {upgradeTransactions,marketTick} from './transactions.mjs?v=0.11.3';
-import {quickFixture,startQuickManage} from './quick-manage.mjs?v=0.11.3';
+import {runnerMoves,planRunnerMotion,runnerAnchor} from './quick-motion.mjs?v=0.11.4';
+import {renderQuickManage} from './quick-manage-ui.mjs?v=0.11.4';
+import {createLeague,advanceDay} from './engine.mjs?v=0.11.4';
+import {ensureUniverse,controlledLeague} from './universe.mjs?v=0.11.4';
+import {upgradeTransactions,marketTick} from './transactions.mjs?v=0.11.4';
+import {quickFixture,startQuickManage} from './quick-manage.mjs?v=0.11.4';
 const p=id=>({id,name:'Player '+id,ovr:82,pos:'CF'}),a=p(1),b=p(2),c=p(3),d=p(4),empty=[null,null,null];
 const runs=(...ids)=>new Set(ids),compact=m=>m.map(x=>[x.player.id,x.from,x.to,x.out,x.run]);
 assert.deepEqual(compact(runnerMoves([a,b,c],empty,d,runs(1,2,3,4),'HR')),[[1,1,4,false,true],[2,2,4,false,true],[3,3,4,false,true],[4,0,4,false,true]]);

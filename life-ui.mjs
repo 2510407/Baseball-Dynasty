@@ -1,5 +1,5 @@
-import {developmentDelta,injuryLabel} from './franchise-life.mjs?v=0.11.3';
-import {affiliateFor,LEVELS} from './farm.mjs?v=0.11.3';
+import {developmentDelta,injuryLabel} from './franchise-life.mjs?v=0.11.4';
+import {affiliateFor,LEVELS} from './farm.mjs?v=0.11.4';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const all=t=>[...t.roster,...t.reserve,...t.farm];
 const level=(t,p)=>p.injury?.mlbIL?'IL':t.roster.includes(p)?'MLB':LEVELS[affiliateFor(t,p)?.level]||'MiLB';

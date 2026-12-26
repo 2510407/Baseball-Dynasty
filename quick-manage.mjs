@@ -1,9 +1,9 @@
 // A live game runs on a private copy. The saved career is committed only after
 // the complete shared MLB/KBO date. Persist the commands, not a generator stack.
-import {advanceDaySteps} from './engine.mjs?v=0.11.3';
-import {advancePostseasonSteps,marketTick} from './transactions.mjs?v=0.11.3';
-import {controlledLeague,isKboControl} from './universe.mjs?v=0.11.3';
-import {nextPostseasonFixture} from './postseason.mjs?v=0.11.3';
+import {advanceDaySteps} from './engine.mjs?v=0.11.4';
+import {advancePostseasonSteps,marketTick} from './transactions.mjs?v=0.11.4';
+import {controlledLeague,isKboControl} from './universe.mjs?v=0.11.4';
+import {nextPostseasonFixture} from './postseason.mjs?v=0.11.4';
 export function quickFixture(root){
  const l=controlledLeague(root),kind=isKboControl(root)?'KBO':'MLB',post=root.market.phase==='playoffs';
  if(post){const f=nextPostseasonFixture(kind==='KBO'?l.postseason:root.market.postseason,l.userTeam);return f&&{...f,kind,post,teamId:l.userTeam};}

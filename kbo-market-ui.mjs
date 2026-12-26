@@ -1,10 +1,10 @@
-import {esc,btn,profile,field,compact,board,section,status,playerPhoto,teamLogo,tier,abilities,controls,columns,advanceButtons,nextTradeOpponent,marketLabels,tradePackage,toggleTradeExtra} from './market-ui.mjs?v=0.11.3';
-import {quoteKbo,quoteKboRenewal,payroll,quota,kboTradeRights,kboDraftOpen,kboDraftOwner,openKboDraft,pickKboDraft,autoKboDraft,releaseKbo,isArm} from './kbo-franchise.mjs?v=0.11.3';
-import {foreignCap,renewalDemand,contractYear} from './kbo-contracts.mjs?v=0.11.3';
-import {kboClubOffers,kboBids,submitKboContract,submitKboTrade,evaluateKboTrade,kboTradeOpen,withdrawKboOffer,respondKboTrade} from './kbo-market.mjs?v=0.11.3';
-import {advanceMarket,emptyTrade} from './transactions.mjs?v=0.11.3';
-import {refreshKboMLBMarket} from './universe.mjs?v=0.11.3';
-import {displayTeam} from './visual-pack.mjs?v=0.11.3';
+import {esc,btn,profile,field,compact,board,section,status,playerPhoto,teamLogo,tier,abilities,controls,columns,advanceButtons,nextTradeOpponent,marketLabels,tradePackage,toggleTradeExtra} from './market-ui.mjs?v=0.11.4';
+import {quoteKbo,quoteKboRenewal,payroll,quota,kboTradeRights,kboDraftOpen,kboDraftOwner,openKboDraft,pickKboDraft,autoKboDraft,releaseKbo,isArm} from './kbo-franchise.mjs?v=0.11.4';
+import {foreignCap,renewalDemand,contractYear} from './kbo-contracts.mjs?v=0.11.4';
+import {kboClubOffers,kboBids,submitKboContract,submitKboTrade,evaluateKboTrade,kboTradeOpen,withdrawKboOffer,respondKboTrade} from './kbo-market.mjs?v=0.11.4';
+import {advanceMarket,emptyTrade} from './transactions.mjs?v=0.11.4';
+import {refreshKboMLBMarket} from './universe.mjs?v=0.11.4';
+import {displayTeam} from './visual-pack.mjs?v=0.11.4';
 const all=t=>[...t.roster,...t.reserve],money=n=>(n/100).toFixed(2)+'억원',usd=n=>'$'+(n/1400).toFixed(3)+'M',kind=p=>p.quota==='foreign'?'외국인':p.quota==='asia'?'아시아쿼터':'국내';
 const sorted=a=>a.slice().sort((a,b)=>b.ovr-a.ovr||a.name.localeCompare(b.name)),match=(p,s)=>(s.filter==='ALL'||(s.filter==='P'?isArm(p):s.filter==='BAT'?!isArm(p):p.pos===s.filter||p.positions?.includes(s.filter)))&&p.name.toLowerCase().includes(s.search.toLowerCase())&&(!s.kboQuota||s.kboQuota==='ALL'||s.kboQuota===p.quota);
 const tabs=['fa','trades','draft','contracts','waivers','offers','log'],pending=k=>kboClubOffers(k).filter(o=>o.status==='pending'),capLabel=(k,t)=>{const c=foreignCap(k,t);return usd(c.spent)+' / '+usd(c.cap);};

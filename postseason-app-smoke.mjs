@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {createLeague,advanceDay} from './engine.mjs?v=0.11.3';
-import {ensureUniverse} from './universe.mjs?v=0.11.3';
-import {upgradeTransactions} from './transactions.mjs?v=0.11.3';
-import {ensureManagerCareer} from './manager-career.mjs?v=0.11.3';
-import {kboStandings} from './kbo-franchise.mjs?v=0.11.3';
-import {createSave,loadSave} from './franchise-saves.mjs?v=0.11.3';
+import {createLeague,advanceDay} from './engine.mjs?v=0.11.4';
+import {ensureUniverse} from './universe.mjs?v=0.11.4';
+import {upgradeTransactions} from './transactions.mjs?v=0.11.4';
+import {ensureManagerCareer} from './manager-career.mjs?v=0.11.4';
+import {kboStandings} from './kbo-franchise.mjs?v=0.11.4';
+import {createSave,loadSave} from './franchise-saves.mjs?v=0.11.4';
 const appEvents={},docEvents={},winEvents={},storage=new Map(),app={innerHTML:'',hidden:false,style:{setProperty(){}},addEventListener:(n,f)=>appEvents[n]=f};
 globalThis.document={createElement:()=>({}),querySelector:s=>s==='#app'?app:null,addEventListener:(n,f)=>docEvents[n]=f};
 globalThis.window={scrollTo(){},addEventListener:(n,f)=>winEvents[n]=f,dispatchEvent:e=>winEvents[e.type]?.(e)};
@@ -13,7 +13,7 @@ const click=id=>appEvents.click({target:{closest:()=>({dataset:{action:id}})}});
 const until=async check=>{for(let i=0;i<200&&!check();i++)await new Promise(r=>setTimeout(r,10));assert(check());};
 const l=createLeague(157,0);upgradeTransactions(l);ensureUniverse(l,{control:{league:'KBO',teamId:0}});while(advanceDay(l)){}
 const t=kboStandings(l.kbo)[3];l.kbo.userTeam=t.id;l.universe.control.teamId=t.id;ensureManagerCareer(l);
-const slot=createSave(l),{openFranchise}=await import('./app.mjs?v=0.11.3');openFranchise(slot);
+const slot=createSave(l),{openFranchise}=await import('./app.mjs?v=0.11.4');openFranchise(slot);
 assert(app.innerHTML.includes('post:start'));click('post:start');assert(app.innerHTML.includes('PLAYOFF BRACKET'));assert(app.innerHTML.includes('와일드카드'));assert(app.innerHTML.includes('nav:pregame'));assert.equal(loadSave(slot).market.phase,'playoffs');
 click('nav:pregame');assert(app.innerHTML.includes('GAME 1'));assert(app.innerHTML.includes('play-next'));click('play-next');await until(()=>app.innerHTML.includes('gc-board'));
 assert.equal(loadSave(slot).kbo.postseason.results.length,1);assert(app.innerHTML.includes('와일드카드'));click('nav:postseason');assert(app.innerHTML.includes('post-game:KBO:0'));click('post-league:MLB');assert(app.innerHTML.includes('post-game:MLB:0'));click('post-game:MLB:0');assert(app.innerHTML.includes('gc-board'));assert(app.innerHTML.includes('WILD CARD'));click('back');assert(app.innerHTML.includes('PLAYOFF BRACKET'));

@@ -1,7 +1,7 @@
 // Long-running franchise state; only simulated seasons count toward awards and records.
-import {estimatedWAR} from './game-records.mjs?v=0.11.3';
-import {fieldPositions,fitsPosition,ensureClubManagement} from './club-management.mjs?v=0.11.3';
-import {ensureWorld,worldTick,rolloverWorld} from './world-leagues.mjs?v=0.11.3';
+import {estimatedWAR} from './game-records.mjs?v=0.11.4';
+import {fieldPositions,fitsPosition,ensureClubManagement} from './club-management.mjs?v=0.11.4';
+import {ensureWorld,worldTick,rolloverWorld} from './world-leagues.mjs?v=0.11.4';
 const pit=p=>['SP','RP'].includes(p.pos),cap=(n,a,b)=>Math.max(a,Math.min(b,n));
 const members=t=>[...t.roster,...(t.reserve||[]),...(t.farm||[])];
 const rng=seed=>{let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};};

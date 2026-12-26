@@ -1,7 +1,7 @@
-import {photoURL,photoMissing,espnPhoto} from './photo-cache.mjs?v=0.11.3';
-import {RATING_HISTORY} from './rating-history.mjs?v=0.11.3';
-import {buildPitchProfile} from './pitch-model.mjs?v=0.11.3';
-import {MATCHUP_DATA} from './matchup-data.mjs?v=0.11.3';
+import {photoURL,photoMissing,espnPhoto} from './photo-cache.mjs?v=0.11.4';
+import {RATING_HISTORY} from './rating-history.mjs?v=0.11.4';
+import {buildPitchProfile} from './pitch-model.mjs?v=0.11.4';
+import {MATCHUP_DATA} from './matchup-data.mjs?v=0.11.4';
 // Official MLB public player identities and season statistics; BD27 ratings are original estimates.
 export const MLB_SEASON=2026,MLB_DATE='2026-12-23';
 export const MLB_TEAMS=[111,147,110,139,141,145,114,116,118,142,117,140,136,133,108,143,121,144,146,120,112,138,158,134,113,119,135,137,115,109];

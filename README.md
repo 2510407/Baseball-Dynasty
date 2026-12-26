@@ -2,6 +2,12 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.11.4 — Human-controlled lineups and pitching staffs
+
+- Human clubs keep the manual batting order, defensive positions, rotation slots and bullpen roles through trades, signings, season rollover and normal simulation. Only a departed or unavailable player's assignment is filled; existing active players are not displaced on rating changes. The manually requested KBO auto-sort remains available.
+- MLB injured players are still replaced if unavailable, but completed IL recovery requires the human manager to activate the player. CPU clubs retain automated roster management and normal in-game substitutions are unchanged.
+- Tests: `node manual-club-smoke.mjs` (MLB/KBO slot preservation, injury recovery, trade and rollover), plus existing life, quick-manage, management, market and multiseason transaction tests.
+
 ## v0.11.3 — Smooth runner arrivals
 
 - A runner reaching a safe base is a single persistent animated card instead of a fading duplicate and a delayed replacement. Successful background saves update the status without rebuilding the field.
