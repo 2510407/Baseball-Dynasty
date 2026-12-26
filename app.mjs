@@ -1,4 +1,4 @@
-import {kboMarketView,kboMarketAction,setKboMarketField,refreshKboNegotiation} from './kbo-market-ui.mjs?v=0.10.6';
+import {kboMarketView,kboMarketAction,setKboMarketField,refreshKboNegotiation} from './kbo-market-ui.mjs?v=0.10.6.1.1';
 import {kboClubOffers} from './kbo-market.mjs?v=0.10.6';
 import {ensureManagerCareer,managerCanOperate,managerRank,acceptManagerOffer,searchManagerJobs,resignManager,retireManager,updateManagerProfile} from './manager-career.mjs?v=0.10.6';
 import {managerView} from './manager-ui.mjs?v=0.10.6';
@@ -15,7 +15,7 @@ import {farmView,newFarmState} from './farm-ui.mjs?v=0.10.6';
 import {pickerDialog,teamWheel,bindTeamHold} from './game-picker.mjs?v=0.10.6';
 import {moveRoster,register40,placeWaiver} from './transactions.mjs?v=0.10.6';
 import {upgradeTransactions,allPlayers,marketTick,tradeOpen,clubOffers} from './transactions.mjs?v=0.10.6';
-import {marketView,marketAction,newMarketState,setMarketField,marketLabels,refreshNegotiation,changeTradeOpponent,nextTradeOpponent} from './market-ui.mjs?v=0.10.6';
+import {marketView,marketAction,newMarketState,setMarketField,marketLabels,refreshNegotiation,changeTradeOpponent,nextTradeOpponent} from './market-ui.mjs?v=0.10.6.1';
 import {calendarView,monthForDay,leaders,leaderCategories} from './season-ui.mjs?v=0.10.6';
 import {renderGameCenter} from './game-center.mjs?v=0.10.6';
 import {upgradeGameRecords,estimatedWAR} from './game-records.mjs?v=0.10.6';
@@ -207,6 +207,15 @@ function overlay(){
  return '';
 }
 const plannedLabels={'GM GOALS':'구단 운영 목표','BUDGET':'예산 관리','MORALE':'선수단 사기','TRAINING':'선수 육성','UNLOCKABLES':'업적 및 보상','FREE AGENTS':'자유계약 선수','TRADES':'선수 트레이드','DRAFT':'신인 드래프트','CONTRACTS':'선수 계약'};
+function refreshTradePreview(){
+ const holder=document.createElement('template');
+ holder.innerHTML=market();
+ if(!holder.content?.querySelectorAll||!root.querySelector)return;
+ for(const sel of ['.mk-trade-feedback','[data-trade-extra-summary="give"]','[data-trade-extra-summary="get"]']){
+  const target=root.querySelector(sel),fresh=holder.content.querySelector(sel);
+  if(target&&fresh)target.innerHTML=fresh.innerHTML;
+ }
+}
 function market(){if(!kbo())return marketView(league,marketState,teamName);if(marketState.tab==='fa')refreshKboMLBMarket(league);return kboMarketView(league,marketState,()=>kbUI.sharedPanel('offers'));}
 function planned(){
  const title=plannedLabels[plannedView]||plannedView;
@@ -236,7 +245,7 @@ function goView(id,plannedName=''){
  if(view!==id){clearSwap();if(id==='schedule'){calendarMonth=currentMonth(league.day);calendarPost=true;postBrowse=kbo()?'KBO':'MLB';}if(id==='game')viewedPostGame=null;}view=id;plannedView=plannedName;message='';modal=null;
 }
 function backView(){
- chooser=null;if(kbo()&&view==='market'&&kbUI.closeOffer())return;if(view==='market'&&marketState.tab==='contracts'&&marketState.kboNegotiating){marketState.kboNegotiating=false;marketState.result='';return;}
+ chooser=null;if(view==='market'&&marketState.tab==='trades'&&marketState.tradeExtra){marketState.tradeExtra=null;return;}if(kbo()&&view==='market'&&kbUI.closeOffer())return;if(view==='market'&&marketState.tab==='contracts'&&marketState.kboNegotiating){marketState.kboNegotiating=false;marketState.result='';return;}
  if(view==='market'&&marketState.tab==='fa'&&marketState.faId!==null){marketState.faId=null;marketState.result='';return;}if(view==='roster'&&rosterMode!=='roster'){rosterMode='roster';rosterAffiliate=null;resetRosterSelection();return;}clearSwap();const previous=viewHistory.pop();view=previous?.view||'hub';plannedView=previous?.plannedView||'';message='';modal=null;
 }
 
@@ -285,7 +294,7 @@ function render(){
  const previousLineupFocus=root.querySelector?.('.sc-lineup')?.dataset?.focus;
  const renderKey=view+':'+(view==='manager'?managerTab:view==='hub'?hubTab:view==='planned'?plannedView:view==='market'?marketState.tab+':'+(marketState.tab==='fa'?marketState.faId:''):view==='league'?divisionIndex:view==='stats'?statsFilter+statsSort+statsGroup:view==='schedule'?calendarMonth:view==='legacy'?dyState.tab+':'+(dyState.year??league.season):view==='operations'?dyState.ops:view==='world'?dyState.world+':'+(dyState.worldTab||'standings')+':'+(dyState.worldGroup||''):view==='roster'?rosterBrowse+':'+rosterTeam+':'+rosterAffiliate+':'+rosterFilter+':'+rosterMode+':'+roster40Only:'');
  const transition=renderKey!==lastRenderKey;
- const paneScroll=transition?new Map():new Map(Array.from(root.querySelectorAll?.('[data-scroll-key]')||[],el=>[el.dataset.scrollKey,el.scrollTop]));
+ const paneScroll=transition?new Map():new Map(Array.from(root.querySelectorAll?.('[data-scroll-key]')||[],el=>[el.dataset.scrollKey,{top:el.scrollTop,left:el.scrollLeft}]));
  const focusAction=!transition&&document.activeElement?.closest?.('.bd-management')?document.activeElement.dataset.action:null;
  const scroll=oldContent&&oldContent.dataset.view===view?oldContent.scrollTop:0;
  document.documentElement?.classList.toggle('bd-locked',!root.hidden);
@@ -297,7 +306,7 @@ function render(){
  <footer class="bd-detail-footer"><span>${postActive()?currentDate(displayDay())+' · 포스트시즌':done?'정규 시즌 종료':currentDate(league.day)}</span><span class="sc-footer-notice" role="status">${esc(['lineup','rotation'].includes(view)&&swapNotice?swapNotice:saveStatus)}</span><span>ESC · 뒤로</span></footer>
  </section>${overlay()}`;
  const newContent=root.querySelector?.('.bd-detail-content');if(newContent)newContent.scrollTop=scroll;
- for(const el of root.querySelectorAll?.('[data-scroll-key]')||[])if(paneScroll.has(el.dataset.scrollKey))el.scrollTop=paneScroll.get(el.dataset.scrollKey);
+ for(const el of root.querySelectorAll?.('[data-scroll-key]')||[])if(paneScroll.has(el.dataset.scrollKey)){const pos=paneScroll.get(el.dataset.scrollKey);el.scrollTop=pos.top;el.scrollLeft=pos.left;}
  if(focusAction&&!modal)Array.from(root.querySelectorAll?.('.bd-management button')||[]).find(el=>el.dataset.action===focusAction&&!el.disabled)?.focus({preventScroll:true});
  if(transition)animatePanel(newContent,pendingMotion);else if(view==='lineup')animateLineupFocus(root,previousLineupFocus);if(chooser)root.querySelector?.(chooser.type==='wheel'?'.bd-wheel-sector.active':'.bd-picker-options button.active')?.focus({preventScroll:true});lastRenderKey=renderKey;pendingMotion=0;
 }
@@ -361,7 +370,7 @@ root.addEventListener('click',e=>{
  if(a==='hub'){view='hub';viewHistory=[];message='';window.scrollTo(0,0);}
  else if(a==='back'){backView();}
  else if(a==='section'){changeHubTab(b);}
- else if(a==='market'&&marketLabels[b]){marketState.tab=b==='rule5'?'draft':b;if(b==='rule5')marketState.draftMode='rule5';marketState.faId=null;marketState.contractId=null;marketState.kboNegotiating=false;marketState.result='';if(b==='offers')marketState.offerTab=(kbo()?kboClubOffers(league.kbo):clubOffers(league)).some(o=>o.status==='pending')?'pending':'done';goView('market');}
+ else if(a==='market'&&marketLabels[b]){marketState.tradeExtra=null;marketState.tab=b==='rule5'?'draft':b;if(b==='rule5')marketState.draftMode='rule5';marketState.faId=null;marketState.contractId=null;marketState.kboNegotiating=false;marketState.result='';if(b==='offers')marketState.offerTab=(kbo()?kboClubOffers(league.kbo):clubOffers(league)).some(o=>o.status==='pending')?'pending':'done';goView('market');}
  else if(a==='mk'&&view==='market'&&!modal){const yr=league.season;try{if((kbo()?kboMarketAction:marketAction)(league,marketState,b,c,d))save();}catch(e){marketState.result=e.message;marketState.resultOK=false;}if(b==='finish-season'&&league.market.phase==='playoffs'){postBrowse=kbo()?'KBO':'MLB';goView('postseason');}if(league.season!==yr){calendarMonth=currentMonth(0);clearSwap();rosterSelected=null;view='hub';hubTab='home';viewHistory=[];}}
  else if(a==='farm-club'&&view==='roster'&&!kbo()&&rosterBrowse==='MLB'&&rosterTeam===league.userTeam){farmState.affiliate=Number(b);farmState.selected=farmState.target=null;message='';}
  else if(a==='farm-tab'&&view==='roster'&&!kbo()&&rosterBrowse==='MLB'&&rosterTeam===league.userTeam){farmState.tab=b;farmState.selected=farmState.target=null;message='';}
@@ -445,7 +454,7 @@ root.addEventListener('click',e=>{
  else if(a==='export'){const url=URL.createObjectURL(new Blob([JSON.stringify(league)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='BD27-'+league.season+'-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message='백업 다운로드를 요청했습니다.';}
  render();
 });
-root.addEventListener('change',e=>{if(isOrientationBlocked())return;if(e.target.dataset?.marketField&&view==='market'){if(kbo()){const key=e.target.dataset.marketField;setKboMarketField(marketState,key,e.target.value);if(['search','filter'].includes(key))render();else refreshKboNegotiation(league,marketState,root);}else if(setMarketField(marketState,e.target.dataset.marketField,e.target.value)||marketState.tab==='trades')render();return;}});
+root.addEventListener('change',e=>{if(isOrientationBlocked())return;if(e.target.dataset?.marketField&&view==='market'){if(marketState.tab==='trades'&&/^(give|get)(Cash|Intl)$/.test(e.target.dataset.marketField)){(kbo()?setKboMarketField:setMarketField)(marketState,e.target.dataset.marketField,e.target.value);refreshTradePreview();return;}if(kbo()){const key=e.target.dataset.marketField;setKboMarketField(marketState,key,e.target.value);if(['search','filter'].includes(key))render();else refreshKboNegotiation(league,marketState,root);}else if(setMarketField(marketState,e.target.dataset.marketField,e.target.value)||marketState.tab==='trades')render();return;}});
 
 
 root.addEventListener('keydown',e=>{
@@ -486,6 +495,6 @@ function selectHubCard(id){
 root.addEventListener('focusin',e=>{const card=e.target.closest('[data-hub-card]');if(card)selectHubCard(card.dataset.hubCard);});
 root.addEventListener('pointerover',e=>{const card=e.target.closest('[data-hub-card]');if(card&&e.pointerType!=='touch')selectHubCard(card.dataset.hubCard);});
 
-root.addEventListener('input',e=>{if(isOrientationBlocked()||view!=='market')return;const k=e.target.dataset?.marketField;if(kbo()){if(['salary','years','bonus','optionCost','transferFee','salaryUSD','bonusUSD','optionCostUSD','transferFeeUSD','giveCash','getCash'].includes(k)){setKboMarketField(marketState,k,e.target.value);refreshKboNegotiation(league,marketState,root);}return;}if(marketState.tab!=='fa'||marketState.faId===null)return;if(k==='salary'||k==='years'){setMarketField(marketState,k,e.target.value);refreshNegotiation(league,marketState,root);}});
+root.addEventListener('input',e=>{if(isOrientationBlocked()||view!=='market')return;const k=e.target.dataset?.marketField;if(marketState.tab==='trades'&&/^(give|get)(Cash|Intl)$/.test(k||'')){(kbo()?setKboMarketField:setMarketField)(marketState,k,e.target.value);return;}if(kbo()){if(['salary','years','bonus','optionCost','transferFee','salaryUSD','bonusUSD','optionCostUSD','transferFeeUSD','giveCash','getCash'].includes(k)){setKboMarketField(marketState,k,e.target.value);refreshKboNegotiation(league,marketState,root);}return;}if(marketState.tab!=='fa'||marketState.faId===null)return;if(k==='salary'||k==='years'){setMarketField(marketState,k,e.target.value);refreshNegotiation(league,marketState,root);}});
 
 window.addEventListener?.('bd27:storage-commit',e=>{if(e.detail?.id!==slotId)return;saveStatus=e.detail.ok?'자동 저장 완료':'저장 실패 — JSON 백업 권장';if(!e.detail.ok)message=saveStatus;if(!root.hidden&&!busy)render();});

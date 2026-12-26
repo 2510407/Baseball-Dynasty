@@ -105,3 +105,38 @@
 .mk-kbo-market .mk-picks{max-height:50px;overflow:auto}
 .mk-kbo-market .mk-topbar{flex-wrap:wrap}
 @media(max-height:510px){.mk-kbo-market .mk-number strong{font-size:12px}.mk-kbo-market .mk-picks{max-height:27px}.mk-kbo-market .mk-neg-form input{width:3.9em}}
+
+
+/* Trade desk: reserve the vertical space for the independently scrolling roster.
+   Selected players consume only one line; the extra-asset drawer is out of flow. */
+.mk-trade-compact{display:flex;flex-direction:column;gap:3px;padding:3px max(.55vw,5px);background:#172f41}
+.mk-trade-summary{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+.mk-trade-summary-count{font-size:clamp(9px,.9vw,13px);color:#bcd4e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mk-trade-summary-count b{color:#f4f8fc}
+.mk-trade-extra-toggle.mk-button{display:flex;align-items:center;gap:clamp(4px,.55vw,8px);padding:clamp(4px,.55dvh,6px) 6px;max-width:68%;min-width:0;font-size:clamp(9px,.85vw,12px);flex:none}
+.mk-trade-extra-toggle span{font-size:.88em;font-weight:600;color:#b4cfdf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mk-trade-extra-toggle b{white-space:nowrap;flex:none}
+.mk-trade-compact .mk-trade-slots{height:auto;min-height:clamp(24px,3.6dvh,33px);display:flex;flex-direction:row;align-items:stretch;gap:3px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:thin}
+.mk-trade-compact .mk-trade-slot{flex:0 0 auto;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px;min-width:0;max-width:100%;min-height:clamp(24px,3.6dvh,33px);padding:2px 6px}
+.mk-trade-compact .mk-trade-slot b{max-width:12em}
+.mk-trade-no-selection{align-self:center;color:#9db7c9;font-size:.74em;padding:0 5px}
+.mk-trade-club{position:relative;isolation:isolate}
+.mk-trade-club>header{height:clamp(29px,7dvh,58px)}
+.mk-trade-extra-panel{position:absolute;z-index:5;bottom:3px;left:3px;right:3px;max-height:min(270px,85%);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;display:flex;flex-direction:column;gap:7px;padding:8px;background:#162f41;border:1px solid #87a8bd;box-shadow:0 7px 18px #071725b8}
+.mk-trade-extra-title{display:flex;align-items:center;justify-content:space-between;font-size:.85em;color:#eef6fb;flex:none}
+.mk-trade-extra-panel .mk-money-fields{flex:none;justify-content:flex-start;gap:6px 12px}
+.mk-trade-extra-panel .mk-money-fields input{width:clamp(48px,5vw,84px)}
+.mk-trade-pick-label{font-size:.76em;font-weight:750;color:#adcadc}
+.mk-trade-compact .mk-trade-extra-panel .mk-picks{max-height:none;overflow:visible;flex:none;display:flex;flex-wrap:wrap;gap:4px}
+.mk-trade-extra-panel .mk-picks .mk-button{font-size:clamp(9px,.85vw,13px);padding:5px 7px}
+.mk-trade-roster .mk-scroll{min-height:0;flex:1 1 0;overflow-y:auto}
+.mk-pos-tabs{grid-template-columns:repeat(12,minmax(0,1fr))}
+.mk-kbo-market .mk-trade-roster .mk-pos-tabs{grid-template-columns:repeat(14,minmax(0,1fr))}
+@media(max-height:510px){
+ .mk-trade-compact{padding:2px 4px;gap:2px}
+ .mk-trade-extra-toggle.mk-button{padding:3px 4px}
+ .mk-trade-compact .mk-trade-slot{min-height:22px;padding:1px 5px}
+ .mk-trade-compact .mk-trade-slots{min-height:22px}
+ .mk-trade-extra-panel{max-height:85%;padding:5px;gap:4px}
+ .mk-trade-extra-panel .mk-picks .mk-button{padding:3px 5px}
+}

@@ -26,7 +26,7 @@ const swipe=(events,dx,dy=0)=>{
  // A browser can synthesize a click after a swipe: it must not activate a card.
  events.click({detail:1,target:{closest:()=>{throw new Error('Ghost click was not blocked')}}});
 };
-const {ready}=await import('./launcher.mjs?v=0.10.6');await ready;
+const {ready}=await import('./launcher.mjs?v=0.10.6.1');await ready;
 assert.equal(new Set(photoRequests).size,photoRequests.length);
 assert.deepEqual(new Set(photoRequests.slice(0,activeIDs.size)),activeIDs);
 assert.deepEqual(new Set(photoRequests.slice(activeIDs.size,activeIDs.size+reserveIDs.size)),reserveIDs);

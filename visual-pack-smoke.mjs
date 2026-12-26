@@ -17,7 +17,7 @@ assert.throws(()=>visual.validateVisualPack({...pack,teams:pack.teams.map((t,i)=
 assert.equal(visual.activeVisualPack().teams.length,30);
 assert.equal(visual.activeVisualPack().teams[25].playerName,'Shohei Ohtani');
 assert.equal(visual.visualState().usingDefault,true);
-const {ready}=await import('./launcher.mjs?v=0.10.6');await ready;
+const {ready}=await import('./launcher.mjs?v=0.10.6.1');await ready;
 const click=id=>launchEvents.click({target:{closest:()=>({dataset:{bdAction:id}})}});
 const fc=id=>appEvents.click({target:{closest:()=>({dataset:{action:id}})}});
 click('filter:NL');click('choose:25');click('confirm-favorite');click('start');click('tab:vault');click('mode:visuals');

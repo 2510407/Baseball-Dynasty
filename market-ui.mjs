@@ -11,7 +11,7 @@ const btn=(label,action,cl='',disabled=false)=>'<button class="mk-button '+cl+'"
 const profile=(p,label=p.name)=>'<button class="mk-player-link" data-action="player:'+p.id+'">'+esc(label)+'</button>';
 const tabs=[['fa','FREE AGENTS'],['trades','TRADES'],['draft','DRAFT'],['contracts','CONTRACTS'],['waivers','WAIVERS'],['offers','OFFERS'],['log','TRANSACTIONS']];
 export const marketLabels=Object.fromEntries([...tabs,['offseason','SEASON'],['rule5','RULE 5']]);
-export const newMarketState=()=>({tab:'trades',trade:emptyTrade(),tradeFilters:{give:'ALL',get:'ALL'},draftMode:'amateur',faId:null,contractId:null,years:1,salary:1,option:'',filter:'ALL',search:'',result:'',resultOK:false,confirmSeason:false});
+export const newMarketState=()=>({tab:'trades',trade:emptyTrade(),tradeFilters:{give:'ALL',get:'ALL'},tradeExtra:null,draftMode:'amateur',faId:null,contractId:null,years:1,salary:1,option:'',filter:'ALL',search:'',result:'',resultOK:false,confirmSeason:false});
 const code=t=>displayTeam(t).abbr;
 const teamOpt=(l,id,label)=>'<option value="'+id+'">'+esc(label(l.teams[id]))+'</option>';
 const row=(p,t,selected,action,year)=>{const c=contractInfo(p,year),role=t?(t.roster.includes(p)?'26':t.reserve.includes(p)?'40':'MiLB'):'FA';return '<button class="mk-row '+(selected?'selected':'')+'" data-action="mk:'+esc(action)+'"><span>'+esc(p.pos)+'</span><strong>'+esc(p.name)+'<small>'+role+' · '+esc(c.status)+'</small></strong><b>'+p.ovr+'</b><span>'+esc(c.salary)+'</span><span>'+esc(c.fa)+'</span></button>';};
@@ -26,21 +26,30 @@ const board=(title,sub,body,footer='')=>'<section class="mk-board"><header><h2>'
 const section=(title,body)=>'<section class="mk-info"><h3>'+esc(title)+'</h3>'+body+'</section>';
 export function changeTradeOpponent(l,s,id){
  if(!l.teams[id]||id===l.userTeam)return false;
- if(s.trade.other!==id){s.trade.other=id;s.trade.get=emptyTrade().get;s.tradeFilters.get='ALL';s.result='';}
+ if(s.trade.other!==id){s.trade.other=id;s.trade.get=emptyTrade().get;s.tradeFilters.get='ALL';s.tradeExtra=null;s.result='';}
  return true;
 }
 export function nextTradeOpponent(l,s){
  let id=s.trade.other??l.userTeam;do{id=(id+1)%l.teams.length;}while(id===l.userTeam);return changeTradeOpponent(l,s,id);
 }
+// The roster is the main working area. Additional assets live in a compact,
+// shared drawer which overlays (rather than shortens) the two roster tables.
+export function tradePackage(s,side,{selected,position,salary,cashSummary,cashFields,pickButtons}){
+ const x=s.trade[side],open=s.tradeExtra===side,hasPlayers=s.trade.give.players.length||s.trade.get.players.length,summary=[cashSummary,x.picks.length?'지명권 '+x.picks.length+'개':''].filter(Boolean).join(' · ')||'추가 없음';
+ const chips=selected.map(p=>'<button class="mk-trade-slot filled" data-action="mk:asset:'+side+':'+p.id+'" title="'+esc(p.name)+' 선택 해제"><span>'+esc(position(p))+'</span><b>'+esc(p.name)+'</b><small>'+p.ovr+'</small><i>×</i></button>').join('');
+ return '<div class="mk-trade-package mk-trade-compact"><div class="mk-trade-summary"><span class="mk-trade-summary-count">선택 <b>'+selected.length+'명</b> · '+esc(salary)+'</span><button class="mk-button mk-trade-extra-toggle '+(open?'active':'')+'" data-action="mk:trade-extra:'+side+'" aria-expanded="'+open+'" aria-controls="mk-extra-'+side+'"><span data-trade-extra-summary="'+side+'">'+esc(summary)+'</span><b>현금·지명권 '+(open?'▴':'▾')+'</b></button></div>'+
+ (hasPlayers?'<div class="mk-trade-slots" data-scroll-key="mk-slots-'+side+'">'+(chips||'<span class="mk-trade-no-selection">선택한 선수 없음</span>')+'</div>':'')+
+ (open?'<div class="mk-trade-extra-panel" id="mk-extra-'+side+'" aria-label="추가 거래 자산"><div class="mk-trade-extra-title"><strong>추가 거래 자산</strong>'+btn('닫기','trade-extra:'+side)+'</div><div class="mk-money-fields">'+cashFields+'</div><div class="mk-trade-pick-label">신인 지명권 · '+x.picks.length+'개 선택</div><div class="mk-picks" data-scroll-key="mk-picks-'+side+'">'+(pickButtons||'<small>거래 가능한 지명권 없음</small>')+'</div></div>':'')+'</div>';
+}
+export function toggleTradeExtra(s,side){if(!['give','get'].includes(side))return false;s.tradeExtra=s.tradeExtra===side?null:side;return true;}
 function tradeSide(l,t,s,side){
  const chosen=s.trade[side],all=sorted(allPlayers(t)),pos=s.tradeFilters[side],players=all.filter(p=>pos==='ALL'||rosterPosition(t,p)===pos),d=displayTeam(t);
  const selected=chosen.players.map(id=>all.find(p=>p.id===id)).filter(Boolean);
  const picks=l.market.phase!=='regular'?[]:l.market.picks.filter(p=>p.owner===t.id&&!p.used&&!p.traded);
  const teamBlock=side==='get'?'<button class="bd-team-switch mk-trade-team-switch" data-team-hold data-action="trade-next-team" aria-label="'+esc(d.name+' · 다음 구단, 길게 눌러 구단 선택')+'" aria-haspopup="dialog">'+teamLogo(t)+'<span><strong>'+esc(d.name)+'</strong><small>구단 선택</small></span><i>›</i></button>':'<div class="mk-trade-club-id">'+teamLogo(t)+'<strong>'+esc(d.name)+'</strong></div>';
- const slots=selected.map(p=>'<button class="mk-trade-slot filled" data-action="mk:asset:'+side+':'+p.id+'"><span>'+esc(rosterPosition(t,p))+'</span><b>'+esc(p.name)+'</b><small>'+p.ovr+'</small><i>×</i></button>').join('')+Array.from({length:Math.max(0,3-selected.length)},()=>'<div class="mk-trade-slot"><span>+</span><small>선수 추가</small></div>').join('');
  const filters=['ALL',...rosterPositions].map(k=>'<button class="mk-pos-tab '+(pos===k?'active':'')+'" data-action="mk:trade-pos:'+side+':'+k+'" aria-pressed="'+(pos===k)+'">'+k+'</button>').join('');
  const rows=players.map(p=>{const c=contractInfo(p,l.season),loc=rosterLocation(t,p);return '<button class="mk-trade-row '+(chosen.players.includes(p.id)?'selected':'')+'" data-action="mk:asset:'+side+':'+p.id+'"><span>'+esc(rosterPosition(t,p))+'</span><strong>'+esc(p.name)+'</strong><span>'+esc(loc.label)+'</span><span>'+ageOf(p)+'</span><b>'+p.ovr+'</b><span>'+p.potential+'</span><span>'+esc(c.salary)+'</span><span>'+esc(c.fa)+'</span></button>';}).join('');
- return '<section class="mk-trade-club" style="--trade-club:'+esc(d.color)+'"><header>'+teamBlock+'<div class="mk-trade-capacity"><small>'+ (side==='give'?'보내는 선수':'받는 선수')+'</small><b>'+count40(t)+'/40 · '+dollars(payroll(t))+'</b></div></header><div class="mk-trade-package"><div class="mk-trade-slots" data-scroll-key="mk-slots-'+side+'">'+slots+'</div><div class="mk-trade-salary"><span>선택 '+selected.length+'명</span><strong>'+dollars(selected.reduce((sum,p)=>sum+(p.contract.salary||0),0))+'</strong></div><div class="mk-money-fields"><label>현금 $M '+field(side+'Cash',chosen.cash/1e6)+'</label><label>국제계약금 $M '+field(side+'Intl',chosen.intl/1e6)+'</label></div>'+(picks.length?'<div class="mk-picks">'+picks.map(p=>btn('CB '+p.round+' · '+p.year,'pick:'+side+':'+p.id,chosen.picks.includes(p.id)?'active':'')).join('')+'</div>':'')+'</div><div class="mk-trade-roster"><div class="mk-pos-tabs">'+filters+'</div><div class="mk-trade-row mk-trade-head"><span>POS</span><strong>PLAYER</strong><span>LG</span><span>AGE</span><b>OVR</b><span>POT</span><span>SALARY</span><span>FA</span></div><div class="mk-scroll" data-scroll-key="mk-'+side+'">'+(rows||'<div class="mk-empty">등록된 선수 없음</div>')+'</div></div></section>';
+ return '<section class="mk-trade-club" style="--trade-club:'+esc(d.color)+'"><header>'+teamBlock+'<div class="mk-trade-capacity"><small>'+ (side==='give'?'보내는 선수':'받는 선수')+'</small><b>'+count40(t)+'/40 · '+dollars(payroll(t))+'</b></div></header>' +tradePackage(s,side,{selected,position:p=>rosterPosition(t,p),salary:dollars(selected.reduce((sum,p)=>sum+(p.contract.salary||0),0)),cashSummary:[chosen.cash?'현금 '+dollars(chosen.cash):'',chosen.intl?'국제 '+dollars(chosen.intl):''].filter(Boolean).join(' · '),cashFields:'<label>현금 $M '+field(side+'Cash',chosen.cash/1e6)+'</label><label>국제계약금 $M '+field(side+'Intl',chosen.intl/1e6)+'</label>',pickButtons:picks.map(p=>btn('CB '+p.round+' · '+p.year,'pick:'+side+':'+p.id,chosen.picks.includes(p.id)?'active':'')).join('')})+'<div class="mk-trade-roster"><div class="mk-pos-tabs">'+filters+'</div><div class="mk-trade-row mk-trade-head"><span>POS</span><strong>PLAYER</strong><span>LG</span><span>AGE</span><b>OVR</b><span>POT</span><span>SALARY</span><span>FA</span></div><div class="mk-scroll" data-scroll-key="mk-'+side+'">'+(rows||'<div class="mk-empty">등록된 선수 없음</div>')+'</div></div></section>';
 }
 function trade(l,s,label){
  if(s.trade.other==null||s.trade.other===l.userTeam||!l.teams[s.trade.other])nextTradeOpponent(l,s);
@@ -109,7 +118,7 @@ export function refreshNegotiation(l,s,root){
  if(submit)submit.disabled=locked||!valid||count40(t)>=40||!unlimited&&before+salary>budget;
 }
 export function setMarketField(s,key,value){
- if(key==='other'){s.trade=emptyTrade();s.trade.other=value===''?null:Number(value);return true;}
+ if(key==='other'){s.tradeExtra=null;s.trade=emptyTrade();s.trade.other=value===''?null:Number(value);return true;}
  if(key==='filter'||key==='search'){s[key]=String(value);return false;}
  if(key==='option'){s.option=value;return false;}
  if(key==='salary'||key==='years'){s[key]=value===''?0:Number(value);return false;}
@@ -117,18 +126,19 @@ export function setMarketField(s,key,value){
 }
 export function marketAction(l,s,a,b,c){
  const t=l.teams[l.userTeam];let v=null;
- if(a==='tab'&&marketLabels[b]){s.tab=b==='rule5'?'draft':b;if(b==='rule5')s.draftMode='rule5';s.faId=null;s.result='';s.confirmSeason=false;if(b==='offers')s.offerTab=pendingCount(l)?'pending':'done';return false;}
+ if(a==='tab'&&marketLabels[b]){s.tradeExtra=null;s.tab=b==='rule5'?'draft':b;if(b==='rule5')s.draftMode='rule5';s.faId=null;s.result='';s.confirmSeason=false;if(b==='offers')s.offerTab=pendingCount(l)?'pending':'done';return false;}
  if(a==='fa-back'){s.faId=null;s.result='';return false;}
  if(a==='offer-tab'){s.offerTab=b;s.result='';return false;}
  if(a==='open-fa'){s.tab='fa';a='fa-select';}
  if(a==='adjust'){if(b==='years')s.years=Math.max(1,Math.min(15,Math.round((s.years||1)+Number(c))));if(b==='salary')s.salary=Math.max(.78,Math.round(((s.salary||.78)+Number(c)*.25)*100)/100);return false;}
  if(a==='draft-mode'&&['amateur','rule5'].includes(b)){s.draftMode=b;s.result='';return false;}
- if(a==='trade-pos'&&['give','get'].includes(b)&&['ALL',...rosterPositions].includes(c)){s.tradeFilters[b]=c;return false;}
+ if(a==='trade-extra'){toggleTradeExtra(s,b);return false;}
+ if(a==='trade-pos'&&['give','get'].includes(b)&&['ALL',...rosterPositions].includes(c)){s.tradeFilters[b]=c;s.tradeExtra=null;return false;}
  if(a==='filter'||a==='preview-trade')return false;
- if(a==='clear-trade'){const o=s.trade.other;s.trade=emptyTrade();s.trade.other=o;s.result='';return false;}
- if(['asset','pick'].includes(a)&&['give','get'].includes(b)){const k=a==='asset'?'players':'picks',id=a==='asset'?Number(c):c,list=s.trade[b][k];s.trade[b][k]=list.includes(id)?list.filter(x=>x!==id):[...list,id];s.result='';return false;}
+ if(a==='clear-trade'){const o=s.trade.other;s.trade=emptyTrade();s.trade.other=o;s.tradeExtra=null;s.result='';return false;}
+ if(['asset','pick'].includes(a)&&['give','get'].includes(b)){const k=a==='asset'?'players':'picks',id=a==='asset'?Number(c):c,list=s.trade[b][k];s.trade[b][k]=list.includes(id)?list.filter(x=>x!==id):[...list,id];if(a==='asset')s.tradeExtra=null;s.result='';return false;}
  if(['fa-select','contract-select'].includes(a)){const p=(a==='fa-select'?l.market.freeAgents:allPlayers(t)).find(p=>p.id===Number(b));if(p){s[a==='fa-select'?'faId':'contractId']=p.id;const d=offerDemand(p);s.years=d.years;s.salary=d.salary/1e6;s.option='';s.result='';}return false;}
- if(a==='submit-trade'){v=submitTradeOffer(l,s.trade);if(v.ok){const o=s.trade.other;s.trade=emptyTrade();s.trade.other=o;}}
+ if(a==='submit-trade'){v=submitTradeOffer(l,s.trade);if(v.ok){const o=s.trade.other;s.trade=emptyTrade();s.trade.other=o;s.tradeExtra=null;}}
  if(a==='sign'){v=submitFAOffer(l,s.faId,s.years,Math.round(s.salary*1e6),s.option);}
  if(a==='withdraw')v=withdrawOffer(l,Number(b));
  if(a==='incoming-accept'||a==='incoming-reject')v=respondIncoming(l,Number(b),a==='incoming-accept');

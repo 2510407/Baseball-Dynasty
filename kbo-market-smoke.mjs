@@ -7,8 +7,8 @@ import {upgradeTransactions,marketTick,emptyTrade,advanceMarket} from './transac
 import {quoteKbo,quoteKboRenewal,releaseKbo,kboDraftRights,openKboDraft,pickKboDraft,autoKboDraft,kboDraftOwner,quota} from './kbo-franchise.mjs?v=0.10.6';
 import {foreignCap,foreignTerms,settleForeignYear,renewalDemand} from './kbo-contracts.mjs?v=0.10.6';
 import {submitKboContract,submitKboTrade,kboClubOffers,evaluateKboTrade,withdrawKboOffer} from './kbo-market.mjs?v=0.10.6';
-import {newMarketState} from './market-ui.mjs?v=0.10.6';
-import {kboMarketView,kboMarketAction} from './kbo-market-ui.mjs?v=0.10.6';
+import {newMarketState} from './market-ui.mjs?v=0.10.6.1';
+import {kboMarketView,kboMarketAction} from './kbo-market-ui.mjs?v=0.10.6.1.1';
 const root=createLeague(20271226,0,JSON.parse(gunzipSync(readFileSync('data/mlb-roster-2026.json.gz'))));upgradeTransactions(root);ensureUniverse(root,{control:{league:'KBO',teamId:7}});
 const k=root.kbo,t=k.teams[7],all=t=>[...t.roster,...t.reserve];
 t.budget=1e6;t.cash=1e6;

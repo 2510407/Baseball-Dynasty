@@ -4,7 +4,7 @@ import {gunzipSync} from 'node:zlib';
 import {createLeague} from './engine.mjs?v=0.10.6';
 import {upgradeTransactions,offerDemand,submitFAOffer,submitTradeOffer,withdrawOffer,clubOffers,faOffers,marketTick,advanceMarket,emptyTrade,evaluateTrade,count40,allPlayers,payroll,MIN} from './transactions.mjs?v=0.10.6';
 import {createSave,loadSave} from './franchise-saves.mjs?v=0.10.6';
-import {marketView,marketAction,newMarketState} from './market-ui.mjs?v=0.10.6';
+import {marketView,marketAction,newMarketState} from './market-ui.mjs?v=0.10.6.1';
 const roster=JSON.parse(gunzipSync(readFileSync('data/mlb-roster-2026.json.gz')));
 const l=createLeague(2027,24,roster);l.options={unlimitedBudget:true};upgradeTransactions(l);
 assert(!upgradeTransactions(l));const t=l.teams[l.userTeam];

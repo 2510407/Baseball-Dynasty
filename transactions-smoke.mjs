@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createLeague,advanceDay,isPitcher,dateAt} from './engine.mjs?v=0.10.6';
 import {upgradeTransactions,allPlayers,count40,payroll,contractInfo,emptyTrade,evaluateTrade,executeTrade,offerDemand,signFA,placeWaiver,resolveWaivers,qualifyingOffer,decideOption,arbitrate,tradeOpen,marketTick,finishSeason,enterOffseason,nextSeason,startDraft,draftPick,autoDraft,rule5Candidates,rule5Pick,moveRoster,advanceMarket} from './transactions.mjs?v=0.10.6';
-import {marketView,newMarketState,marketAction} from './market-ui.mjs?v=0.10.6';
+import {marketView,newMarketState,marketAction} from './market-ui.mjs?v=0.10.6.1';
 import {encodeSave,decodeSave} from './save-codec.mjs?v=0.10.6';
 import {createSave,loadSave,saveCareer,listSaves} from './franchise-saves.mjs?v=0.10.6';
 const roster=JSON.parse(gunzipSync(readFileSync('data/mlb-roster-2026.json.gz')));

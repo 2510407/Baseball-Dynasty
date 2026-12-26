@@ -4,7 +4,7 @@ import {gunzipSync} from 'node:zlib';
 import {createLeague} from './engine.mjs?v=0.10.6';
 import {upgradeTransactions,register40,placeWaiver,resolveWaivers,count40,allPlayers,submitFAOffer,offerDemand} from './transactions.mjs?v=0.10.6';
 import {setFarmSnapshot,upgradeFarm} from './farm.mjs?v=0.10.6';
-import {marketView,newMarketState,marketAction,nextTradeOpponent,changeTradeOpponent} from './market-ui.mjs?v=0.10.6';
+import {marketView,newMarketState,marketAction,nextTradeOpponent,changeTradeOpponent} from './market-ui.mjs?v=0.10.6.1';
 import {managementRoster,rosterPosition} from './management.mjs?v=0.10.6';
 import {teamWheel} from './game-picker.mjs?v=0.10.6';
 const read=p=>JSON.parse(fs.readFileSync(p)),m=read('data/farm-2026.json');

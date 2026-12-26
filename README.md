@@ -2,6 +2,12 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.10.6.1 — Trade desk layout hotfix
+
+- Both KBO and MLB trade desks prioritize the scrollable roster. Empty three-slot placeholders no longer use vertical space; selected players share a compact horizontally scrollable strip.
+- Cash, international signing money (MLB), and eligible draft rights are edited in a collapsible overlay without compressing either roster. The selected assets and cash amounts remain summarized when closed. All 14 KBO position filters fit on one line, and the table headers stay visible.
+- Trade evaluation, pick selection and cash entry use the existing transaction rules and offers; no save format or roster changes.
+
 ## v0.10.6 — Unified KBO front office
 
 - KBO FA, trades, contracts, offers, release, draft and transaction screens use the shared MLB presentation components. Domestic FA compensation remains KBO-specific. Contract offers resolve in 2–7 simulated days, trades in 1–4; pending offers can be withdrawn and CPU trade proposals accepted or rejected. MLB free-agent signings are reconciled with the single world market.

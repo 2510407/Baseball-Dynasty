@@ -4,7 +4,7 @@ import {gunzipSync} from 'node:zlib';
 const events={},app={innerHTML:'',addEventListener:(name,fn)=>events[name]=fn};
 const storage=new Map();globalThis.document={querySelector:()=>app};globalThis.window={scrollTo(){}};
 globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
-const {openFranchise}=await import('./app.mjs?v=0.10.6');
+const {openFranchise}=await import('./app.mjs?v=0.10.6.1');
 const {createLeague,isPitcher}=await import('./engine.mjs?v=0.10.6');
 const {createSave,loadSave}=await import('./franchise-saves.mjs?v=0.10.6');
 const {swapBatters,swapPitchers,upgradeClubManagement,assignment,chooseReliever,bullpenRoles,fieldPositions}=await import('./club-management.mjs?v=0.10.6');
