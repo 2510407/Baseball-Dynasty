@@ -1,4 +1,4 @@
-import {nextPostseasonFixture} from './postseason.mjs?v=0.11.1';
+import {nextPostseasonFixture} from './postseason.mjs?v=0.11.2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(label,action,style='',disabled=false)=>'<button class="btn '+style+'" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
 export function postseasonView({root,group,mark,teamName,date,busy,canOperate}){

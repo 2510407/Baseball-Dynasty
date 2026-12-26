@@ -1,6 +1,6 @@
 // 2026 KBO Futures structure: 12 clubs, 121 games each. The exact
 // fixture calendar is generated, not copied; 10 affiliates share KBO identities.
-import {random,emptyStats,simulateGame} from './engine.mjs?v=0.11.1';
+import {random,emptyStats,simulateGame} from './engine.mjs?v=0.11.2';
 const NAMES=['KIA 2군','삼성 2군','LG 2군','두산 2군','KT 2군','SSG 2군','롯데 2군','한화 2군','NC 2군','고양 히어로즈','상무','울산 웨일즈'];
 const NORTH=new Set([2,3,5,7,9,10]);
 export const FUTURES_RULES={games:121,clubs:NAMES.map((name,id)=>({id,name,group:NORTH.has(id)?'북부':'남부',affiliate:id<10?id:null}))};

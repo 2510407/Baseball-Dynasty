@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague,advanceDay,isPitcher} from './engine.mjs?v=0.11.1';
-import {allPlayers,upgradeTransactions,marketTick,finishSeason,enterOffseason,nextSeason,count40,payroll,submitTradeOffer,emptyTrade,respondIncoming,evaluateTrade} from './transactions.mjs?v=0.11.1';
-import {setFarmSnapshot,upgradeFarm,compactFarmSave,expandFarmSave} from './farm.mjs?v=0.11.1';
-import {worldSchedule,WORLD_RULES,worldStandings} from './world-leagues.mjs?v=0.11.1';
-import {staffCandidates,hireStaff,setTraining,scoutReport,toggleTradeBlock,careerTotals} from './dynasty.mjs?v=0.11.1';
-import {legacyView,operationsView,worldView} from './dynasty-ui.mjs?v=0.11.1';
-import {encodeSave,decodeSave} from './save-codec.mjs?v=0.11.1';
+import {createLeague,advanceDay,isPitcher} from './engine.mjs?v=0.11.2';
+import {allPlayers,upgradeTransactions,marketTick,finishSeason,enterOffseason,nextSeason,count40,payroll,submitTradeOffer,emptyTrade,respondIncoming,evaluateTrade} from './transactions.mjs?v=0.11.2';
+import {setFarmSnapshot,upgradeFarm,compactFarmSave,expandFarmSave} from './farm.mjs?v=0.11.2';
+import {worldSchedule,WORLD_RULES,worldStandings} from './world-leagues.mjs?v=0.11.2';
+import {staffCandidates,hireStaff,setTraining,scoutReport,toggleTradeBlock,careerTotals} from './dynasty.mjs?v=0.11.2';
+import {legacyView,operationsView,worldView} from './dynasty-ui.mjs?v=0.11.2';
+import {encodeSave,decodeSave} from './save-codec.mjs?v=0.11.2';
 const manifest=JSON.parse(fs.readFileSync('data/farm-2026.json'));setFarmSnapshot({...manifest,registry:JSON.parse(fs.readFileSync('data/reserve-photo-ids.json')),teams:manifest.parts.flatMap(p=>JSON.parse(gunzipSync(fs.readFileSync('data/'+p))))});
 const major=JSON.parse(gunzipSync(fs.readFileSync('data/mlb-roster-2026.json.gz'))),l=createLeague(Number(process.argv[3]||731723),25,major);l.options={unlimitedBudget:true};upgradeTransactions(l);upgradeFarm(l);
 for(const key of ['KBO','NPB']){const plan=worldSchedule(key);assert.equal(plan.length,WORLD_RULES[key].games);const count=Array(WORLD_RULES[key].clubs.length).fill(0),home=count.slice();for(const round of plan){const seen=new Set();for(const [a,b] of round){assert(a!==b&&!seen.has(a)&&!seen.has(b));seen.add(a);seen.add(b);count[a]++;count[b]++;home[a]++;}}assert(count.every(n=>n===WORLD_RULES[key].games));assert(home.every(n=>Math.abs(n-WORLD_RULES[key].games/2)<=.5));}

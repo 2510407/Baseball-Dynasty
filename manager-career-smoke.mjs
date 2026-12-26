@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {createLeague,advanceDay} from './engine.mjs?v=0.11.1';
-import {ensureUniverse,controlledLeague} from './universe.mjs?v=0.11.1';
-import {upgradeTransactions,finishSeason,enterOffseason,nextSeason,marketTick} from './transactions.mjs?v=0.11.1';
-import {ensureManagerCareer,managerCanOperate,managerCanAdvance,managerTotals,managerLeaderboard,recordManagerSeason,acceptManagerOffer,resignManager,retireManager,searchManagerJobs} from './manager-career.mjs?v=0.11.1';
-import {managerView} from './manager-ui.mjs?v=0.11.1';
+import {createLeague,advanceDay} from './engine.mjs?v=0.11.2';
+import {ensureUniverse,controlledLeague} from './universe.mjs?v=0.11.2';
+import {upgradeTransactions,finishSeason,enterOffseason,nextSeason,marketTick} from './transactions.mjs?v=0.11.2';
+import {ensureManagerCareer,managerCanOperate,managerCanAdvance,managerTotals,managerLeaderboard,recordManagerSeason,acceptManagerOffer,resignManager,retireManager,searchManagerJobs} from './manager-career.mjs?v=0.11.2';
+import {managerView} from './manager-ui.mjs?v=0.11.2';
 const l=createLeague(2510407,0);upgradeTransactions(l);ensureUniverse(l,{control:{league:'KBO',teamId:7}});
 assert(ensureManagerCareer(l,{name:'테스트 감독',age:38,nationality:'대한민국',style:'development'}));
 const c=l.managerCareer;

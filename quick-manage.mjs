@@ -1,9 +1,9 @@
 // A live game runs on a private copy. The saved career is committed only after
 // the complete shared MLB/KBO date. Persist the commands, not a generator stack.
-import {advanceDaySteps} from './engine.mjs?v=0.11.1';
-import {advancePostseasonSteps,marketTick} from './transactions.mjs?v=0.11.1';
-import {controlledLeague,isKboControl} from './universe.mjs?v=0.11.1';
-import {nextPostseasonFixture} from './postseason.mjs?v=0.11.1';
+import {advanceDaySteps} from './engine.mjs?v=0.11.2';
+import {advancePostseasonSteps,marketTick} from './transactions.mjs?v=0.11.2';
+import {controlledLeague,isKboControl} from './universe.mjs?v=0.11.2';
+import {nextPostseasonFixture} from './postseason.mjs?v=0.11.2';
 export function quickFixture(root){
  const l=controlledLeague(root),kind=isKboControl(root)?'KBO':'MLB',post=root.market.phase==='playoffs';
  if(post){const f=nextPostseasonFixture(kind==='KBO'?l.postseason:root.market.postseason,l.userTeam);return f&&{...f,kind,post,teamId:l.userTeam};}
@@ -31,7 +31,8 @@ function build(root,meta,commands){
  if(first.done||first.value.away!==meta.away||first.value.home!==meta.home||first.value.day!==meta.day)throw Error('진행할 경기와 저장된 일정이 다릅니다.');
  const s={work,meta,state:first.value,done:false,step(c){
   if(this.done||!validateQuickCommand(this.state,c))return false;
-  const next=iterator.next(c);
+  let next=iterator.next(c);
+  if(!next.done&&next.value.gameComplete){this.finalState=next.value;next=iterator.next();if(!next.done)throw Error("경기 종료 상태 오류");}
   this.meta.commands.push({...c});this.done=next.done;this.state=next.done?null:next.value;
   if(this.done&&!meta.post)marketTick(work);
   return true;

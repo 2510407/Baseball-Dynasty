@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {createLeague,advanceDay} from './engine.mjs?v=0.11.1';
-import {upgradeTransactions,marketTick,startPostseason,advancePostseason} from './transactions.mjs?v=0.11.1';
-import {ensureUniverse,controlledLeague} from './universe.mjs?v=0.11.1';
-import {quickFixture,startQuickManage,resumeQuickManage} from './quick-manage.mjs?v=0.11.1';
+import {createLeague,advanceDay} from './engine.mjs?v=0.11.2';
+import {upgradeTransactions,marketTick,startPostseason,advancePostseason} from './transactions.mjs?v=0.11.2';
+import {ensureUniverse,controlledLeague} from './universe.mjs?v=0.11.2';
+import {quickFixture,startQuickManage,resumeQuickManage} from './quick-manage.mjs?v=0.11.2';
 const auto=s=>{let n=0;while(!s.done){assert(s.step({type:'auto'}));assert(++n<5000);}return s.work;};
 const summary=l=>({day:l.day,rng:l.rng,teams:l.teams.map(t=>[t.W,t.L,t.T,t.RS,t.RA,t.rotationIndex,t.roster.map(p=>[p.id,p.stats,p.fatigue])]),last:l.lastGame&&{score:l.lastGame.score,hits:l.lastGame.hits,line:l.lastGame.line,bats:l.lastGame.bats,arms:l.lastGame.arms,decisions:l.lastGame.decisions},kbo:l.kbo&&summary(l.kbo),post:l.market?.postseason?.series,kpost:l.postseason?.series});
 const ready=l=>{let f=quickFixture(l);assert(f);while((f.post?l.market.playoffDay:l.day)<f.day){if(f.post)advancePostseason(l);else{advanceDay(l);marketTick(l);}}return f;};

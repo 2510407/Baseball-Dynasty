@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {createLeague} from './engine.mjs?v=0.11.1';
-import {upgradeTransactions} from './transactions.mjs?v=0.11.1';
-import {ensureUniverse} from './universe.mjs?v=0.11.1';
-import {ensureManagerCareer,searchManagerJobs,managerMarketProfile,acceptManagerOffer,resignManager,managerContractLocked,recordManagerSeason,beginManagerSeason,MANAGER_MARKET_REVISION} from './manager-career.mjs?v=0.11.1';
-import {managerView} from './manager-ui.mjs?v=0.11.1';
+import {createLeague} from './engine.mjs?v=0.11.2';
+import {upgradeTransactions} from './transactions.mjs?v=0.11.2';
+import {ensureUniverse} from './universe.mjs?v=0.11.2';
+import {ensureManagerCareer,searchManagerJobs,managerMarketProfile,acceptManagerOffer,resignManager,managerContractLocked,recordManagerSeason,beginManagerSeason,MANAGER_MARKET_REVISION} from './manager-career.mjs?v=0.11.2';
+import {managerView} from './manager-ui.mjs?v=0.11.2';
 
 const base=createLeague(153,0);upgradeTransactions(base);ensureUniverse(base,{control:{league:'KBO',teamId:7}});ensureManagerCareer(base);
 base.market.phase='offseason';base.kbo.phase='offseason';

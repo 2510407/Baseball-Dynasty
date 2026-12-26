@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {createKboLeague,upgradeKboLeague,saveKbo,loadKbo} from './kbo-franchise.mjs?v=0.11.1';
-import {KBO_MAJOR_UPDATES,KBO_FUTURES_HISTORY,KBO_PROFILE_UPDATES} from './kbo-rating-evidence.mjs?v=0.11.1';
-import {migrateKboEvidencePlayer} from './kbo-global-ratings.mjs?v=0.11.1';
+import {createKboLeague,upgradeKboLeague,saveKbo,loadKbo} from './kbo-franchise.mjs?v=0.11.2';
+import {KBO_MAJOR_UPDATES,KBO_FUTURES_HISTORY,KBO_PROFILE_UPDATES} from './kbo-rating-evidence.mjs?v=0.11.2';
+import {migrateKboEvidencePlayer} from './kbo-global-ratings.mjs?v=0.11.2';
 const all=l=>l.teams.flatMap(t=>[...t.roster,...t.reserve]),pitch=p=>['SP','RP'].includes(p.pos);
 const l=createKboLeague(2510407),players=all(l),next=all(createKboLeague(2027));
 assert.equal(players.length,521);

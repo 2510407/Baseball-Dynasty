@@ -1,43 +1,44 @@
-import {kboMarketView,kboMarketAction,setKboMarketField,refreshKboNegotiation} from './kbo-market-ui.mjs?v=0.11.1';
-import {kboClubOffers} from './kbo-market.mjs?v=0.11.1';
-import {ensureManagerCareer,managerCanOperate,managerRank,acceptManagerOffer,searchManagerJobs,resignManager,retireManager,updateManagerProfile} from './manager-career.mjs?v=0.11.1';
-import {managerView} from './manager-ui.mjs?v=0.11.1';
-import {legacyView,operationsView,worldView} from './dynasty-ui.mjs?v=0.11.1';
-import {WORLD_RULES} from './world-leagues.mjs?v=0.11.1';
-import {setTraining,hireStaff,toggleTradeBlock,ensureDynasty,morale,contractMood} from './dynasty.mjs?v=0.11.1';
-import {payroll,signWorldPosting} from './transactions.mjs?v=0.11.1';
-import {playMenuSound,menuSoundEnabled,toggleMenuSound} from './ui-sound.mjs?v=0.11.1';
-import {developmentView,injuryView} from './life-ui.mjs?v=0.11.1';
-import {activateFromIL,startRehab} from './franchise-life.mjs?v=0.11.1';
-import {portraitAttrs,bindPlayerPortraits,preloadPhotos} from './photo-cache.mjs?v=0.11.1';
-import {upgradeFarm,farmSnapshot,affiliates,affiliateFor,moveAffiliate,minorSwap,blankMinorStats} from './farm.mjs?v=0.11.1';
-import {farmView,newFarmState} from './farm-ui.mjs?v=0.11.1';
-import {pickerDialog,teamWheel,bindTeamHold} from './game-picker.mjs?v=0.11.1';
-import {moveRoster,register40,placeWaiver} from './transactions.mjs?v=0.11.1';
-import {upgradeTransactions,allPlayers,marketTick,tradeOpen,clubOffers} from './transactions.mjs?v=0.11.1';
-import {marketView,marketAction,newMarketState,setMarketField,marketLabels,refreshNegotiation,changeTradeOpponent,nextTradeOpponent} from './market-ui.mjs?v=0.11.1';
-import {calendarView,monthForDay,leaders,leaderCategories} from './season-ui.mjs?v=0.11.1';
-import {renderGameCenter} from './game-center.mjs?v=0.11.1';
-import {upgradeGameRecords,estimatedWAR} from './game-records.mjs?v=0.11.1';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.11.1';
-import {managementRoster,rosterPool,rosterPosition,rosterPositions,kboRosterPositions} from './management.mjs?v=0.11.1';
-import {dugoutLineup,dugoutRotation,divisionStandings,divisions,animateLineupFocus} from './dugout.mjs?v=0.11.1';
-import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.11.1';
-import {playerProfile,profileTabs} from './player-profile.mjs?v=0.11.1';
-import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.11.1';
-import {isOrientationBlocked} from './orientation.mjs?v=0.11.1';
-import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,visualImage,bindVisualImages} from './visual-pack.mjs?v=0.11.1';
-import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.11.1';
-import {listSaves,loadSave,saveCareer,careerOptions,careerStoragePending} from './franchise-saves.mjs?v=0.11.1';
-import {ensureUniverse,controlledLeague,isKboControl,signUniverseKbo,finishKboYear,refreshKboMLBMarket} from './universe.mjs?v=0.11.1';
-import {KBO_CLUBS,swapKbo,autoKboRoster} from './kbo-franchise.mjs?v=0.11.1';
-import {createKboUI} from './kbo-ui.mjs?v=0.11.1';
-import {startPostseason,advancePostseason,enterOffseason,nextSeason,acceptUniversePosting} from './transactions.mjs?v=0.11.1';
-import {nextPostseasonFixture} from "./postseason.mjs?v=0.11.1";
-import {postseasonView} from "./postseason-ui.mjs?v=0.11.1";
-import {startQuickManage,resumeQuickManage} from './quick-manage.mjs?v=0.11.1';
-import {renderQuickManage} from './quick-manage-ui.mjs?v=0.11.1';
-let quickSession=null,quickTimer=null,quickAuto=false,quickPanel='field',quickPending=0;
+import {kboMarketView,kboMarketAction,setKboMarketField,refreshKboNegotiation} from './kbo-market-ui.mjs?v=0.11.2';
+import {kboClubOffers} from './kbo-market.mjs?v=0.11.2';
+import {ensureManagerCareer,managerCanOperate,managerRank,acceptManagerOffer,searchManagerJobs,resignManager,retireManager,updateManagerProfile} from './manager-career.mjs?v=0.11.2';
+import {managerView} from './manager-ui.mjs?v=0.11.2';
+import {legacyView,operationsView,worldView} from './dynasty-ui.mjs?v=0.11.2';
+import {WORLD_RULES} from './world-leagues.mjs?v=0.11.2';
+import {setTraining,hireStaff,toggleTradeBlock,ensureDynasty,morale,contractMood} from './dynasty.mjs?v=0.11.2';
+import {payroll,signWorldPosting} from './transactions.mjs?v=0.11.2';
+import {playMenuSound,menuSoundEnabled,toggleMenuSound} from './ui-sound.mjs?v=0.11.2';
+import {developmentView,injuryView} from './life-ui.mjs?v=0.11.2';
+import {activateFromIL,startRehab} from './franchise-life.mjs?v=0.11.2';
+import {portraitAttrs,bindPlayerPortraits,preloadPhotos} from './photo-cache.mjs?v=0.11.2';
+import {upgradeFarm,farmSnapshot,affiliates,affiliateFor,moveAffiliate,minorSwap,blankMinorStats} from './farm.mjs?v=0.11.2';
+import {farmView,newFarmState} from './farm-ui.mjs?v=0.11.2';
+import {pickerDialog,teamWheel,bindTeamHold} from './game-picker.mjs?v=0.11.2';
+import {moveRoster,register40,placeWaiver} from './transactions.mjs?v=0.11.2';
+import {upgradeTransactions,allPlayers,marketTick,tradeOpen,clubOffers} from './transactions.mjs?v=0.11.2';
+import {marketView,marketAction,newMarketState,setMarketField,marketLabels,refreshNegotiation,changeTradeOpponent,nextTradeOpponent} from './market-ui.mjs?v=0.11.2';
+import {calendarView,monthForDay,leaders,leaderCategories} from './season-ui.mjs?v=0.11.2';
+import {renderGameCenter} from './game-center.mjs?v=0.11.2';
+import {upgradeGameRecords,estimatedWAR} from './game-records.mjs?v=0.11.2';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.11.2';
+import {managementRoster,rosterPool,rosterPosition,rosterPositions,kboRosterPositions} from './management.mjs?v=0.11.2';
+import {dugoutLineup,dugoutRotation,divisionStandings,divisions,animateLineupFocus} from './dugout.mjs?v=0.11.2';
+import {upgradeClubManagement,swapBatters,swapPitchers,swapDefensivePositions,assignment,fitsPosition} from './club-management.mjs?v=0.11.2';
+import {playerProfile,profileTabs} from './player-profile.mjs?v=0.11.2';
+import {animatePanel,bindTabSwipe,nextTabIndex} from './console-motion.mjs?v=0.11.2';
+import {isOrientationBlocked} from './orientation.mjs?v=0.11.2';
+import {displayTeam,activeVisualPack,visualState,logoMarkup,portraitMarkup,visualImage,bindVisualImages} from './visual-pack.mjs?v=0.11.2';
+import {VERSION,SCHEMA,clubs,createLeague,advanceDay,standings,player,battingAverage,ops,era,innings,isPitcher,pitchTypes,dateAt,upgradeMLBLeague} from './engine.mjs?v=0.11.2';
+import {listSaves,loadSave,saveCareer,careerOptions,careerStoragePending} from './franchise-saves.mjs?v=0.11.2';
+import {ensureUniverse,controlledLeague,isKboControl,signUniverseKbo,finishKboYear,refreshKboMLBMarket} from './universe.mjs?v=0.11.2';
+import {KBO_CLUBS,swapKbo,autoKboRoster} from './kbo-franchise.mjs?v=0.11.2';
+import {createKboUI} from './kbo-ui.mjs?v=0.11.2';
+import {startPostseason,advancePostseason,enterOffseason,nextSeason,acceptUniversePosting} from './transactions.mjs?v=0.11.2';
+import {nextPostseasonFixture} from "./postseason.mjs?v=0.11.2";
+import {postseasonView} from "./postseason-ui.mjs?v=0.11.2";
+import {startQuickManage,resumeQuickManage} from './quick-manage.mjs?v=0.11.2';
+import {renderQuickManage} from './quick-manage-ui.mjs?v=0.11.2';
+import {planRunnerMotion} from './quick-motion.mjs?v=0.11.2';
+let quickSession=null,quickTimer=null,quickAuto=false,quickPanel='field',quickPending=0,quickMotion=null,quickFinishTimer=null;
 let postBrowse="MLB",viewedPostGame=null,calendarPost=true;
 const kbUI=createKboUI();let rosterBrowse='MLB',standingLeague='MLB';
 const $=s=>document.querySelector(s), root=$('#app');
@@ -58,7 +59,7 @@ function repairFreeAgentIds(l){
 }
 function bindKboCareerUI(){kbUI.shared(league.kbo,{save,sign:(id,offer)=>signUniverseKbo(league,id,offer),posting:(id,index)=>acceptUniversePosting(league,id,index),profile:p=>{modal={player:p,tab:'attributes'};},finish:()=>{if(league.market.phase==='regular'){let r=startPostseason(league);if(!r.ok)throw Error(r.reason);}if(league.market.phase==='playoffs'){postBrowse=kbo()?'KBO':'MLB';goView('postseason');}else if(league.market.phase==='postseason'){enterOffseason(league);}},next:()=>{let r=nextSeason(league);if(!r.ok)throw Error(r.reason);view='hub';hubTab='home';viewHistory=[];}});}
 export function openFranchise(id,preferredTeam=0){
-  stopQuickAuto();quickSession=null;quickPanel="field";quickPending=0;league=loadSave(id);slotId=id;
+  stopQuickAuto();clearTimeout(quickFinishTimer);quickFinishTimer=null;quickMotion=null;quickSession=null;quickPanel="field";quickPending=0;league=loadSave(id);slotId=id;
   const ratingsChanged=upgradeMLBLeague(league),assignmentsChanged=upgradeClubManagement(league),recordsChanged=upgradeGameRecords(league);
   const marketChanged=upgradeTransactions(league),farmChanged=upgradeFarm(league),faChanged=repairFreeAgentIds(league);marketState=newMarketState();farmState=newFarmState();dyState={tab:'news',ops:'staff',world:'KBO'};
   const universeChanged=ensureUniverse(league),managerChanged=ensureManagerCareer(league);managerTab='profile';postBrowse=rosterBrowse=standingLeague=isKboControl(league)?'KBO':'MLB';viewedPostGame=null;bindKboCareerUI();
@@ -240,7 +241,7 @@ function pregame(){
  const next=nextFixture();
  return matchupHero(next,true);
 }
-const views={quick:()=>renderQuickManage(quickSession?.state,[team(quickSession?.meta.away),team(quickSession?.meta.home)],{mark,abbr,name,auto:quickAuto,panel:quickPanel,series:nextFixture()?.label,date:currentDate(displayDay()),saveStatus}),manager:()=>managerView(league,managerTab,mark,teamName),dashboard,roster,lineup,rotation,league:leagueView,stats,schedule:scheduleView,postseason:postseasonPage,game,settings,planned,pregame,market,development:()=>kbo()?kbUI.sharedPanel('development'):developmentView(league,lifeScope,lifeSort),injury:()=>kbo()?panel('INJURED LIST','<div class="empty">KBO 부상자 시스템은 준비 중입니다.</div>'):injuryView(league),legacy:()=>kbo()?kbUI.sharedPanel('history'):legacyView(league,dyState),operations:()=>kbo()?kbUI.sharedPanel('futures'):operationsView(league,dyState),world:()=>worldView(league,dyState)};
+const views={quick:()=>renderQuickManage(quickSession?.state||quickSession?.finalState,[team(quickSession?.meta.away),team(quickSession?.meta.home)],{mark,abbr,name,auto:quickAuto,panel:quickPanel,series:nextFixture()?.label,date:currentDate(displayDay()),saveStatus,motion:quickMotion}),manager:()=>managerView(league,managerTab,mark,teamName),dashboard,roster,lineup,rotation,league:leagueView,stats,schedule:scheduleView,postseason:postseasonPage,game,settings,planned,pregame,market,development:()=>kbo()?kbUI.sharedPanel('development'):developmentView(league,lifeScope,lifeSort),injury:()=>kbo()?panel('INJURED LIST','<div class="empty">KBO 부상자 시스템은 준비 중입니다.</div>'):injuryView(league),legacy:()=>kbo()?kbUI.sharedPanel('history'):legacyView(league,dyState),operations:()=>kbo()?kbUI.sharedPanel('futures'):operationsView(league,dyState),world:()=>worldView(league,dyState)};
 const viewNames={quick:'QUICK MANAGE',manager:'MANAGER CAREER',dashboard:'CLUBHOUSE',roster:'ROSTER',lineup:'LINEUPS',rotation:'PITCHING ROTATION',league:'STANDINGS',stats:'PLAYER STATS',schedule:'CALENDAR',postseason:'POSTSEASON',game:'GAME CENTER',settings:'GAME SETTINGS',pregame:'PLAY NEXT GAME',market:'FRONT OFFICE',development:'DEVELOPMENT',injury:'INJURED LIST',legacy:'LEAGUE ARCHIVE',operations:'CLUB OPERATIONS',world:'WORLD LEAGUES'};
 function goView(id,plannedName=''){
  chooser=null;if(id==='farm')id='roster';
@@ -311,6 +312,7 @@ function render(){
  <main class="bd-detail-content" data-view="${esc(view)}"><div class="content">${message?`<div class="message" role="status">${esc(message)}</div>`:''}${views[view]()}</div></main>
  <footer class="bd-detail-footer"><span>${postActive()?currentDate(displayDay())+' · 포스트시즌':done?'정규 시즌 종료':currentDate(league.day)}</span><span class="sc-footer-notice" role="status">${esc(['lineup','rotation'].includes(view)&&swapNotice?swapNotice:saveStatus)}</span><span>ESC · 뒤로</span></footer>
  </section>${overlay()}`;
+ if(view==='quick')quickMotion=null;
  const newContent=root.querySelector?.('.bd-detail-content');if(newContent)newContent.scrollTop=scroll;
  for(const el of root.querySelectorAll?.('[data-scroll-key]')||[])if(paneScroll.has(el.dataset.scrollKey)){const pos=paneScroll.get(el.dataset.scrollKey);el.scrollTop=pos.top;el.scrollLeft=pos.left;}
  if(view==='quick'&&quickSession?.state?.inning>9){const scoreTable=root.querySelector?.('.qm-score-table');if(scoreTable&&previousQuickInnings!==scoreTable.dataset.innings)scoreTable.scrollLeft=scoreTable.scrollWidth;}
@@ -331,7 +333,7 @@ async function runSim(n,showResult=false){
 }
 function stopQuickAuto(){quickAuto=false;if(quickTimer!==null){clearTimeout(quickTimer);quickTimer=null;}}
 function commitQuick(){
- stopQuickAuto();league=quickSession.work;quickSession=null;quickPanel='field';quickPending=0;bindKboCareerUI();
+ stopQuickAuto();clearTimeout(quickFinishTimer);quickFinishTimer=null;quickMotion=null;league=quickSession.work;quickSession=null;quickPanel='field';quickPending=0;bindKboCareerUI();
  viewedPostGame=null;view='game';plannedView='';if(viewHistory.at(-1)?.view==='pregame')viewHistory.pop();gameTab='box';gameTeam=active().lastGame?.home===active().userTeam?1:0;
  busy=false;message='';save();render();
 }
@@ -342,7 +344,7 @@ async function runQuick(){
  try{
   await new Promise(r=>setTimeout(r,0));
   while(displayDay()<next.day){if(postActive()){if(!advancePostseason(league,1,true))throw Error('일정을 진행할 수 없습니다.');}else{if(!advanceDay(league))throw Error('일정을 진행할 수 없습니다.');marketTick(league);}}
-  quickSession=startQuickManage(league);quickPanel='field';quickPending=0;goView('quick');save();
+  quickSession=startQuickManage(league);quickPanel='field';quickPending=0;quickMotion=null;goView('quick');save();
  }catch(e){console.error(e);message='퀵 매니지 시작 오류: '+e.message;if(!quickSession)save();}
  busy=false;render();
 }
@@ -351,22 +353,29 @@ function quickStep(command,{batch=false}={}){
  if(!quickSession)return false;
  if(!quickSession.step(command))return false;
  quickPending++;
- if(quickSession.done){commitQuick();return true;}
+ const frame=quickSession.state||quickSession.finalState;
+ quickMotion=!batch&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?planRunnerMotion(frame?.runnerEvents,frame):null;
+ if(quickSession.done){
+  if(quickMotion?.duration){const duration=quickMotion.duration;stopQuickAuto();quickPanel='field';persistQuick();render();quickFinishTimer=setTimeout(()=>{if(quickSession?.done)commitQuick();},duration+180);}
+  else commitQuick();
+  return true;
+ }
  if(!batch&&(!quickAuto||quickPending>=6))persistQuick();
  return true;
 }
 function quickLoop(){
  if(!quickAuto||!quickSession||view!=='quick')return;
- try{if(!quickStep({type:'auto'})){stopQuickAuto();persistQuick();render();return;}if(quickSession){render();quickTimer=setTimeout(quickLoop,650);}}
+ try{if(!quickStep({type:'auto'})){stopQuickAuto();persistQuick();render();return;}if(quickSession&&!quickSession.done){const delay=Math.max(650,(quickMotion?.duration||0)+110);render();quickTimer=setTimeout(quickLoop,delay);}}
  catch(e){stopQuickAuto();console.error(e);message='경기 진행 오류: '+e.message;render();}
 }
 function quickExit(){
+ if(quickSession?.done){commitQuick();return;}
  stopQuickAuto();
  if(persistQuick()){quickSession=null;window.dispatchEvent(new Event('bd27:menu'));}
  else render();
 }
 function quickAction(action,arg,extra){
- if(!quickSession)return;
+ if(!quickSession||quickSession.done)return;
  if(action==='exit')return quickExit();
  if(action==='auto'){
   if(quickAuto){stopQuickAuto();persistQuick();render();}
@@ -387,7 +396,7 @@ function quickAction(action,arg,extra){
    if(quickStep(command))quickPanel='field';else message='현재 상황에서는 선택할 수 없습니다.';
   }
  }catch(e){console.error(e);message='경기 진행 오류: '+e.message;}
- if(quickSession)render();
+ if(quickSession&&!quickSession.done)render();
 }
 bindVisualImages(root);bindPlayerPortraits(root);
 function cycleDynasty(step){const key=view==='legacy'?'tab':view==='operations'?'ops':'worldTab',choices=view==='legacy'?['news','allstar','awards','history','career','retired','hall']:view==='operations'?['staff','training','scouting','trade']:['standings','calendar','history','posting'],current=Math.max(0,choices.indexOf(dyState[key]));dyState[key]=choices[nextTabIndex(current,choices.length,step)];pendingMotion=step;render();}

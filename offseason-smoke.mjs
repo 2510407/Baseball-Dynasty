@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {createLeague,upgradeMLBLeague,advanceDay} from './engine.mjs?v=0.11.1';
-import {validateRoster,MLB_DATE,MLB_TEAMS} from './mlb-roster.mjs?v=0.11.1';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.11.1';
+import {createLeague,upgradeMLBLeague,advanceDay} from './engine.mjs?v=0.11.2';
+import {validateRoster,MLB_DATE,MLB_TEAMS} from './mlb-roster.mjs?v=0.11.2';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.11.2';
 const roster=validateRoster(JSON.parse(gunzipSync(fs.readFileSync('data/mlb-roster-2026.json.gz'))));
 assert.equal(roster.asOf,'2026-12-23');assert.equal(MLB_DATE,roster.asOf);
 const audit=JSON.parse(fs.readFileSync('data/offseason-audit.json'));

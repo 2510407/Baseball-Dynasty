@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
-import {createLeague} from './engine.mjs?v=0.11.1';
-import {ensureUniverse} from './universe.mjs?v=0.11.1';
-import {upgradeTransactions} from './transactions.mjs?v=0.11.1';
-import {createSave,loadSave} from './franchise-saves.mjs?v=0.11.1';
+import {createLeague} from './engine.mjs?v=0.11.2';
+import {ensureUniverse} from './universe.mjs?v=0.11.2';
+import {upgradeTransactions} from './transactions.mjs?v=0.11.2';
+import {createSave,loadSave} from './franchise-saves.mjs?v=0.11.2';
 const events={},storage=new Map(),app={innerHTML:'',hidden:false,style:{setProperty(){}},addEventListener:(n,f)=>events[n]=f};
 globalThis.document={querySelector:s=>s==='#app'?app:null,addEventListener(){}};
 let menu=0;globalThis.window={scrollTo(){},addEventListener(){},dispatchEvent:e=>{if(e.type==='bd27:menu')menu++;}};
 globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
 const click=action=>events.click({target:{closest:()=>({dataset:{action}})}});
 const until=async check=>{for(let i=0;i<300&&!check();i++)await new Promise(r=>setTimeout(r,10));assert(check());};
-const {openFranchise}=await import('./app.mjs?v=0.11.1');
+const {openFranchise}=await import('./app.mjs?v=0.11.2');
 for(const kind of ['MLB','KBO']){
  const l=createLeague(523,0);upgradeTransactions(l);ensureUniverse(l,{control:{league:kind,teamId:0}});
  const slot=createSave(l);openFranchise(slot);
