@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {random,emptyStats} from './engine.mjs?v=0.11.2';
-import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,openKboDraft,autoKboDraft,isArm,quota,saveKbo,loadKbo} from './kbo-franchise.mjs?v=0.11.2';
-import {draftTalent,developmentBenchmarks,seasonPerformance,developKboPlayer,retentionValue} from './kbo-development.mjs?v=0.11.2';
-import {playerProfile} from './player-profile.mjs?v=0.11.2';
+import {random,emptyStats} from './engine.mjs?v=0.11.3';
+import {createKboLeague,upgradeKboLeague,advanceKbo,completeKboPlayoffs,nextKboSeason,openKboDraft,autoKboDraft,isArm,quota,saveKbo,loadKbo} from './kbo-franchise.mjs?v=0.11.3';
+import {draftTalent,developmentBenchmarks,seasonPerformance,developKboPlayer,retentionValue} from './kbo-development.mjs?v=0.11.3';
+import {playerProfile} from './player-profile.mjs?v=0.11.3';
 const all=l=>l.teams.flatMap(t=>[...t.roster,...t.reserve]);
 const mean=ps=>ps.reduce((s,p)=>s+p.ovr,0)/ps.length;
 const r=random(72517),classCounts=[0,0,0,0];

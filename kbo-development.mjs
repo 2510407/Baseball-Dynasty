@@ -1,6 +1,6 @@
 // KBO's OVR uses the shared MLB scale. Potential is a scouting ceiling, not
 // an automatic promotion to that rating. Keep initial OVR and stats untouched.
-import {gradeArsenal} from './pitch-model.mjs?v=0.11.2';
+import {gradeArsenal} from './pitch-model.mjs?v=0.11.3';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const arm=p=>p.pos==='SP'||p.pos==='RP';
 const all=t=>[...t.roster,...t.reserve];

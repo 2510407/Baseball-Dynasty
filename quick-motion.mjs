@@ -1,5 +1,5 @@
 // Presentation-only baserunning trace. No random draws, roster writes or save fields.
-const bases=[{x:50,y:79},{x:73,y:64},{x:50,y:34},{x:27,y:64},{x:50,y:79}];
+const bases=[{x:50,y:79},{x:73,y:64},{x:50,y:43},{x:27,y:64},{x:50,y:79}];
 export const runnerAnchor=base=>bases[base];
 export function runnerMoves(previous,next,batter,scored,kind){
  const moves=[],after=new Map(next.flatMap((p,i)=>p?[[p.id,i+1]]:[]));
@@ -40,8 +40,14 @@ export function planRunnerMotion(events=[],state=null){
   if(t.from===0)batter=true;
   if(!t.run&&!t.out){
    const sameHalf=state&&state.side===t.side&&state.bases?.[t.to-1]?.id===t.player.id;
-   if(sameHalf)arrivals.push(t.player.id);
-   t.points.push({time:Math.max(t.end,clock-1),base:t.to,opacity:1},{time:clock,base:t.to,opacity:0});
+   t.arrived=Boolean(sameHalf);
+   if(t.arrived){
+    // The destination card itself travels and stays visible. No ghost handoff.
+    arrivals.push(t.player.id);
+    t.points.push({time:clock,base:t.to,opacity:1});
+   }else{
+    t.points.push({time:Math.max(t.end,clock-130),base:t.to,opacity:1},{time:clock,base:t.to,opacity:0});
+   }
   }else if(t.points.at(-1).time<clock)t.points.push({time:clock,base:t.to,opacity:0});
  }
  return {duration:clock,tracks:[...tracks.values()],arrivals,batter};

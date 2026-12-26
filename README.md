@@ -2,6 +2,11 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.11.3 — Smooth runner arrivals
+
+- A runner reaching a safe base is a single persistent animated card instead of a fading duplicate and a delayed replacement. Successful background saves update the status without rebuilding the field.
+- Center fielder sits on the outfield grass, with the second-base runner moved closer to the bag to maintain spacing. Motion and game results remain unchanged.
+
 ## v0.11.2 — Animated Quick Manage cards
 
 - Live runner cards follow the actual base-by-base paths of hits, walks, steals and scoring plays, with out and home-run transitions. The engine records presentation-only movement traces; scoring and simulation randomness are unchanged.

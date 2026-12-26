@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
-import {createLeague} from './engine.mjs?v=0.11.2';
-import {ensureUniverse} from './universe.mjs?v=0.11.2';
-import {upgradeTransactions} from './transactions.mjs?v=0.11.2';
-import {createSave,loadSave} from './franchise-saves.mjs?v=0.11.2';
+import {createLeague} from './engine.mjs?v=0.11.3';
+import {ensureUniverse} from './universe.mjs?v=0.11.3';
+import {upgradeTransactions} from './transactions.mjs?v=0.11.3';
+import {createSave,loadSave} from './franchise-saves.mjs?v=0.11.3';
 const events={},storage=new Map(),app={innerHTML:'',hidden:false,style:{setProperty(){}},addEventListener:(n,f)=>events[n]=f};
 globalThis.document={querySelector:s=>s==='#app'?app:null,addEventListener(){}};
-let menu=0;globalThis.window={scrollTo(){},addEventListener(){},dispatchEvent:e=>{if(e.type==='bd27:menu')menu++;}};
+let menu=0;const windowEvents={},saveLabel={textContent:''};app.querySelector=s=>s==='.qm-save'?saveLabel:null;globalThis.window={scrollTo(){},addEventListener(n,f){windowEvents[n]=f;},dispatchEvent:e=>{if(e.type==='bd27:menu')menu++;windowEvents[e.type]?.(e);}};
 globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
 const click=action=>events.click({target:{closest:()=>({dataset:{action}})}});
 const until=async check=>{for(let i=0;i<300&&!check();i++)await new Promise(r=>setTimeout(r,10));assert(check());};
-const {openFranchise}=await import('./app.mjs?v=0.11.2');
+const {openFranchise}=await import('./app.mjs?v=0.11.3');
 for(const kind of ['MLB','KBO']){
  const l=createLeague(523,0);upgradeTransactions(l);ensureUniverse(l,{control:{league:kind,teamId:0}});
  const slot=createSave(l);openFranchise(slot);
@@ -22,6 +22,12 @@ for(const kind of ['MLB','KBO']){
  click('qm:panel:log');assert(app.innerHTML.includes('경기 기록'));click('qm:panel:field');
  const initial=loadSave(slot);assert(initial.quickManage);const day=initial.day;
  click('qm:next');assert.equal(loadSave(slot).day,day);assert.equal(loadSave(slot).quickManage.commands.length,1);
+ // An asynchronous storage notification must not replace the live field.
+ for(let i=0;i<25&&!app.innerHTML.includes('qm-runner-travel');i++)click('qm:next');
+ assert(app.innerHTML.includes('qm-runner-travel'));
+ const beforeSaveNotification=app.innerHTML;
+ windowEvents['bd27:storage-commit']({detail:{id:slot,ok:true}});
+ assert.equal(app.innerHTML,beforeSaveNotification);assert.equal(saveLabel.textContent,'자동 저장 완료');
  click('qm:auto');await until(()=>app.innerHTML.includes('일시정지'));await new Promise(r=>setTimeout(r,800));click('qm:auto');
  assert(loadSave(slot).quickManage.commands.length>=2);const commands=loadSave(slot).quickManage.commands.length;
  click('back');assert(menu>0);openFranchise(slot);assert(app.innerHTML.includes('qm-screen'));click('qm:next');assert.equal(loadSave(slot).quickManage.commands.length,commands+1);

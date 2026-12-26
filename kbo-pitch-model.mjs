@@ -1,6 +1,6 @@
-import {KBO_PITCH_DATA} from './kbo-pitch-data.mjs?v=0.11.2';
-import {PITCH_DATA} from './pitch-data.mjs?v=0.11.2';
-import {pitchTypes,gradeArsenal,buildPitchProfile} from './pitch-model.mjs?v=0.11.2';
+import {KBO_PITCH_DATA} from './kbo-pitch-data.mjs?v=0.11.3';
+import {PITCH_DATA} from './pitch-data.mjs?v=0.11.3';
+import {pitchTypes,gradeArsenal,buildPitchProfile} from './pitch-model.mjs?v=0.11.3';
 export const KBO_PITCH_REVISION=1;
 const codeIndex=Object.fromEntries(pitchTypes.map((p,i)=>[p.code,i]));
 codeIndex.FA=0;

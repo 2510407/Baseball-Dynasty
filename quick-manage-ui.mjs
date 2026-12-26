@@ -1,8 +1,8 @@
 // Full-field broadcast-style Quick Manage. The live simulation state is read-only here.
-import {portraitAttrs} from './photo-cache.mjs?v=0.11.2';
-import {headshot} from './mlb-roster.mjs?v=0.11.2';
-import {visualImage,displayTeam} from './visual-pack.mjs?v=0.11.2';
-import {runnerAnchor} from './quick-motion.mjs?v=0.11.2';
+import {portraitAttrs} from './photo-cache.mjs?v=0.11.3';
+import {headshot} from './mlb-roster.mjs?v=0.11.3';
+import {visualImage,displayTeam} from './visual-pack.mjs?v=0.11.3';
+import {runnerAnchor} from './quick-motion.mjs?v=0.11.3';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={K:'삼진',BB:'볼넷',IBB:'고의4구',HBP:'몸에 맞는 공','1B':'안타','2B':'2루타','3B':'3루타',HR:'홈런',groundout:'땅볼 아웃',flyout:'뜬공 아웃',ROE:'실책 출루',DP:'병살타',SF:'희생플라이',SH:'희생번트',SB:'도루 성공',CS:'도루 실패',PH:'대타',PR:'대주자',PITCH:'투수 교체'};
 const eventText=x=>esc(x).replace(/\b(groundout|flyout|IBB|HBP|ROE|BB|HR|[123]B|DP|SF|SH|K)\b/g,k=>labels[k]);
@@ -27,13 +27,21 @@ function fielderMarks(lineup,color){
 }
 function bases(s,color,motion){
  const markers=s.bases.map((p,i)=>`<div class="qm-base qm-base-${i} ${p?'occupied':''}" aria-label="${i+1}루 ${p?esc(p.name):'비어 있음'}"><i aria-hidden="true"></i></div>`).join('');
- const cards=s.bases.map((p,i)=>{if(!p)return '';const {x,y}=runnerAnchor(i+1);return playerCard(p,{role:(i+1)+'루 주자',sub:p.pos||'',cls:'qm-runner qm-runner-base-'+(i+1),action:s.choices.runners[i]?.length?'panel:runner':'',color,style:`left:${x}%;top:${y}%;`,extra:`data-runner-id="${p.id}" data-base="${i+1}"`,hide:motion?.arrivals.includes(p.id)});}).join('');
+ const cards=s.bases.map((p,i)=>{
+  if(!p)return '';
+  const {x,y}=runnerAnchor(i+1),trackIndex=motion?.tracks.findIndex(t=>t.arrived&&t.side===s.side&&t.player.id===p.id)??-1;
+  const track=trackIndex>=0?motion.tracks[trackIndex]:null;
+  return playerCard(p,{role:(i+1)+'루 주자',sub:p.pos||'',cls:'qm-runner qm-runner-base-'+(i+1)+(track?' qm-runner-travel':''),action:s.choices.runners[i]?.length?'panel:runner':'',color,
+   style:`left:${x}%;top:${y}%;`+(track?motionStyle(trackIndex,motion.duration):''),extra:`data-runner-id="${p.id}" data-base="${i+1}"`+(track?motionAttrs(track):'')});
+ }).join('');
  return markers+cards;
 }
+const motionStyle=(i,duration)=>`animation:qm-run-path-${i} ${duration}ms linear both;`;
+const motionAttrs=t=>` data-moving-id="${t.player.id}" data-from="${t.from}" data-to="${t.to}" data-out="${t.out}" data-run="${t.run}"`;
 function motionLayer(motion,teams){
  if(!motion?.duration)return '';
  const keys=motion.tracks.map((t,i)=>`@keyframes qm-run-path-${i}{${t.points.map(k=>{const {x,y}=runnerAnchor(k.base);return `${(k.time/motion.duration*100).toFixed(3)}%{left:${x}%;top:${y}%;opacity:${k.opacity}}`;}).join('')}}`).join('');
- return `<div class="qm-motion-layer" aria-hidden="true"><style>${keys}</style>${motion.tracks.map((t,i)=>playerCard(t.player,{role:t.out?'OUT':t.run?'득점':'진루',sub:t.out?'아웃':t.run?'HOME':t.to+'B',cls:'qm-runner qm-moving '+(t.out?'qm-moving-out':t.run?'qm-moving-score':''),color:clubColor(teams[t.side]),extra:`data-moving-id="${t.player.id}" data-from="${t.from}" data-to="${t.to}" data-out="${t.out}" data-run="${t.run}"`,style:`animation:qm-run-path-${i} ${motion.duration}ms linear both;`})).join('')}</div>`;
+ return `<div class="qm-motion-layer" aria-hidden="true"><style>${keys}</style>${motion.tracks.map((t,i)=>t.arrived?'':playerCard(t.player,{role:t.out?'OUT':t.run?'득점':'진루',sub:t.out?'아웃':t.run?'HOME':t.to+'B',cls:'qm-runner qm-moving '+(t.out?'qm-moving-out':t.run?'qm-moving-score':''),color:clubColor(teams[t.side]),extra:motionAttrs(t),style:motionStyle(i,motion.duration)})).join('')}</div>`;
 }
 function orderRows(s,side,abbr,teams){
  return `<h4>${abbr(teams[side])} ${side===s.side?'공격 타순':'수비 타순'}</h4>${s.lineups[side].map((p,i)=>`<div class="qm-order-row ${i===s.order[side]&&side===s.side?'current':''}"><span>${i+1}</span><span>${esc(p.pos)}</span><b>${esc(p.name)}</b><small>${p.stats?.h||0}-${p.stats?.ab||0}</small><strong>${esc(p.ovr)}</strong></div>`).join('')}`;
