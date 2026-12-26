@@ -1,4 +1,4 @@
-import {ipText} from './game-records.mjs?v=0.10.6';
+import {ipText} from './game-records.mjs?v=0.11.0';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=v=>Number.isFinite(v)?v:'—';
 const flags={W:'승리투수',L:'패전투수',H:'홀드',SV:'세이브'};
@@ -20,7 +20,7 @@ export function renderGameCenter({g,teams,side,tab,mark,name,abbr,date,playerLin
  if(tab==='box'){
   const b=bat[side]||[],p=g.arms?.[side]||[];
   const player=p=>playerLink?.(p)||esc(p.name);
-  const batterRows=b.map(x=>[player(x)+(x.sub?' <small class="gc-sub">PH</small>':''),esc(x.pos),number(x.pa),number(x.ab),number(x.r),number(x.h),number(x.hr),number(x.rbi),number(x.bb),number(x.k)]);
+  const batterRows=b.map(x=>[player(x)+(x.sub?' <small class="gc-sub">'+esc(x.subType||'PH')+'</small>':''),esc(x.pos),number(x.pa),number(x.ab),number(x.r),number(x.h),number(x.hr),number(x.rbi),number(x.bb),number(x.k)]);
   const pitcherRows=p.map(x=>[player(x)+(x.decision||[]).map(decisionBadge).join(''),ipText(x.ip),number(x.r),number(x.er),number(x.h),number(x.bb),number(x.k)]);
   const h=(...v)=>v.map(x=>x.split('|'));
   const teamTabs='<nav class="gc-team-tabs" aria-label="박스스코어 구단 선택">'+tabs(teams.map((t,i)=>[i,mark(t)+'<span>'+name(t)+'</span><small>'+(i===0?'AWAY':'HOME')+'</small>']),side,'game-team')+'</nav>';

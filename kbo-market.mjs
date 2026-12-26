@@ -1,7 +1,7 @@
-import {quoteKbo,quoteKboRenewal,signKbo,renewKbo,autoKboRoster,kboDate,kboTradeRights,isArm,payroll,quota} from './kbo-franchise.mjs?v=0.10.6';
-import {recordOffice} from './kbo-office.mjs?v=0.10.6';
-import {renewalDemand} from './kbo-contracts.mjs?v=0.10.6';
-import {refreshKboMLBMarket,settleKboMLBSignings} from './universe.mjs?v=0.10.6';
+import {quoteKbo,quoteKboRenewal,signKbo,renewKbo,autoKboRoster,kboDate,kboTradeRights,isArm,payroll,quota} from './kbo-franchise.mjs?v=0.11.0';
+import {recordOffice} from './kbo-office.mjs?v=0.11.0';
+import {renewalDemand} from './kbo-contracts.mjs?v=0.11.0';
+import {refreshKboMLBMarket,settleKboMLBSignings} from './universe.mjs?v=0.11.0';
 const all=t=>[...t.roster,...t.reserve],fail=reason=>({ok:false,reason}),ok=reason=>({ok:true,reason});
 export function ensureKboMarket(k){const o=k.office;o.offers??=[];o.offerClock??=0;o.nextOfferId??=1;return o;}
 export const kboClubOffers=k=>ensureKboMarket(k).offers.filter(o=>o.team===k.userTeam||o.kind==='trade'&&o.trade.other===k.userTeam);

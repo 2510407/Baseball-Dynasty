@@ -1,0 +1,24 @@
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={K:'삼진',BB:'볼넷',IBB:'고의4구',HBP:'몸에 맞는 공','1B':'안타','2B':'2루타','3B':'3루타',HR:'홈런',groundout:'땅볼 아웃',flyout:'뜬공 아웃',ROE:'실책 출루',DP:'병살타',SF:'희생플라이',SH:'희생번트',SB:'도루 성공',CS:'도루 실패',PH:'대타',PR:'대주자',PITCH:'투수 교체'};
+const eventText=x=>esc(x).replace(/\b(groundout|flyout|IBB|HBP|ROE|BB|HR|[123]B|DP|SF|SH|K)\b/g,k=>labels[k]);
+const button=(label,act,disabled=false,cls='')=>`<button class="qm-button ${cls}" data-action="qm:${act}" ${disabled?'disabled':''}>${label}</button>`;
+const hitterLine=p=>`${p.stats?.h||0}-${p.stats?.ab||0} · ${p.stats?.hr||0} HR`;
+function choiceRows(players,action){return players.length?players.map(p=>`<button class="qm-choice" data-action="qm:${action}:${p.id}"><span>${esc(p.pos)} <b>${esc(p.name)}</b></span><span>OVR ${p.ovr} <small>체력 ${Math.max(0,Math.round(100-(p.fatigue||0)))}%</small></span></button>`).join(''):'<div class="qm-empty">교체 가능한 선수가 없습니다.</div>';}
+export function renderQuickManage(s,teams,{mark,abbr,auto=false,panel='log',series=''}){
+ if(!s)return '<div class="qm-empty">경기를 준비하고 있습니다.</div>';
+ const attack=teams[s.side],defense=teams[1-s.side],offense=s.side===s.userSide,q=s.choices,n=Math.max(9,s.inning);
+ const columns=Array.from({length:n},(_,i)=>i+1),half=s.inning+(s.side===0?'회 초':'회 말');
+ const roster=s.lineups[s.side].map((p,i)=>`<div class="qm-order-row ${i===s.order[s.side]?'current':''}"><span>${i+1}</span><span>${esc(p.pos)}</span><b>${esc(p.name)}</b><small>${p.stats?.h||0}-${p.stats?.ab||0}</small><strong>${p.ovr}</strong></div>`).join('');
+ const choices=panel==='pitcher'?choiceRows(q.pitchers,'pitcher'):panel==='pinch'?choiceRows(q.bench,'pinch'):panel==='runner'?q.runners.map((x,i)=>x.length?`<h4>${i+1}루 · ${esc(s.bases[i].name)}</h4>${choiceRows(x,'runner:'+i)}`:'').join('')||'<div class="qm-empty">교체 가능한 주자가 없습니다.</div>':s.log.length?s.log.slice().reverse().map((x,i)=>`<div class="qm-log-row ${i===0?'latest':''}">${eventText(x)}</div>`).join(''):'<div class="qm-empty">첫 타석을 진행하세요.</div>';
+ return `<section class="qm-screen" aria-label="퀵 매니지">
+ <div class="qm-score"><div class="qm-score-table"><table><thead><tr><th>${series?esc(series):'LIVE'}</th>${columns.map(i=>`<th class="${i===s.inning?'qm-current-inning':''}">${i}</th>`).join('')}<th>R</th><th>H</th><th>E</th></tr></thead><tbody>${teams.map((t,i)=>`<tr><th>${mark(t)} ${abbr(t)} ${s.side===i?'▸':''}</th>${columns.map(j=>`<td class="${j===s.inning&&i===s.side?'qm-current-inning':''}">${s.line[i][j-1]??'–'}</td>`).join('')}<td class="qm-r">${s.score[i]}</td><td>${s.hits[i]}</td><td>${s.errors[i]}</td></tr>`).join('')}</tbody></table></div><div class="qm-score-side"><b>${half}</b><span>${s.outs} OUT <span class="qm-outs">${[0,1].map(i=>`<i class="${i<s.outs?'filled':''}"></i>`).join('')}</span></span><small>${offense?'우리 팀 공격':'우리 팀 수비'}</small></div></div>
+ <div class="qm-body">
+ <section class="qm-panel qm-order"><div class="qm-panel-title">${mark(attack)} <b>${abbr(attack)} 타순</b><small>H-AB / OVR</small></div><div class="qm-order-list" data-scroll-key="qm-order">${roster}</div></section>
+ <section class="qm-panel qm-field"><div class="qm-matchup"><div><small>타자 · ${esc(s.batter.pos)}</small><b>${esc(s.batter.name)}</b><span>OVR ${s.batter.ovr} · ${hitterLine(s.batter)}</span></div><div><small>투수 · ${abbr(defense)}</small><b>${esc(s.pitcher.name)}</b><span>OVR ${s.pitcher.ovr} · ${s.pitchCount}구</span><span class="qm-energy"><i style="width:${s.pitcherEnergy}%"></i></span></div></div>
+ <div class="qm-diamond"><div class="qm-grass"></div><div class="qm-mound"></div><div class="qm-home"></div>${[1,2,0].map(i=>`<div class="qm-base qm-base-${i} ${s.bases[i]?'occupied':''}"><i></i><span>${s.bases[i]?esc(s.bases[i].name):['1루','2루','3루'][i]}</span></div>`).join('')}</div>
+ <div class="qm-event"><small>최근 플레이</small><b>${s.lastEvent?eventText(s.lastEvent.text):'경기 시작 · 첫 타석 대기'}</b></div></section>
+ <section class="qm-panel qm-log"><div class="qm-panel-title"><b>${({log:'경기 상황',pitcher:'투수 교체',pinch:'대타 선택',runner:'대주자 선택'})[panel]}</b>${panel!=='log'?button('기록 보기','panel:log'):''}</div><div class="qm-log-list" data-scroll-key="qm-${panel}">${choices}</div></section>
+ </div>
+ <div class="qm-controls"><div class="qm-tactics">${button('투수 교체','panel:pitcher',!q.pitchers.length)}${button('대타','panel:pinch',!q.bench.length)}${button('대주자','panel:runner',!q.runners.some(a=>a.length))}${button('도루','steal',!q.steal)}${button('번트','bunt',!q.bunt)}${button('고의4구','ibb',!q.ibb)}${q.pitchLocked?'<small>MLB 최소 3타자 규정 적용</small>':''}</div><div class="qm-progress">${button('다음 타석','next',false,'primary')}${button(auto?'Ⅱ 일시정지':'▶ 자동 진행','auto',false,auto?'active':'')}${button('이닝 종료','inning')}${button('경기 종료까지','finish')}</div></div>
+ </section>`;
+}

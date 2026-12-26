@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 const events={},app={innerHTML:'',addEventListener:(name,fn)=>events[name]=fn};
 const storage=new Map();let saved;globalThis.document={querySelector:s=>app};globalThis.window={scrollTo(){}};
 globalThis.localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>{storage.set(k,v);saved=JSON.parse(v).league||JSON.parse(v)}};
-const {openFranchise}=await import('./app.mjs?v=0.10.6.1');const {createLeague}=await import('./engine.mjs?v=0.10.6');const {createSave}=await import('./franchise-saves.mjs?v=0.10.6');const slot=createSave(createLeague(2027,12));openFranchise(slot,12);
+const {openFranchise}=await import('./app.mjs?v=0.11.0');const {createLeague}=await import('./engine.mjs?v=0.11.0');const {createSave}=await import('./franchise-saves.mjs?v=0.11.0');const slot=createSave(createLeague(2027,12));openFranchise(slot,12);
 const click=action=>events.click({target:{closest:()=>({dataset:{action}})}});
 const standalone=(view)=>{assert(app.innerHTML.includes('class="bd-detail" data-view="'+view+'"'));assert(!app.innerHTML.includes('class="side"'));assert(!app.innerHTML.includes('bd-hub-tabs'));assert(app.innerHTML.includes('data-action="back"'));};
 const until=async condition=>{for(let i=0;i<100&&!condition();i++)await new Promise(r=>setTimeout(r,15));assert(condition());};
@@ -16,7 +16,7 @@ click('nav:rotation');standalone('rotation');assert(app.innerHTML.includes('5인
 click('back');assert(app.innerHTML.includes('data-page="manage"'));assert(app.innerHTML.includes('data-hub-card="nav:rotation" aria-pressed="true"'));
 click('nav:lineup');standalone('lineup');assert(app.innerHTML.includes('선발 타순'));assert(!app.innerHTML.includes('5인 선발 로테이션'));click('back');
 click('planned:BUDGET');standalone('planned');assert(app.innerHTML.includes('무제한 예산 · OFF'));click('back');
-click('section:home');click('nav:pregame');standalone('pregame');assert(app.innerHTML.includes('GAME PREVIEW'));assert(app.innerHTML.includes('경기 시뮬레이션 시작'));assertMatchup();
+click('section:home');click('nav:pregame');standalone('pregame');assert(app.innerHTML.includes('GAME PREVIEW'));assert(app.innerHTML.includes('quick-start')&&app.innerHTML.includes('play-next'));assertMatchup();
 assert.equal(saved.day,0);click('play-next');await until(()=>saved.day===1&&app.innerHTML.includes('data-view="game"'));
 standalone('game');assert(app.innerHTML.includes('스코어보드'));assert(saved.lastGame);assert(!app.innerHTML.includes('경기 진행 완료'));assert(app.innerHTML.includes('타자 기록'));assert(app.innerHTML.includes('투수 기록'));assert(app.innerHTML.includes('RBI'));assert(app.innerHTML.includes('game-team:0'));assert(app.innerHTML.includes('gc-w'));assert(app.innerHTML.includes('gc-l'));click('game-team:0');assert(app.innerHTML.includes('data-action="game-team:0" class="active"'));click('game-team:1');assert(app.innerHTML.includes('data-action="game-team:1" class="active"'));click('back');assert(app.innerHTML.includes('data-page="home"'));
 for(const view of ['dashboard','roster','lineup','rotation','league','stats','schedule','game','settings']){click('nav:'+view);standalone(view);click('back');assert(app.innerHTML.includes('bd-franchise-hub'));}

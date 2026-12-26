@@ -1,11 +1,11 @@
 // One coordinated franchise: MLB is the root state for existing save compatibility;
 // KBO is a full player-level league in the same object, not a second career slot.
-import {createKboLeague,upgradeKboLeague,advanceKbo,startKboPlayoffs,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.10.6';
-import {applyKboPitchProfile} from './kbo-pitch-model.mjs?v=0.10.6';
-import {applyKboCutout} from './kbo-cutouts.mjs?v=0.10.6';
-import {rebaseKboAARating,migrateKboEvidencePlayer} from './kbo-global-ratings.mjs?v=0.10.6';
-import {emptyStats} from './engine.mjs?v=0.10.6';
-import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.10.6';
+import {createKboLeague,upgradeKboLeague,advanceKbo,advanceKboSteps,startKboPlayoffs,completeKboPlayoffs,nextKboSeason,KBO_CLUBS,signKbo} from './kbo-franchise.mjs?v=0.11.0';
+import {applyKboPitchProfile} from './kbo-pitch-model.mjs?v=0.11.0';
+import {applyKboCutout} from './kbo-cutouts.mjs?v=0.11.0';
+import {rebaseKboAARating,migrateKboEvidencePlayer} from './kbo-global-ratings.mjs?v=0.11.0';
+import {emptyStats} from './engine.mjs?v=0.11.0';
+import {headshot,headshotFallback,mlbHeadshot} from './mlb-roster.mjs?v=0.11.0';
 export const isKboControl=l=>l?.universe?.control?.league==='KBO';
 export const controlledLeague=l=>isKboControl(l)?l.kbo:l;
 export const controlClub=l=>controlledLeague(l).teams[controlledLeague(l).userTeam];
@@ -28,12 +28,13 @@ export function ensureUniverse(l,{control=null,existingKbo=null,legacyKboKey=nul
  else{if(k.phase==='season')advanceKbo(k,k.schedule.length-k.day);if(k.phase==='playoffs'&&!existingKbo){if(l.market?.phase==='playoffs')startKboPlayoffs(k,l.market.playoffDay);else completeKboPlayoffs(k);}}
  refreshKboMLBMarket(l);return true;
 }
-export function syncKboDay(l){
+export function* syncKboDaySteps(l,interactive=false){
  const k=l.kbo;if(!k||k.season!==l.season)return false;
  const target=Math.min(k.schedule.length,l.day);
- if(k.phase==='season'&&k.day<target)advanceKbo(k,target-k.day);
+ if(k.phase==='season'&&k.day<target)yield* advanceKboSteps(k,target-k.day,interactive);
  return true;
 }
+export function syncKboDay(l){return syncKboDaySteps(l).next().value;}
 export function finishKboYear(l){
  if(!l.kbo)return;const k=l.kbo;
  if(k.phase==='season')advanceKbo(k,k.schedule.length-k.day);

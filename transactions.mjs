@@ -1,19 +1,19 @@
-import {kboMarketTick} from './kbo-market.mjs?v=0.10.6';
-import {createPostseason,stepPostseason,postseasonSummary} from './postseason.mjs?v=0.10.6';
-import {recordManagerSeason,managerCanAdvance,beginManagerSeason} from './manager-career.mjs?v=0.10.6';
-import {autoKboRoster,acceptKboPosting,advanceKbo,startKboPlayoffs,advanceKboPlayoffDay} from './kbo-franchise.mjs?v=0.10.6';
-import {postingEligible,recordOffice} from './kbo-office.mjs?v=0.10.6';
-import {finishKboYear,rollKboYear,onNewUniverseYear,isKboControl,refreshKboMLBMarket} from './universe.mjs?v=0.10.6';
-import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.10.6';
-import {worldTick,worldPostingCandidates,WORLD_RULES} from './world-leagues.mjs?v=0.10.6';
-import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.10.6';
-import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.10.6';
+import {kboMarketTick} from './kbo-market.mjs?v=0.11.0';
+import {createPostseason,stepPostseasonSteps,postseasonSummary} from './postseason.mjs?v=0.11.0';
+import {recordManagerSeason,managerCanAdvance,beginManagerSeason} from './manager-career.mjs?v=0.11.0';
+import {autoKboRoster,acceptKboPosting,advanceKbo,startKboPlayoffs,advanceKboPlayoffDaySteps} from './kbo-franchise.mjs?v=0.11.0';
+import {postingEligible,recordOffice} from './kbo-office.mjs?v=0.11.0';
+import {finishKboYear,rollKboYear,onNewUniverseYear,isKboControl,refreshKboMLBMarket} from './universe.mjs?v=0.11.0';
+import {ensureDynasty,staffCost,recordAwards,runAllStar,retirePlayers,rolloverStaff,news} from './dynasty.mjs?v=0.11.0';
+import {worldTick,worldPostingCandidates,WORLD_RULES} from './world-leagues.mjs?v=0.11.0';
+import {upgradeLife,injured,formScore,finishDevelopment,rolloverDevelopment,recoverHealth} from './franchise-life.mjs?v=0.11.0';
+import {ensureMinorAssignments,resetMinorSeason,affiliateFor,affiliates} from './farm.mjs?v=0.11.0';
 // BD27 franchise economy. 2022–26 rules carried forward until the next CBA is known.
 // All financial amounts are integer USD; no hard league salary cap.
-import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.10.6';
-import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.10.6';
-import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.10.6';
-import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.10.6';
+import {contractSnapshot,reserveSnapshot,freeAgentSnapshot} from './contracts-data.mjs?v=0.11.0';
+import {random,generateSchedule,emptyStats,isPitcher,simulateGame,standings,dateAt} from './engine.mjs?v=0.11.0';
+import {MLB_VISUALS} from './mlb-visuals.mjs?v=0.11.0';
+import {ensureClubManagement,fieldPositions,fitsPosition} from './club-management.mjs?v=0.11.0';
 export const MIN=780000, CBT=244000000; // 2026 CBA baseline
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n)), integer=n=>Number.isSafeInteger(n)&&n>=0;
 const round=n=>Math.round(n/50000)*50000;
@@ -274,12 +274,12 @@ export function startPostseason(l){
  if(l.kbo){if(l.kbo.phase==='season')advanceKbo(l.kbo,l.kbo.schedule.length-l.kbo.day);if(l.kbo.phase==='playoffs')startKboPlayoffs(l.kbo,start);}
  return {ok:true,reason:'포스트시즌 개막 · 다음 경기를 준비하세요.'};
 }
-export function advancePostseason(l,n=1,watch=true){
+export function* advancePostseasonSteps(l,n=1,watch=true,interactive=false){
  if(l.market.phase!=='playoffs')return false;
  for(let i=0;i<n&&l.market.phase==='playoffs';i++){
   const p=l.market.postseason,day=l.market.playoffDay??p.day;
-  if(p.champion==null)stepPostseason(l,p,day,watch&&!isKboControl(l));
-  if(l.kbo?.phase==='playoffs')advanceKboPlayoffDay(l.kbo,day,watch&&isKboControl(l));
+  if(p.champion==null)yield* stepPostseasonSteps(l,p,day,watch&&!isKboControl(l),interactive&&!isKboControl(l));
+  if(l.kbo?.phase==='playoffs')yield* advanceKboPlayoffDaySteps(l.kbo,day,watch&&isKboControl(l),interactive&&isKboControl(l));
   l.market.playoffDay=day+1;
   if(p.champion!=null&&(!l.kbo||l.kbo.phase==='offseason')){
    refreshKboMLBMarket(l);worldTick(l,true);l.market.phase='postseason';recordManagerSeason(l);
@@ -288,6 +288,7 @@ export function advancePostseason(l,n=1,watch=true){
  }
  return true;
 }
+export function advancePostseason(l,n=1,watch=true){return advancePostseasonSteps(l,n,watch).next().value;}
 // Explicit bulk path for simulation tools and legacy completed-season migration.
 export function finishSeason(l){
  if(l.market.phase==='regular'){const r=startPostseason(l);if(!r.ok)return r;}

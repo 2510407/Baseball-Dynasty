@@ -1,5 +1,5 @@
 // Persisted postseason brackets. Regular-season totals are never changed.
-import {emptyStats,random,simulateGame,standings} from './engine.mjs?v=0.10.6';
+import {emptyStats,random,simulateGame,simulateGameSteps,standings} from './engine.mjs?v=0.11.0';
 const winpct=t=>t.W/(t.W+t.L||1);
 const gamesPct=(t,predicate)=>{const g=t.games.filter(predicate);return g.length?g.filter(x=>x.rs>x.ra).length/g.length:0;};
 function better(l,a,b){
@@ -60,7 +60,7 @@ function advanceRound(l,p,day){
  }
 }
 // Series results are separate from regular-season W/L, stats, player awards and service.
-function play(l,p,s,day,r,watched){
+function* playSteps(l,p,s,day,r,watched,interactive=false){
  const q=slot(s);if(!q)throw Error('포스트시즌 일정 오류');
  const away=q.home===s.a?s.b:s.a,home=q.home,teams=l.teams.slice();
  for(const id of [away,home]){
@@ -68,7 +68,7 @@ function play(l,p,s,day,r,watched){
   teams[id]={...t,roster:t.roster.map(x=>({...x,stats:{...(p.stats[x.id]||emptyStats())}})),lineup:[...t.lineup],lineupPositions:[...t.lineupPositions],rotation:[...t.rotation],bullpen:structuredClone(t.bullpen||[]),W:0,L:0,T:0,RS:0,RA:0,streak:0,games:[...games]};
  }
  const ctx={teams,day,userTeam:l.userTeam,recordingSinceDay:0,recordVersion:2,rules:{...l.rules,ghostRunner:false,maxInnings:p.kind==='KBO'?15:100,allowTie:p.kind==='KBO'}};
- const g=simulateGame(ctx,{away,home},r,watched);
+ const g=interactive&&watched?yield* simulateGameSteps(ctx,{away,home},r,true,true):simulateGame(ctx,{away,home},r,watched);
  for(const id of [away,home]){
   const t=l.teams[id],clone=teams[id];t.rotationIndex=clone.rotationIndex;
   p.teamGames[id]=clone.games;for(const cp of clone.roster){p.stats[cp.id]=cp.stats;const x=t.roster.find(x=>x.id===cp.id);if(x)x.fatigue=cp.fatigue;}
@@ -87,12 +87,13 @@ function play(l,p,s,day,r,watched){
  // Rest day on travel; tied KBO games are replayed after the scheduled games.
  s.nextDay=day+(next.home!==home&&(!next.replay||q.replay||s.replays.length>1)?2:1);
 }
-export function stepPostseason(l,p,day=p.day,watch=true){
+export function* stepPostseasonSteps(l,p,day=p.day,watch=true,interactive=false){
  if(!p||p.champion!=null)return false;
  p.day=day;const r=random(l.rng);
  // Recover once per date, including travel/bye dates.
  for(const t of l.teams)for(const x of t.roster)x.fatigue=Math.max(0,(x.fatigue||0)-25);
- for(const s of active(p))if(s.nextDay<=day)play(l,p,s,day,r,watch&&(s.a===l.userTeam||s.b===l.userTeam));
+ for(const s of active(p))if(s.nextDay<=day)yield* playSteps(l,p,s,day,r,watch&&(s.a===l.userTeam||s.b===l.userTeam),interactive);
  l.rng=r.state();advanceRound(l,p,day);p.day=day+1;return true;
 }
+export function stepPostseason(l,p,day=p.day,watch=true){return stepPostseasonSteps(l,p,day,watch).next().value;}
 export function postseasonSummary(p){return p&&{champion:p.champion,series:p.series.map(({label,a,b,wins,wa,wb,adv,games,scores,winner,group})=>({label,a,b,wins,wa,wb,adv,games,scores,winner,group}))};}

@@ -2,6 +2,13 @@
 
 야구 감독·단장 시뮬레이션. 독자적인 경기 엔진과 실제 MLB 로스터를 기반으로 프랜차이즈를 운영하는 브라우저 게임.
 
+## v0.11.0 — Quick Manage
+
+- Next-game preview offers two modes: Quick Manage (live plate appearances) and full simulation (skip). Both use the same deterministic pitch/game engine and write the same season/postseason records.
+- Quick Manage includes live line score, outs, base runners, batting order, matchup, pitch count and event log; advance one plate appearance, auto-play/pause, finish the inning or finish the game. Manual pitching changes, position-compatible pinch hitters/runners, second-base steal, sacrifice bunt and intentional walk are available in valid situations. Manual actions override the manager's automatic decisions; auto-play retains the existing CPU logic.
+- MLB and KBO both support regular-season and postseason games. In-progress saves retain the original shared day and replay validated manager commands; both leagues advance exactly once after game completion.
+- Tests: `node quick-manage-smoke.mjs` and `node quick-manage-app-smoke.mjs` cover both leagues, skip equivalence, substitutions, playoff series, saved game replay, auto-pause and game-center navigation.
+
 ## v0.10.6.1 — Trade desk layout hotfix
 
 - Both KBO and MLB trade desks prioritize the scrollable roster. Empty three-slot placeholders no longer use vertical space; selected players share a compact horizontally scrollable strip.

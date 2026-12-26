@@ -1,10 +1,10 @@
-import {individualDevelopment} from './life-ui.mjs?v=0.10.6';
-import {injuryLabel} from './franchise-life.mjs?v=0.10.6';
-import {portraitAttrs} from './photo-cache.mjs?v=0.10.6';
-import {contractInfo,dollars} from './transactions.mjs?v=0.10.6';
-import {estimatedWAR} from './game-records.mjs?v=0.10.6';
-import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.10.6';
-import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.10.6';
+import {individualDevelopment} from './life-ui.mjs?v=0.11.0';
+import {injuryLabel} from './franchise-life.mjs?v=0.11.0';
+import {portraitAttrs} from './photo-cache.mjs?v=0.11.0';
+import {contractInfo,dollars} from './transactions.mjs?v=0.11.0';
+import {estimatedWAR} from './game-records.mjs?v=0.11.0';
+import {headshot,headshotFallback} from './mlb-roster.mjs?v=0.11.0';
+import {isPitcher,battingAverage,ops,era,innings,pitchTypes} from './engine.mjs?v=0.11.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>v===null||v===undefined||v===''?'—':esc(v);
 const decimal=(v,n=3)=>Number(v).toFixed(n).replace(/^0\./,'.');
